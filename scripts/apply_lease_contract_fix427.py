@@ -29,4 +29,20 @@ css=Path("app/src/main/assets/www/style.css")
 c=css.read_text(encoding="utf-8")
 if ".fix403-money-hint" not in c:
     css.write_text(c+"\n/* FIX427: visible currency hint for hourly rental contract amount. */\n.fix403-money-hint{display:block;margin-top:5px;color:#58665f;font-size:.82rem;line-height:1.6}\n",encoding="utf-8")
+
+# FIX427 cache bust: force Android WebView/service worker to load the patched assets.
+index=Path("app/src/main/assets/www/index.html")
+html=index.read_text(encoding="utf-8")
+html=html.replace('style.css?v=426','style.css?v=427').replace('persist.js?v=426','persist.js?v=427')
+index.write_text(html,encoding="utf-8")
+persist=Path("app/src/main/assets/www/persist.js")
+ps=persist.read_text(encoding="utf-8").replace('app.js?v=426','app.js?v=427').replace('patches.js?v=426','patches.js?v=427')
+persist.write_text(ps,encoding="utf-8")
+sw=Path("app/src/main/assets/www/sw.js")
+ws=sw.read_text(encoding="utf-8").replace('mineapp-v38-fix426-cache-owner-option','mineapp-v39-fix427-contract-assets')
+if 'mineapp-v39-fix427-contract-assets' not in ws:
+    raise SystemExit("Service worker cache version was not updated")
+sw.write_text(ws,encoding="utf-8")
+print("FIX427 service-worker cache and asset URLs updated")
+
 print("FIX427 contract patch applied")
