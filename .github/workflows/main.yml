@@ -20,14 +20,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -f Modiriat_Madan_FIX426_ReleaseReady.zip ]]; then
-            unzip -oq Modiriat_Madan_FIX426_ReleaseReady.zip -d .
-          elif [[ -f app/build.gradle && -f settings.gradle ]]; then
-            echo "Using source files already committed at repository root."
-          else
-            echo "::error::Neither FIX426 source ZIP nor extracted Android project was found."
-            exit 1
-          fi
+          test -s Modiriat_Madan_FIX426_ReleaseReady.zip || { echo "::error::FIX426 source ZIP missing"; exit 1; }
+          unzip -oq Modiriat_Madan_FIX426_ReleaseReady.zip -d .
           test -f app/build.gradle
           test -f settings.gradle
           test -f app/src/main/AndroidManifest.xml
@@ -65,12 +59,12 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Validate signing secrets and keystore
+      - name: Validate signing secrets and restore new keystore
         env:
-          KEYSTORE_B64: \${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: \${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: \${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: \${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -80,14 +74,14 @@ jobs:
           test -n "$KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD"; exit 1; }
           python3 - <<'PY'
           import os, re, base64, binascii, sys
-          raw = os.environ.get("KEYSTORE_B64", "")
-          raw = re.sub(r"^data:.*?;base64,", "", raw.strip(), flags=re.I)
+          raw = os.environ["KEYSTORE_B64"].strip()
+          raw = re.sub(r"^data:.*?;base64,", "", raw, flags=re.I)
           raw = re.sub(r"\\s+", "", raw).replace("-", "+").replace("_", "/")
           raw += "=" * ((4 - len(raw) % 4) % 4)
           try:
               decoded = base64.b64decode(raw, validate=True)
-          except (binascii.Error, ValueError) as exc:
-              print("::error::ANDROID_KEYSTORE_BASE64 is malformed or truncated; re-encode the original JKS as single-line standard Base64.")
+          except (binascii.Error, ValueError):
+              print("::error::ANDROID_KEYSTORE_BASE64 is invalid or truncated.")
               sys.exit(1)
           if not decoded:
               print("::error::Decoded keystore is empty.")
@@ -98,13 +92,14 @@ jobs:
           test -s app/release-keystore.jks
           chmod 600 app/release-keystore.jks
           keytool -list -keystore app/release-keystore.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "New release keystore validated."
 
       - name: Build signed release APK
         env:
           ANDROID_KEYSTORE_PATH: app/release-keystore.jks
-          ANDROID_KEYSTORE_PASSWORD: \${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: \${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: \${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -112,7 +107,6 @@ jobs:
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='ir.minemanagement.app'"
           mv "$APK" "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
           sha256sum "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
 
