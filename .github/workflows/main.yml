@@ -26,6 +26,15 @@ jobs:
           test -f settings.gradle
           test -f app/src/main/AndroidManifest.xml
 
+      - name: Apply FIX427 leased-excavator contract updates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/apply_lease_contract_fix427.py
+          python3 scripts/apply_lease_contract_fix427.py
+          node --check app/src/main/assets/www/app.js
+          grep -q 'fix403-money-hint' app/src/main/assets/www/style.css
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
