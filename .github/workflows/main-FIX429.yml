@@ -2,6 +2,12 @@ name: Build signed MineManagement APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/main-FIX429.yml'
+      - 'Modiriat_Madan_FIX429_ReleaseReady.zip'
 
 permissions:
   contents: read
