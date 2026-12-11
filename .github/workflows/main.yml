@@ -78,7 +78,23 @@ jobs:
           test -n "$STORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
           test -n "$KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD"; exit 1; }
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/release-keystore.jks
+          python3 - <<'PY'
+          import os, re, base64, binascii, sys
+          raw = os.environ.get("KEYSTORE_B64", "")
+          raw = re.sub(r"^data:.*?;base64,", "", raw.strip(), flags=re.I)
+          raw = re.sub(r"\\s+", "", raw).replace("-", "+").replace("_", "/")
+          raw += "=" * ((4 - len(raw) % 4) % 4)
+          try:
+              decoded = base64.b64decode(raw, validate=True)
+          except (binascii.Error, ValueError) as exc:
+              print("::error::ANDROID_KEYSTORE_BASE64 is malformed or truncated; re-encode the original JKS as single-line standard Base64.")
+              sys.exit(1)
+          if not decoded:
+              print("::error::Decoded keystore is empty.")
+              sys.exit(1)
+          with open("app/release-keystore.jks", "wb") as f:
+              f.write(decoded)
+          PY
           test -s app/release-keystore.jks
           chmod 600 app/release-keystore.jks
           keytool -list -keystore app/release-keystore.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
