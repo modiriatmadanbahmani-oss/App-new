@@ -9,7 +9,7 @@ root = here.parent
 app_path = root / "app/src/main/assets/www/app.js"
 if app_path.exists():
     current = app_path.read_text(encoding="utf-8")
-    if "/* FIX436: approved lease contract implementation */" in current and "/* FIX436-runtime-cleanup */" not in current:
+    if "/* FIX436: approved lease contract implementation */" in current and "/* FIX436-runtime-cleanup-v2 */" not in current:
         s = current
         selector_re = re.compile(r'<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
         s, selector_count = selector_re.subn("", s, count=1)
@@ -50,6 +50,11 @@ if app_path.exists():
         s = s.replace(mine_record_old, mine_record_new, 1)
         s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
         s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
+        meal_duplicate = "+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])"
+        meal_count = s.count(meal_duplicate)
+        s = s.replace(meal_duplicate, "", 1)
+        if "data['موقعیت و محدوده معدن']=mineLocation;" not in s:
+            s = s.replace(mine_record_old, mine_record_new, 1)
         remaining = {
             "driver_id": 'id="fix403DriverPick"' in s,
             "driver_handler": "driverPick.addEventListener" in s,
@@ -58,10 +63,10 @@ if app_path.exists():
             "unconditional_template_toggle": bool(toggle_re.search(s)),
             "repeated_fill": "fillMineDetails(false);fillMineDetails(false);" in s
         }
-        print("FIX436 runtime cleanup:", {"driver_handler":driver_count,"driver_markup":selector_count,"mine_location":location_count,"mine_permit":permit_count,"template_toggle":toggle_count,"fillMineDetails_groups":fill_count,"mine_record":mine_record_count,"remaining":remaining})
+        print("FIX436 runtime cleanup:", {"driver_handler":driver_count,"driver_markup":selector_count,"mine_location":location_count,"mine_permit":permit_count,"template_toggle":toggle_count,"fillMineDetails_groups":fill_count,"mine_record":mine_record_count,"duplicate_meals":meal_count,"remaining":remaining})
         if any(remaining.values()) or "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');" not in s:
             raise SystemExit("FIX436 runtime cleanup did not remove all legacy form controls")
-        s += "\n/* FIX436-runtime-cleanup */\n"
+        s += "\n/* FIX436-runtime-cleanup-v2 */\n"
         app_path.write_text(s, encoding="utf-8")
         for mirror in [root / "app.js", root / "WEB_VERSION/app.js"]:
             if mirror.parent.exists():
