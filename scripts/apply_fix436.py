@@ -357,6 +357,20 @@ if _marker439 not in _js439:
     _app439.write_text(_js439,encoding="utf-8")
     for _mirror439 in (_root439/"app.js",_root439/"WEB_VERSION/app.js"):
         if _mirror439.parent.exists(): _mirror439.write_text(_js439,encoding="utf-8")
+# Re-run the preview-wrapper refinement on already-marked source archives too.
+if _marker439 in _js439:
+    _needle439=" const folderKey=leaseDriverKey(r,index);\\n view.innerHTML="
+    _replacement439=" const folderKey=leaseDriverKey(r,index);\\n const previewHtml=html.replace(/<div class=\\\"toolbar\\\">[\\\\s\\\\S]*?<\\\\/div>/,'');\\n view.innerHTML="
+    if "const previewHtml=html.replace" not in _js439 and _needle439 in _js439:
+        _js439=_js439.replace(_needle439,_replacement439,1)
+    _js439=_js439.replace("srcdoc=\\\"'+String(html).replace(/&/g,'&amp;').replace(/\\\"/g,'&quot;')+'\\\"", "srcdoc=\\\"'+String(previewHtml).replace(/&/g,'&amp;').replace(/\\\"/g,'&quot;')+'\\\"",1)
+    _image_handler439="document.getElementById('leasePreviewImages').onclick=()=>{const f=document.getElementById('leasePreviewFrame');if(f&&f.contentWindow&&typeof f.contentWindow.saveAsImages==='function')f.contentWindow.saveAsImages();else appToast('صفحات قرارداد هنوز آماده نشده‌اند')};"
+    if _image_handler439 in _js439 and "if(action==='image')setTimeout" not in _js439:
+        _js439=_js439.replace(_image_handler439,_image_handler439+"\\n if(action==='image')setTimeout(()=>document.getElementById('leasePreviewImages')?.click(),300);",1)
+    _app439.write_text(_js439,encoding="utf-8")
+    for _mirror439 in (_root439/"app.js",_root439/"WEB_VERSION/app.js"):
+        if _mirror439.parent.exists(): _mirror439.write_text(_js439,encoding="utf-8")
+
 _java439=_root439/"app/src/main/java/ir/minemanagement/app/MainActivity.java"
 _j439=_java439.read_text(encoding="utf-8")
 _old_back439="""  public class BackBridge {
