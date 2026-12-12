@@ -47,16 +47,16 @@ if app_path.exists():
         # Remove the duplicate meal payer controls; the preceding select inputs are the canonical controls.
         s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
         # Keep witness area as a signature line only.
-        s = s.replace("**شاهد**\\n\\nنام و نام خانوادگی: ........................................\\n\\nکد ملی: ........................................\\n\\nامضا: ........................................", "**شاهد**\\n\\nمحل امضا: ........................................")
+        s = s.replace("**شاهد**\n\nنام و نام خانوادگی: ........................................\n\nکد ملی: ........................................\n\nامضا: ........................................", "**شاهد**\n\nمحل امضا: ........................................")
         # Add the requested company heading and exact contract subject.
-        s = s.replace('const LEASE_EXCAVATOR_CONTRACT_TEMPLATE="# اجاره بیل مکانیکی همراه با اپراتور', 'const LEASE_EXCAVATOR_CONTRACT_TEMPLATE="# گروه صنعتی و معدنی گوهر زمین ایران\\n\\n# موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور')
+        s = s.replace('const LEASE_EXCAVATOR_CONTRACT_TEMPLATE="# اجاره بیل مکانیکی همراه با اپراتور', 'const LEASE_EXCAVATOR_CONTRACT_TEMPLATE="# گروه صنعتی و معدنی گوهر زمین ایران\n\n# موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور')
         # Fix mine metadata mapping: previous repeated calls referenced mineLocation before its const declaration.
-        s = re.sub(r"(?m)^\\s*replaceInSection\\('## ماده ۴','(?:موقعیت و محدوده معدن|نام محدوده یا شماره پروانه بهره‌برداری)'.*?\\);\\s*$", "", s)
+        s = re.sub(r"(?m)^\s*replaceInSection\('## ماده ۴','(?:موقعیت و محدوده معدن|نام محدوده یا شماره پروانه بهره‌برداری)'.*?\);\s*$", "", s)
         mine_record_old = "const minePermit=mineRecord['مجوزها']||'—';"
         mine_record_new = mine_record_old + "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
         mine_record_count = s.count(mine_record_old)
         s = s.replace(mine_record_old, mine_record_new, 1)
-        mine_mapping = "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);\\n replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);"
+        mine_mapping = "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);\n replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);"
         mine_anchor = "const mineRecord=(load('mines')||[]).find("
         mine_pos = s.find(mine_anchor)
         if mine_pos >= 0:
@@ -64,7 +64,7 @@ if app_path.exists():
             if mine_end >= 0:
                 s = s[:mine_end+1] + mine_mapping + s[mine_end+1:]
         # Ensure the contract company name and witness signature-only wording exist.
-        s = s.replace("**شاهد**\\n\\nنام و نام خانوادگی: ........................................\\n\\nکد ملی: ........................................\\n\\nامضا: ........................................", "**شاهد**\\n\\nمحل امضا: ........................................")
+        s = s.replace("**شاهد**\n\nنام و نام خانوادگی: ........................................\n\nکد ملی: ........................................\n\nامضا: ........................................", "**شاهد**\n\nمحل امضا: ........................................")
         meal_duplicate = "+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])"
         meal_count = s.count(meal_duplicate)
         s = s.replace(meal_duplicate, "", 1)
