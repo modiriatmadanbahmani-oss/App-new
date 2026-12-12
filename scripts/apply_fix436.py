@@ -469,13 +469,30 @@ for _base441_copy in (_base441,_base441/"WEB_VERSION",_base441/"app/src/main/ass
     _persist441=_base441_copy/"persist.js"
     if _persist441.is_file():
         _t441=_persist441.read_text(encoding="utf-8")
-        _t441=_re441.sub(r"(app\.js|patches\.js|fix429-route\.js)\?v=\d+",r"\\1?v=441",_t441)
+        _t441=_re441.sub(r"(app\.js|patches\.js|fix429-route\.js)\?v=\d+",r"\1?v=441",_t441)
         _persist441.write_text(_t441,encoding="utf-8")
     _sw441=_base441_copy/"sw.js"
     if _sw441.is_file():
         _t441=_sw441.read_text(encoding="utf-8")
         _t441=_re441.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v42-fix441-lease-preview-routing';",_t441,count=1)
         _sw441.write_text(_t441,encoding="utf-8")
+# Repair entrypoints already polluted by older literal \\1 cache substitutions.
+for _base441_copy in (_base441,_base441/"WEB_VERSION",_base441/"app/src/main/assets/www"):
+    _idx441=_base441_copy/"index.html"
+    if _idx441.is_file():
+        _t441=_idx441.read_text(encoding="utf-8")
+        _t441=_t441.replace('href="'+chr(92)+'1?v=441"','href="style.css?v=441"')
+        _bad_script441='<script src="'+chr(92)+'1?v=441"></script>'
+        _t441=_t441.replace(_bad_script441,'')
+        if 'persist.js?v=441' not in _t441:
+            _t441=_t441.replace("</body>",'<script src="persist.js?v=441"></script></body>')
+        _idx441.write_text(_t441,encoding="utf-8")
+    _persist441=_base441_copy/"persist.js"
+    if _persist441.is_file():
+        _t441=_persist441.read_text(encoding="utf-8")
+        _t441=_t441.replace("add('"+chr(92)+"1?v=441').then(()=>add('"+chr(92)+"1?v=441')).then(()=>add('"+chr(92)+"1?v=441'))",
+            "add('app.js?v=441').then(()=>add('patches.js?v=441')).then(()=>add('fix429-route.js?v=441'))")
+        _persist441.write_text(_t441,encoding="utf-8")
 for _name441 in ("app.js","index.html","persist.js","sw.js"):
     _paths441=[_base441/_name441,_base441/"WEB_VERSION"/_name441,_base441/"app/src/main/assets/www"/_name441]
     if any(not p.is_file() for p in _paths441): raise SystemExit("FIX441 missing runtime mirror: "+_name441)
