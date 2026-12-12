@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/main-FIX429.yml'
       - 'Modiriat_Madan_FIX430_ReleaseReady.zip'
+      - 'scripts/apply_fix431.py'
 
 permissions:
   contents: write
@@ -61,20 +62,17 @@ jobs:
           set -euo pipefail
           python3 - <<'PYCODE'
           from pathlib import Path
+          import hashlib
           root=Path('.')
-          web=root/'app/src/main/assets/www'
-          for name in ['index.html','app.js','persist.js','style.css']:
-              p=web/name
-              if not p.is_file() or p.stat().st_size == 0:
-                  raise SystemExit(f'Required Android asset missing or empty: {p}')
-          print('Required Android assets exist.')
-          for name in ['app.js','patches.js','persist.js','index.html','style.css','styles.css','sw.js','manifest.json']:
-              android=web/name
-              if not android.exists():
-                  continue
-              for mirror in [root/name,root/'WEB_VERSION'/name]:
-                  if mirror.exists() and mirror.read_bytes()!=android.read_bytes():
-                      print(f'NOTICE: runtime copies differ: {mirror} vs {android}')
+          names=['app.js','patches.js','persist.js','index.html','style.css','sw.js']
+          for name in names:
+              paths=[root/name,root/'WEB_VERSION'/name,root/'app/src/main/assets/www'/name]
+              if any(not p.is_file() for p in paths):
+                  raise SystemExit(f'Missing runtime mirror for {name}')
+              hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
+              if len(set(hashes))!=1:
+                  raise SystemExit(f'Runtime copies are not synchronized: {name}')
+          print('All Android, web and root runtime copies are synchronized.')
           PYCODE
           find app/src/main/assets/www -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
 
