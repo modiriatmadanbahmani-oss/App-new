@@ -656,3 +656,33 @@ for _rel444 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/
     _p444=_root444/_rel444
     if _p444.parent.exists(): _p444.write_text(_s444,encoding="utf-8")
 print("FIX444: driver-folder preview button now passes the actual record index.")
+
+
+# FIX445: avoid calling the cartable's closure-scoped leaseDriverKey from the global preview function.
+from pathlib import Path as _P445
+_root445=_P445(__file__).resolve().parent.parent
+_android445=_root445/"app/src/main/assets/www/app.js"
+_s445=_android445.read_text(encoding="utf-8")
+_old445=" const folderKey=leaseDriverKey(r,index);"
+_new445=""" const folderKey=String(r._driverFolderKey||(()=>{
+  const digits=String(r['کد ملی راننده']||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\\D/g,'');
+  if(digits)return 'nid-'+digits;
+  const name=String(r['نام و نام خانوادگی راننده']||[r['نام راننده'],r['نام خانوادگی راننده']].filter(Boolean).join(' ')).trim().replace(/\\s+/g,' ');
+  return name?'name-'+name.toLocaleLowerCase('fa-IR').replace(/\\s/g,''):'record-'+String(index);
+ })());"""
+_count445=_s445.count(_old445)
+if _count445==1:
+    _s445=_s445.replace(_old445,_new445,1)
+elif _count445==0 and "const folderKey=String(r._driverFolderKey||(()=>{" in _s445:
+    print("FIX445: preview folder key is already derived safely.")
+else:
+    raise SystemExit("FIX445: expected one global preview folder-key call, found "+str(_count445))
+if "const folderKey=leaseDriverKey(r,index);" in _s445:
+    raise SystemExit("FIX445: inaccessible leaseDriverKey call remains.")
+if "const folderKey=String(r._driverFolderKey||(()=>{" not in _s445:
+    raise SystemExit("FIX445: safe preview folder key validation failed.")
+_android445.write_text(_s445,encoding="utf-8")
+for _rel445 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
+    _p445=_root445/_rel445
+    if _p445.parent.exists(): _p445.write_text(_s445,encoding="utf-8")
+print("FIX445: global contract preview derives the same driver-folder key without calling a closure-scoped helper.")
