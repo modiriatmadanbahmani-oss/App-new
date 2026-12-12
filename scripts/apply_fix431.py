@@ -129,6 +129,38 @@ for base in [root,web,android]:
         t=re.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v40-fix431-synchronized-assets';",t,count=1)
         if t!=p.read_text(encoding="utf-8"): p.write_text(t,encoding="utf-8")
 
+
+# FIX432: leased excavator form and PDF contract layout/data binding.
+app=root/"app.js"
+if app.exists():
+    s=app.read_text(encoding="utf-8")
+    changes=[
+      ('''<div class="meta"><span>شماره قرارداد: \${escHtml(String(r['شماره قرارداد']).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]))}</span><span>تاریخ تنظیم: \${escHtml(String(r['تاریخ تنظیم قرارداد']).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]))}</span></div>''',
+       '''<div class="meta"><span class="meta-date">تاریخ تنظیم: \${escHtml(String(r['تاریخ تنظیم قرارداد']).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]))}</span><span class="meta-number">شماره قرارداد: \${escHtml(String(r['شماره قرارداد']).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]))}</span></div>'''),
+      ('.meta{display:flex;justify-content:space-between;border-bottom:1px solid #aeb9b3;padding:6px 0;margin-bottom:12px;font-weight:bold}',
+       '.meta{display:flex;direction:rtl;flex-direction:row;justify-content:space-between;border-bottom:1px solid #aeb9b3;padding:6px 0;margin-bottom:12px;font-weight:bold}.meta-date{order:1;text-align:right}.meta-number{order:2;text-align:left}'),
+      ('<div class="subject">قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور</div>',
+       '<div class="subject">موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور</div>'),
+      ('''<div class="fix403-field"><label>انتخاب معدن</label><select name="معدن" required><option value="">انتخاب معدن</option>\${mines.map(m=>\`<option>\${escv(m)}</option>\`).join('')}</select></div>''',
+       '''<div class="fix403-field"><label>انتخاب معدن</label><select name="معدن" required><option value="">انتخاب معدن</option>\${mines.map(m=>\`<option>\${escv(m)}</option>\`).join('')}</select></div>
+       \${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}
+       \${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}'''),
+      ("el.setAttribute('placeholder','تومان');el.setAttribute('dir','rtl');el.value=leaseFormatMoney(el.value);",
+       "el.setAttribute('placeholder',el.name==='مبلغ توافقی هر ساعت (تومان)'?'مثلاً ۲٬۵۰۰٬۰۰۰':'مبلغ به تومان');el.setAttribute('dir','rtl');el.value=leaseFormatMoney(el.value);"),
+      ("const driverPick=document.getElementById('fix403DriverPick');driverPick.addEventListener('change',()=>{const p=drivers[Number(driverPick.value)];if(!p)return;form.elements.namedItem('نام و نام خانوادگی راننده').value=p.name||[p.first,p.last].filter(Boolean).join(' ');form.elements.namedItem('شماره تماس').value=p.phone||'';form.elements.namedItem('کد ملی راننده').value=p.nationalId||'';form.elements.namedItem('آدرس محل سکونت').value=p.address||'';form.elements.namedItem('معدن').value=p.mine||''});",
+       "const driverPick=document.getElementById('fix403DriverPick');driverPick.addEventListener('change',()=>{const p=drivers[Number(driverPick.value)];if(!p)return;form.elements.namedItem('نام و نام خانوادگی راننده').value=p.name||[p.first,p.last].filter(Boolean).join(' ');form.elements.namedItem('شماره تماس').value=p.phone||'';form.elements.namedItem('کد ملی راننده').value=p.nationalId||'';form.elements.namedItem('آدرس محل سکونت').value=p.address||'';if(p.mine)form.elements.namedItem('معدن').value=p.mine;});\n    const minePick=form.elements.namedItem('معدن');const fillMineDetails=()=>{const mine=(load('mines')||[]).find(m=>String(m.title||'').trim()===String(minePick.value||'').trim());if(!mine)return;const location=[mine['استان'],mine['شهرستان'],mine['بخش'],mine['روستا / محدوده'],mine.location].filter(Boolean).join('، ');const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&!locationInput.value)locationInput.value=location;if(permitInput&&mine['مجوزها']&&!permitInput.value)permitInput.value=mine['مجوزها'];};minePick.addEventListener('change',fillMineDetails);"),
+      ("'تاریخ پایان قرارداد':r['تاریخ پایان قرارداد'],'توضیحات اضافی':r['توضیحات اضافی']};",
+       "'تاریخ پایان قرارداد':r['تاریخ پایان قرارداد'],'موقعیت و محدوده معدن':r['موقعیت و محدوده معدن'],'نام محدوده یا شماره پروانه بهره‌برداری':r['نام محدوده یا شماره پروانه بهره‌برداری'],'توضیحات اضافی':r['توضیحات اضافی']};"),
+      (" replaceInSection('## ماده ۴','نام معدن',r['معدن']);",
+       " replaceInSection('## ماده ۴','نام معدن',r['معدن']);\n replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);\n replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);")
+    ]
+    for old,new in changes:
+        if old in s:
+            s=s.replace(old,new,1)
+        elif new not in s:
+            raise SystemExit("FIX432 expected source pattern was not found: "+old[:100])
+    app.write_text(s,encoding="utf-8")
+
 for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
     src=root/name
     if src.exists():
