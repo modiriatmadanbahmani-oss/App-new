@@ -271,10 +271,10 @@ for p438 in [base438 / "app.js",base438 / "app/app.js",base438 / "WEB_VERSION/ap
     if not p438.is_file(): continue
     s=p438.read_text(encoding="utf-8")
     if "/* FIX438 lease print, dossier and permissions */" in s:
-        s=s.replace(r"new RegExp('\\\\\\\*\\\\\\\*'", r"new RegExp('\\\\*\\\\*'")
-        old_title=r"contractText=contractText.replace(/^# گروه صنعتی و معدنی گوهر زمین ایران\\\\s*\\\\n+/, '').replace(/^# موضوع قرارداد:[^\\\\n]*\\\\n+/, '');"
+        s=s.replace(r"new RegExp('\\\\*\\\\*'", r"new RegExp('\\*\\*'")
+        old_title=r"contractText=contractText.replace(/^# گروه صنعتی و معدنی گوهر زمین ایران\\s*\\n+/, '').replace(/^# موضوع قرارداد:[^\\n]*\\n+/, '');"
         if old_title in s:
-            s=s.replace(old_title, "contractText=contractText.replace('# گروه صنعتی و معدنی گوهر زمین ایران\\\\n\\\\n','').replace('# موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور\\\\n\\\\n','');")
+            s=s.replace(old_title, "contractText=contractText.replace('# گروه صنعتی و معدنی گوهر زمین ایران\\n\\n','').replace('# موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور\\n\\n','');")
         p438.write_text(s,encoding="utf-8")
         _changed438.append(str(p438))
         continue
