@@ -234,3 +234,31 @@ for _fix437_path in _fix437_paths:
     if "id=\"fix424ContractFrame\"" not in _fix437_s or "id=\"fix424ConfirmFolder\"" not in _fix437_s:
         raise SystemExit("FIX437 preview and confirmation flow is missing in " + str(_fix437_path))
 print("FIX437 post-generation repair applied to:", ", ".join(_fix437_changed))
+
+
+# FIX437: invalidate cached WebView/PWA runtime URLs without clearing user data.
+for _fix437_base in [root, root / "WEB_VERSION", root / "app/src/main/assets/www"]:
+    _fix437_index = _fix437_base / "index.html"
+    if _fix437_index.is_file():
+        _t = _fix437_index.read_text(encoding="utf-8")
+        _t = re.sub(r"(style\.css|persist\.js)\?v=\d+", r"\1?v=437", _t)
+        _fix437_index.write_text(_t, encoding="utf-8")
+    _fix437_persist = _fix437_base / "persist.js"
+    if _fix437_persist.is_file():
+        _t = _fix437_persist.read_text(encoding="utf-8")
+        _t = re.sub(r"(app\.js|patches\.js|fix429-route\.js)\?v=\d+", r"\1?v=437", _t)
+        _fix437_persist.write_text(_t, encoding="utf-8")
+    _fix437_sw = _fix437_base / "sw.js"
+    if _fix437_sw.is_file():
+        _t = _fix437_sw.read_text(encoding="utf-8")
+        _t = re.sub(r"const CACHE='[^']+';", "const CACHE='mineapp-v41-fix437-lease-contract';", _t, count=1)
+        _fix437_sw.write_text(_t, encoding="utf-8")
+
+for _fix437_base in [root, root / "WEB_VERSION", root / "app/src/main/assets/www"]:
+    if (_fix437_base / "index.html").is_file():
+        assert "persist.js?v=437" in (_fix437_base / "index.html").read_text(encoding="utf-8")
+    if (_fix437_base / "persist.js").is_file():
+        assert "app.js?v=437" in (_fix437_base / "persist.js").read_text(encoding="utf-8")
+    if (_fix437_base / "sw.js").is_file():
+        assert "mineapp-v41-fix437-lease-contract" in (_fix437_base / "sw.js").read_text(encoding="utf-8")
+print("FIX437 runtime cache identity bumped to v437; user records remain untouched.")
