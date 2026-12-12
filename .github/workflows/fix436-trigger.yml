@@ -1,4 +1,4 @@
-name: Trigger FIX436 signed APK release
+name: Trigger FIX436 signed APK release (active)
 
 on:
   push:
