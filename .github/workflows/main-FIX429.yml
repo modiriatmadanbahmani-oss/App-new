@@ -1,4 +1,4 @@
-name: Build signed MineManagement APK
+name: Build signed MineManagement APK — FIX436 contract
 
 on:
   workflow_dispatch:
