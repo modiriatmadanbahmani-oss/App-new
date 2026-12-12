@@ -15,14 +15,14 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
 main_activity=root/"app/src/main/java/ir/minemanagement/app/MainActivity.java"
 if main_activity.exists():
     java=main_activity.read_text(encoding="utf-8")
-    updated=java.replace("modiriat.madan","modiriat.madan.bahmani")
+    updated=java.replace("modiriat.madan.bahmani.bahmani","modiriat.madan.bahmani")
     if updated!=java: main_activity.write_text(updated,encoding="utf-8")
 
 for name in ["app.js","patches.js"]:
     p=root/name
     if p.exists():
         text=p.read_text(encoding="utf-8")
-        updated=text.replace("Pictures/modiriat.madan","Pictures/modiriat.madan.bahmani").replace("پوشه modiriat.madan","پوشه modiriat.madan.bahmani")
+        updated=text.replace("Pictures/modiriat.madan.bahmani.bahmani","Pictures/modiriat.madan.bahmani").replace("پوشه modiriat.madan.bahmani.bahmani","پوشه modiriat.madan.bahmani")
         if updated!=text: p.write_text(updated,encoding="utf-8")
 
 patches=root/"patches.js"
