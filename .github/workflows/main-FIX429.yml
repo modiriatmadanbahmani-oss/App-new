@@ -9,7 +9,7 @@ on:
       - 'Modiriat_Madan_FIX430_ReleaseReady.zip'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -28,6 +28,25 @@ jobs:
           test -f app/src/main/assets/www/index.html
           echo "Source archive extracted."
           find app/src/main/assets/www -maxdepth 2 -type f | sort | head -200
+
+      - name: Apply FIX431 runtime and credential repairs
+        run: python3 scripts/apply_fix431.py
+
+      - name: Persist normalized FIX431 source archive
+        run: |
+          set -euo pipefail
+          rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
+          zip -qr /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip . -x './.git/*' './Modiriat_Madan_FIX430_ReleaseReady.zip'
+          cp /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip Modiriat_Madan_FIX430_ReleaseReady.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Modiriat_Madan_FIX430_ReleaseReady.zip
+          if ! git diff --cached --quiet; then
+            git commit -m 'Sync FIX431 Android and web runtime sources'
+            git push
+          else
+            echo 'FIX431 source archive already synchronized.'
+          fi
 
       - name: Preserve exact source archive for audit
         uses: actions/upload-artifact@v4
