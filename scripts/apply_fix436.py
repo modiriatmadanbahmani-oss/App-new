@@ -408,12 +408,13 @@ if _marker441 not in _s441:
       const profileCard'''
     if _old_folder441 not in _s441: raise SystemExit("FIX441: dossier grouping anchor missing")
     _s441=_s441.replace(_old_folder441,_new_folder441,1)
-    _s441=_s441.replace('''<details class="fix403-driver-folder machineDossierFolder" ><summary>''','''<details class="fix403-driver-folder machineDossierFolder" data-driver-key="\${esc(dossierKey)}" \${dossierKey===window.__fix403OpenDriverKey?'open':''}><summary>''',1)
+    _s441=_s441.replace('''<details class="fix403-driver-folder machineDossierFolder" ><summary>''','''<details class="fix403-driver-folder machineDossierFolder" data-driver-key="${esc(dossierKey)}" ${dossierKey===window.__fix403OpenDriverKey?'open':''}><summary>''',1)
     _s441=_s441.replace("render('بیل مکانیکی اجاره‌ای',-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===folderKey);",
         "if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(type);else if(typeof window.fix403OpenLeaseForm==='function')window.fix403OpenLeaseForm(-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
     _s441=_s441.replace("backButton.onclick=()=>{render(TYPE,-1);if(window.__fix403OpenDriverKey){setTimeout(()=>{const folder=[...view.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===window.__fix403OpenDriverKey);",
         "backButton.onclick=()=>{window.__fix403OpenDriverKey=folderKey;if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(TYPE);else render(TYPE,-1);setTimeout(()=>{const folder=[...view.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
     _s441=_s441.replace("}},60);}};", "}},60);};", 1)
+_s441=_s441.replace(chr(92)+"${", "${")
     _s441 += """
 window.openLeaseContractPreview440=function(index){
   try{
@@ -478,6 +479,6 @@ for _name441 in ("app.js","index.html","persist.js","sw.js"):
     _paths441=[_base441/_name441,_base441/"WEB_VERSION"/_name441,_base441/"app/src/main/assets/www"/_name441]
     if any(not p.is_file() for p in _paths441): raise SystemExit("FIX441 missing runtime mirror: "+_name441)
     if len({p.read_bytes() for p in _paths441})!=1: raise SystemExit("FIX441 runtime mirrors differ: "+_name441)
-if 'data-driver-key="\${esc(dossierKey)}"' not in _s441 or "window.openLeaseContractPreview440" not in _s441:
+if 'data-driver-key="${esc(dossierKey)}"' not in _s441 or "window.openLeaseContractPreview440" not in _s441:
     raise SystemExit("FIX441 preview or folder key validation failed")
 print("FIX441: Android/web entrypoints synchronized, cache invalidated, preview/back route repaired.")
