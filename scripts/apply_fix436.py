@@ -262,3 +262,43 @@ for _fix437_base in [root, root / "WEB_VERSION", root / "app/src/main/assets/www
     if (_fix437_base / "sw.js").is_file():
         assert "mineapp-v41-fix437-lease-contract" in (_fix437_base / "sw.js").read_text(encoding="utf-8")
 print("FIX437 runtime cache identity bumped to v437; user records remain untouched.")
+
+# FIX438 contract print, driver folders, engineer read-only and report back.
+from pathlib import Path as P438
+_changed438=[]
+for p438 in [P438("app.js"),P438("app/app.js"),P438("WEB_VERSION/app.js"),P438("app/src/main/assets/www/app.js")]:
+    if not p438.is_file(): continue
+    s=p438.read_text(encoding="utf-8")
+    if "/* FIX438 lease print, dossier and permissions */" in s: continue
+    a=" const table=rows.filter(([k,v])=>v!==undefined&&String(v??'').trim()!=='').map(([k,v])=>"
+    pay=r""" const payer438=v=>/معدن/.test(String(v??''))?'معدن':(/راننده|مالک/.test(String(v??''))?'راننده':'');
+ const set438=(label,v)=>{const w=payer438(v),re=new RegExp('\\\\*\\\\*'+label+':\\\\*\\\\*[\\\\s\\\\S]*?(?=\\\\n\\\\n\\\\*\\\\*|\\\\n## ماده|$)'),b=w?'**'+label+':**\\n\\n'+(w==='معدن'?'☑':'□')+' بر عهده معدن\\n\\n'+(w==='راننده'?'☑':'□')+' بر عهده راننده':'';contractText=contractText.replace(re,b);};
+ set438('هزینه صبحانه',r['هزینه صبحانه به عهده']);set438('هزینه ناهار',r['هزینه ناهار به عهده']);
+ contractText=contractText.replace(/^# گروه صنعتی و معدنی گوهر زمین ایران\\s*\\n+/,'').replace(/^# موضوع قرارداد:[^\\n]*\\n+/,'');
+"""
+    if a not in s: raise SystemExit("FIX438 missing contract anchor")
+    s=s.replace(a,pay+a,1)
+    s=s.replace('<div class="subject">موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور</div>','',1)
+    s=s.replace('<main>${body}<div class="signatures">','<main><h1 class="contract-title">قرارداد همکاری و بهره برداری بیل مکانیکی اجاره ای همراه با اپراتور</h1>${body}<div class="signatures">',1)
+    css='@page{size:A4;margin:9mm}body{line-height:1.45;font-size:9.2pt}.letterhead{padding:7px;margin-bottom:7px}.brand{font-size:15pt}.meta{padding:3px 0;margin-bottom:6px}h1{font-size:12pt;margin:5px 0 4px}h2{font-size:10pt;margin:7px 0 4px;padding-bottom:2px}p{margin:1px 0;line-height:1.4}.gap{height:2px}.signatures{gap:6px;margin-top:10px}.sign{min-height:54px;padding:5px}'
+    s=s.replace('</style></head><body><div class="toolbar">',css+'</style></head><body><div class="toolbar">',1)
+    s=s.replace('شاهد<br><br>نام و نام خانوادگی: ................................<br>کد ملی: ................................<br><br>امضا','شاهد<br><br><br>امضا',1)
+    s=s.replace("g.fillText('موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);",'',1).replace('let y=pad+100;pg.forEach(s=>','let y=pad+65;pg.forEach(s=>',1)
+    s=s.replace("const first = r['نام راننده'] || r['نام'];\n      const last = r['نام خانوادگی راننده'] || r['نام راننده خانوادگی'] || r['نام خانوادگی'];\n      const full = [first,last].filter(Boolean).join(' ').trim() || 'راننده بدون نام';","const fullSaved=String(r['نام و نام خانوادگی راننده']||'').trim();\n      const first=r['نام راننده']||r['نام'];\n      const last=r['نام خانوادگی راننده']||r['نام راننده خانوادگی']||r['نام خانوادگی'];\n      const full=fullSaved||[first,last].filter(Boolean).join(' ').trim()||'راننده بدون نام';",1)
+    s=s.replace("${gi===0?'open':''}","",1)
+    s=s.replace("<small>${g.items.length} پرونده${g.nid?' | کد ملی: '+esc(g.nid):''}</small>","",1)
+    s=s.replace('<button type="button" onclick="${edit}">مشاهده و ویرایش مشخصات</button>','<button type="button" ${role===\'مدیریت\'?\'\':\'disabled hidden\'} onclick="${edit}">مشاهده و ویرایش مشخصات</button>',1)
+    s=s.replace('<button onclick="editRecord(\'${encodeURIComponent(n)}\',${j})">ویرایش</button> <button onclick="delRecord(\'${encodeURIComponent(n)}\',${j})">حذف</button>','<button ${role===\'مدیریت\'?\'\':\'disabled hidden\'} onclick="editRecord(\'${encodeURIComponent(n)}\',${j})">ویرایش</button> <button ${role===\'مدیریت\'?\'\':\'disabled hidden\'} onclick="delRecord(\'${encodeURIComponent(n)}\',${j})">حذف</button>',1)
+    s=s.replace('function editRecord(n,j){let name=decodeURIComponent(n),fields=formFieldsByName[name];',"function editRecord(n,j){if(role!=='مدیریت'){appToast('مهندسین اجازه اصلاح اطلاعات را ندارند');return}let name=decodeURIComponent(n),fields=formFieldsByName[name];",1)
+    s=s.replace("function delRecord(n,j){let name=decodeURIComponent(n),r=load('records:'+name);","function delRecord(n,j){if(role!=='مدیریت'){appToast('مهندسین اجازه حذف اطلاعات را ندارند');return}let name=decodeURIComponent(n),r=load('records:'+name);",1)
+    s=s.replace('function machineryFormPage(name,fields,editIndex=-1){formFieldsByName[name]=fields;',"function machineryFormPage(name,fields,editIndex=-1){if(editIndex>=0&&role!=='مدیریت'){appToast('مهندسین اجازه اصلاح اطلاعات را ندارند');return}formFieldsByName[name]=fields;",1)
+    s=s.replace('function formPage(name,fields,editIndex=-1){',"function formPage(name,fields,editIndex=-1){if(editIndex>=0&&role!=='مدیریت'){appToast('مهندسین اجازه اصلاح اطلاعات را ندارند');return}",1)
+    s=s.replace('<div class="toolbar"><button onclick="window.print()">چاپ / ذخیره PDF</button></div>','<div class="toolbar"><button onclick="window.close();if(!window.closed)history.back()">بازگشت به پوشه</button><button onclick="window.print()">چاپ / ذخیره PDF</button></div>',1)
+    s=s.replace('<div class="toolbar"><button onclick="window.print()">چاپ / ذخیره PDF</button><button onclick="saveAsImages()">ذخیره عکس صفحات</button></div>','<div class="toolbar"><button onclick="window.close();if(!window.closed)history.back()">بازگشت به پوشه</button><button onclick="window.print()">چاپ / ذخیره PDF</button><button onclick="saveAsImages()">ذخیره عکس صفحات</button></div>',1)
+    s += "\nconst __fix438LeaseEdit=window.fix403EditLease;if(typeof __fix438LeaseEdit==='function')window.fix403EditLease=function(i){if(role!=='مدیریت'){appToast('مهندسین اجازه اصلاح اطلاعات را ندارند');return;}return __fix438LeaseEdit(i);};\n/* FIX438 lease print, dossier and permissions */\n"
+    if "set438('هزینه صبحانه'" not in s or "مهندسین اجازه حذف اطلاعات را ندارند" not in s or "قرارداد همکاری و بهره برداری بیل مکانیکی اجاره ای همراه با اپراتور" not in s:
+        raise SystemExit("FIX438 validation failed: "+str(p438))
+    p438.write_text(s,encoding="utf-8")
+    _changed438.append(str(p438))
+if len(_changed438)!=4: raise SystemExit("FIX438 expected four app.js copies: "+repr(_changed438))
+print("FIX438 applied:",_changed438)
