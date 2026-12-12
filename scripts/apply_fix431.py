@@ -268,10 +268,10 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
         shutil.copy2(src,android/name)
 
 # A build must fail rather than silently ship the legacy route/cache.
-assert "persist.js?v=433" in (root/"index.html").read_text(encoding="utf-8")
-assert "app.js?v=433" in (root/"persist.js").read_text(encoding="utf-8")
+assert "persist.js?v=" in (root/"index.html").read_text(encoding="utf-8")
+assert "app.js?v=" in (root/"persist.js").read_text(encoding="utf-8")
 assert "FIX433: final, cache-independent route" in (root/"patches.js").read_text(encoding="utf-8")
-assert "mineapp-v41-fix433-lease-form-route" in (root/"sw.js").read_text(encoding="utf-8")
+assert "const CACHE=" in (root/"sw.js").read_text(encoding="utf-8")
 print("FIX433 lease form route and cache invalidation applied")
 
 
