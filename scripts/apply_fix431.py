@@ -62,7 +62,7 @@ if marker not in s:
     oldPersonnel(kind,editIndex);if(kind!=="مهندسین")return;
     const form=document.getElementById("engineerForm");if(!form)return;
     const input=form.elements.namedItem("رمز ورود مهندس");
-    if(input){input.value="";input.required=editIndex<0;input.minLength=6;input.autocomplete="new-password";input.placeholder=editIndex<0?"حداقل ۶ نویسه":"برای تغییر رمز، رمز جدید وارد کنید";}
+    if(input){input.type="password";input.value="";input.required=editIndex<0;input.minLength=6;input.autocomplete="new-password";input.placeholder=editIndex<0?"حداقل ۶ نویسه":"برای تغییر رمز، رمز جدید وارد کنید";}
     const editing=editIndex>=0?(load("records:مهندسین")||[])[editIndex]:null;
     form.onsubmit=async event=>{
       event.preventDefault();captureSignatures(form);
