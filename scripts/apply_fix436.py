@@ -5,6 +5,47 @@ import zlib
 import re
 
 here = Path(__file__).resolve().parent
+root = here.parent
+app_path = root / "app/src/main/assets/www/app.js"
+if app_path.exists():
+    current = app_path.read_text(encoding="utf-8")
+    if "/* FIX436: approved lease contract implementation */" in current and "/* FIX436-runtime-cleanup */" not in current:
+        s = current
+        driver_handler = "    const driverPick=document.getElementById('fix403DriverPick');driverPick.addEventListener('change',()=>{const p=drivers[Number(driverPick.value)];if(!p)return;form.elements.namedItem('نام و نام خانوادگی راننده').value=p.name||[p.first,p.last].filter(Boolean).join(' ');form.elements.namedItem('شماره تماس').value=p.phone||'';form.elements.namedItem('کد ملی راننده').value=p.nationalId||'';form.elements.namedItem('آدرس محل سکونت').value=p.address||'';if(p.mine){const mp=form.elements.namedItem('معدن');mp.value=p.mine;mp.dispatchEvent(new Event('change'));}});"
+        driver_count = s.count(driver_handler)
+        s = s.replace(driver_handler, "", 1)
+        selector_re = re.compile(r'<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
+        s, selector_count = selector_re.subn("", s, count=1)
+        location_line = "       $" + "{input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}"
+        permit_line = "       $" + "{input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}"
+        location_count = s.count(location_line)
+        permit_count = s.count(permit_line)
+        s = s.replace(location_line, "", 1).replace(permit_line, "", 1)
+        toggle_old = "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;"
+        toggle_new = "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');"
+        toggle_count = s.count(toggle_old)
+        s = s.replace(toggle_old, toggle_new, 1)
+        fill_old = "fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);"
+        fill_count = s.count(fill_old)
+        s = s.replace(fill_old, "fillMineDetails(false);", 1)
+        mine_record_old = "const minePermit=mineRecord['مجوزها']||'—';"
+        mine_record_new = mine_record_old + "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
+        mine_record_count = s.count(mine_record_old)
+        s = s.replace(mine_record_old, mine_record_new, 1)
+        s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
+        s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
+        if "fix403DriverPick" in s or location_line in s or permit_line in s or toggle_old in s or "fillMineDetails(false);fillMineDetails(false);" in s:
+            raise SystemExit("FIX436 runtime cleanup did not remove all legacy form controls")
+        if "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');" not in s:
+            raise SystemExit("FIX436 runtime cleanup did not set template editor closed by default")
+        s += "\n/* FIX436-runtime-cleanup */\n"
+        app_path.write_text(s, encoding="utf-8")
+        for mirror in [root / "app.js", root / "WEB_VERSION/app.js"]:
+            if mirror.parent.exists():
+                mirror.write_text(s, encoding="utf-8")
+        print("FIX436 runtime cleanup:", {"driver_handler":driver_count,"driver_markup":selector_count,"mine_location":location_count,"mine_permit":permit_count,"template_toggle":toggle_count,"fillMineDetails":fill_count,"mine_record":mine_record_count})
+        raise SystemExit(0)
+
 payload = "".join((here / f"apply_fix436.payload.a{i}").read_text(encoding="ascii").strip() for i in range(1, 7))
 source_text = zlib.decompress(base64.b64decode(payload)).decode("utf-8")
 
