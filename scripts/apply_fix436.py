@@ -464,7 +464,7 @@ for _base441_copy in (_base441,_base441/"WEB_VERSION",_base441/"app/src/main/ass
     _idx441=_base441_copy/"index.html"
     if _idx441.is_file():
         _t441=_idx441.read_text(encoding="utf-8")
-        _t441=_re441.sub(r"(style\.css|persist\.js)\?v=\d+",r"\\1?v=441",_t441)
+        _t441=_re441.sub(r"(style\.css|persist\.js)\?v=\d+",r"\1?v=441",_t441)
         _idx441.write_text(_t441,encoding="utf-8")
     _persist441=_base441_copy/"persist.js"
     if _persist441.is_file():
