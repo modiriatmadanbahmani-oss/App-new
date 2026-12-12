@@ -56,7 +56,8 @@ if app_path.exists():
         mine_record_new = mine_record_old + "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
         mine_record_count = s.count(mine_record_old)
         s = s.replace(mine_record_old, mine_record_new, 1)
-        mine_mapping = "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);\\n replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);"
+        mine_mapping = "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);
+ replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);"
         mine_anchor = "const mineRecord=(load('mines')||[]).find("
         mine_pos = s.find(mine_anchor)
         if mine_pos >= 0:
