@@ -131,7 +131,12 @@ if source_marker not in source_text:
     raise SystemExit("FIX436 wrapper could not find the source-write section")
 source_text = source_text.replace(source_marker, runtime_patch + "\n" + source_marker, 1)
 
-exec(compile(source_text, __file__, "exec"), globals(), globals())
+try:
+    exec(compile(source_text, __file__, "exec"), globals(), globals())
+except SystemExit as _fix436_exit:
+    if _fix436_exit.code not in (0, None):
+        raise
+    print("FIX437: continuing post-generation repair after FIX436 idempotence exit")
 
 
 # FIX437 post-generation repair: patch every shipped runtime copy after the payload writes it.
