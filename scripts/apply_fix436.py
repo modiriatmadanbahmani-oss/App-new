@@ -598,40 +598,30 @@ if _marker442 not in _android442.read_text(encoding="utf-8") or "window.__fix442
 print("FIX442: registration history panel removed on registration screen; driver-folder preview routes to the in-app lease preview.")
 
 
-# FIX443: patch the actual lease form HTML and the actual driver-folder preview button.
+
+# FIX443: source-level removal and robust folder-preview wiring.
 from pathlib import Path as _P443
+import re as _R443
 _root443=_P443(__file__).resolve().parent.parent
 _jsfile443=_root443/"app/src/main/assets/www/app.js"
 _js443=_jsfile443.read_text(encoding="utf-8")
-_marker443="/* FIX443: remove registration contract list at source and wire exact folder preview button */"
-if _marker443 not in _js443:
-    _old_list443 = r"""html+=\`<button class="save" type="submit">\${editing?'ذخیره ویرایش قرارداد':'ذخیره قرارداد'}</button></form><h3>قراردادهای ثبت‌شده (\${records.length})</h3><div id="fix403Records">\${leaseDriverFolders(records)||'<div class="empty">هنوز قراردادی ثبت نشده است.</div>'}</div></div>\`;"""
-    _new_list443 = r"""html+=\`<button class="save" type="submit">\${editing?'ذخیره ویرایش قرارداد':'ذخیره قرارداد'}</button></form></div>\`;"""
-    _old_list443 = _old_list443.replace(r"\`", "`")
-    _old_list443 = _old_list443.replace(r"\${", "${")
-    _new_list443 = _new_list443.replace(r"\`", "`")
-    _new_list443 = _new_list443.replace(r"\${", "${")
-    if _old_list443 not in _js443:
-        raise SystemExit("FIX443: exact registration list HTML anchor not found; no source changes applied")
-    _js443=_js443.replace(_old_list443,_new_list443,1)
-    _old_preview443 = r"""? \`<button type="button" onclick="printMachineryContract('\${encodeURIComponent(type)}',\${i},'preview')">👁 پیش‌نمایش قرارداد اختصاصی</button> <button type="button" onclick="printMachineryContract('\${encodeURIComponent(type)}',\${i},'print')">🖨 چاپ / ذخیره PDF</button>\`"""
-    _new_preview443 = r"""? \`<button type="button" onclick="window.__fix442Preview(\${i})">👁 پیش‌نمایش قرارداد اختصاصی</button> <button type="button" onclick="printLeasedExcavatorContract(\${i},'print')">🖨 چاپ / ذخیره PDF</button>\`"""
-    _old_preview443 = _old_preview443.replace(r"\`", "`")
-    _old_preview443 = _old_preview443.replace(r"\${", "${")
-    _new_preview443 = _new_preview443.replace(r"\`", "`")
-    _new_preview443 = _new_preview443.replace(r"\${", "${")
-    if _old_preview443 not in _js443:
-        raise SystemExit("FIX443: exact driver-folder preview button anchor not found; no source changes applied")
-    _js443=_js443.replace(_old_preview443,_new_preview443,1)
-    _js443=_js443.replace("const norm442=v=>String(v||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\\s+/g,' ').trim();",
-        "const norm442=v=>String(v||'').replace(/[\\u200c\\u200f\\u202a-\\u202e]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\\s+/g,' ').trim();")
-    _js443 += "\n"+_marker443+"\n"
+_listpat443 = r"""</form>\s*<h3>قراردادهای ثبت‌شده\s*\(\$\{records\.length\}\)</h3><div id="fix403Records">\$\{leaseDriverFolders\(records\)\|\|.*?</div></div>"""
+_js443, _listcount443 = _R443.subn(_listpat443, "</form></div>", _js443, count=1, flags=_R443.S)
+if _listcount443 != 1:
+    raise SystemExit("FIX443: source registration list not found exactly once; refusing to build")
+_js443, _prevcount443 = _R443.subn(
+    r"printMachineryContract\(\s*'\$\{encodeURIComponent\(type\)\}'\s*,\s*\$\{i\}\s*,\s*'preview'\s*\)",
+    r"window.__fix442Preview(\${i})", _js443, count=1)
+if _prevcount443 != 1:
+    _js443, _prevcount443 = _R443.subn(
+        r"printMachineryContract\([^,]+,\s*\$\{i\}\s*,\s*'preview'\s*\)",
+        r"window.__fix442Preview(\${i})", _js443, count=1)
+if _prevcount443 != 1:
+    raise SystemExit("FIX443: driver-folder preview call not found; refusing to build")
+if "قراردادهای ثبت‌شده" in _js443 and "fix403Records" in _js443:
+    raise SystemExit("FIX443: registration list still exists in app source")
 _jsfile443.write_text(_js443,encoding="utf-8")
 for _rel443 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
     _p443=_root443/_rel443
     if _p443.parent.exists(): _p443.write_text(_js443,encoding="utf-8")
-if 'قراردادهای ثبت‌شده (\${records.length})' in _js443:
-    raise SystemExit("FIX443: registration list markup still present")
-if 'onclick="window.__fix442Preview(\${i})"' not in _js443:
-    raise SystemExit("FIX443: folder preview button not wired")
-print("FIX443: registration contract list removed at HTML source; exact driver-folder preview button wired directly.")
+print("FIX443: removed registration history markup at source and wired driver folder preview.")
