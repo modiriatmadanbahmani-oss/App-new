@@ -274,7 +274,17 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
         shutil.copy2(src,android/name)
 
 # A build must fail rather than silently ship the legacy route/cache.
-# Ensure the root mirror exists even when the source archive only shipped Android assets.
+# Ensure every entrypoint initializes the persistent IndexedDB mirror before app.js.
+_idx_boot=root/"index.html"
+_idx_text=_idx_boot.read_text(encoding="utf-8")
+if "persist.js" not in _idx_text:
+    if 'src="app.js' in _idx_text:
+        _idx_text=_idx_text.replace('src="app.js','src="persist.js?v=441',1)
+    elif "src='app.js" in _idx_text:
+        _idx_text=_idx_text.replace("src='app.js","src='persist.js?v=441",1)
+    else:
+        _idx_text=_idx_text.replace("</body>",'<script src="persist.js?v=441"></script></body>')
+    _idx_boot.write_text(_idx_text,encoding="utf-8")
 if "persist.js" not in (root/"index.html").read_text(encoding="utf-8"):
     shutil.copy2(android/"index.html",root/"index.html")
 if "app.js" not in (root/"persist.js").read_text(encoding="utf-8"):
