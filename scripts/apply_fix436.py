@@ -446,9 +446,11 @@ _idx441=_android_base441/"index.html"
 if _idx441.is_file():
     _t441=_idx441.read_text(encoding="utf-8")
     if "persist.js" not in _t441:
-        _t441=_re441.sub(r'<script([^>]+)src=["\\']app\\.js(?:\\?[^"\\']*)?["\\']([^>]*)></script>',
-                         r'<script\\1src="persist.js?v=441"\\2></script>',_t441,count=1)
-        if "persist.js" not in _t441:
+        if 'src="app.js' in _t441:
+            _t441=_t441.replace('src="app.js','src="persist.js?v=441',1)
+        elif "src='app.js" in _t441:
+            _t441=_t441.replace("src='app.js","src='persist.js?v=441",1)
+        else:
             _t441=_t441.replace("</body>",'<script src="persist.js?v=441"></script></body>')
         _idx441.write_text(_t441,encoding="utf-8")
         for _dst441 in (_base441/"index.html",_base441/"WEB_VERSION/index.html"):
