@@ -3,6 +3,7 @@
 from pathlib import Path
 import base64
 import zlib
+import re
 
 here = Path(__file__).resolve().parent
 payload = "".join((here / f"apply_fix436.payload.a{i}").read_text(encoding="ascii").strip() for i in range(1, 7))
