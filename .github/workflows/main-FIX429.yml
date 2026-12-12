@@ -31,6 +31,7 @@ jobs:
           unzip -oq Modiriat_Madan_FIX430_ReleaseReady.zip -d .
           mkdir -p scripts
           cp /tmp/apply_fix431.py scripts/apply_fix431.py
+          git checkout -- .github scripts
           test -f app/build.gradle
           test -f settings.gradle
           test -f app/src/main/assets/www/index.html
@@ -44,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
-          zip -qr /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip . -x './.git/*' './Modiriat_Madan_FIX430_ReleaseReady.zip' './scripts/apply_fix431.py'
+          zip -qr /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip . -x './.git/*' './.github/*' './scripts/*' './Modiriat_Madan_FIX430_ReleaseReady.zip'
           cp /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip Modiriat_Madan_FIX430_ReleaseReady.zip
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
