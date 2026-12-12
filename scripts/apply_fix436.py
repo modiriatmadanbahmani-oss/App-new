@@ -433,6 +433,26 @@ window.openLeaseContractPreview441=window.openLeaseContractPreview440;
 for _rel441 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
     _p441=_base441/_rel441
     if _p441.parent.exists(): _p441.write_text(_s441,encoding="utf-8")
+# Rebuild all runtime mirrors from the actual Android WebView asset folder.
+_android_base441=_base441/"app/src/main/assets/www"
+for _name441 in ("index.html","persist.js","style.css","patches.js","sw.js","fix429-route.js","manifest.json"):
+    _src441=_android_base441/_name441
+    if _src441.is_file():
+        for _dst441 in (_base441/_name441,_base441/"WEB_VERSION"/_name441):
+            _dst441.parent.mkdir(parents=True,exist_ok=True)
+            _dst441.write_bytes(_src441.read_bytes())
+# If an older shell loads app.js directly, replace that with persist.js so IndexedDB initializes first.
+_idx441=_android_base441/"index.html"
+if _idx441.is_file():
+    _t441=_idx441.read_text(encoding="utf-8")
+    if "persist.js" not in _t441:
+        _t441=_re441.sub(r'<script([^>]+)src=["\\']app\\.js(?:\\?[^"\\']*)?["\\']([^>]*)></script>',
+                         r'<script\\1src="persist.js?v=441"\\2></script>',_t441,count=1)
+        if "persist.js" not in _t441:
+            _t441=_t441.replace("</body>",'<script src="persist.js?v=441"></script></body>')
+        _idx441.write_text(_t441,encoding="utf-8")
+        for _dst441 in (_base441/"index.html",_base441/"WEB_VERSION/index.html"):
+            _dst441.write_text(_t441,encoding="utf-8")
 for _base441_copy in (_base441,_base441/"WEB_VERSION",_base441/"app/src/main/assets/www"):
     _idx441=_base441_copy/"index.html"
     if _idx441.is_file():
