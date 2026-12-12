@@ -607,11 +607,14 @@ _marker443="/* FIX443: remove registration contract list at source and wire exac
 if _marker443 not in _js443:
     _old_list443 = r"""html+=\`<button class="save" type="submit">\${editing?'ذخیره ویرایش قرارداد':'ذخیره قرارداد'}</button></form><h3>قراردادهای ثبت‌شده (\${records.length})</h3><div id="fix403Records">\${leaseDriverFolders(records)||'<div class="empty">هنوز قراردادی ثبت نشده است.</div>'}</div></div>\`;"""
     _new_list443 = r"""html+=\`<button class="save" type="submit">\${editing?'ذخیره ویرایش قرارداد':'ذخیره قرارداد'}</button></form></div>\`;"""
+    _old_list443 = _old_list443.replace(r"\\`", "`")
     if _old_list443 not in _js443:
         raise SystemExit("FIX443: exact registration list HTML anchor not found; no source changes applied")
     _js443=_js443.replace(_old_list443,_new_list443,1)
     _old_preview443 = r"""? \`<button type="button" onclick="printMachineryContract('\${encodeURIComponent(type)}',\${i},'preview')">👁 پیش‌نمایش قرارداد اختصاصی</button> <button type="button" onclick="printMachineryContract('\${encodeURIComponent(type)}',\${i},'print')">🖨 چاپ / ذخیره PDF</button>\`"""
     _new_preview443 = r"""? \`<button type="button" onclick="window.__fix442Preview(\${i})">👁 پیش‌نمایش قرارداد اختصاصی</button> <button type="button" onclick="printLeasedExcavatorContract(\${i},'print')">🖨 چاپ / ذخیره PDF</button>\`"""
+    _old_preview443 = _old_preview443.replace(r"\\`", "`")
+    _new_preview443 = _new_preview443.replace(r"\\`", "`")
     if _old_preview443 not in _js443:
         raise SystemExit("FIX443: exact driver-folder preview button anchor not found; no source changes applied")
     _js443=_js443.replace(_old_preview443,_new_preview443,1)
