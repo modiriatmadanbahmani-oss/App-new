@@ -266,7 +266,8 @@ print("FIX437 runtime cache identity bumped to v437; user records remain untouch
 # FIX438 contract print, driver folders, engineer read-only and report back.
 from pathlib import Path as P438
 _changed438=[]
-for p438 in [root / "app.js",root / "app/app.js",root / "WEB_VERSION/app.js",root / "app/src/main/assets/www/app.js"]:
+base438=P438(__file__).resolve().parent.parent
+for p438 in [base438 / "app.js",base438 / "app/app.js",base438 / "WEB_VERSION/app.js",base438 / "app/src/main/assets/www/app.js"]:
     if not p438.is_file(): continue
     s=p438.read_text(encoding="utf-8")
     if "/* FIX438 lease print, dossier and permissions */" in s: continue
