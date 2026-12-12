@@ -16,11 +16,11 @@ else:
 if old not in source_text:
     raise SystemExit("FIX436 wrapper could not find the default-template patch anchor")
 source_text = source_text.replace(old, new, 1)
-old_check = """'default template toggle hidden': "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s,"""
-new_check = """'default template toggle hidden': ("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s or "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;" not in s),"""
-if old_check not in source_text:
-    raise SystemExit("FIX436 wrapper could not find the default-toggle validation anchor")
-source_text = source_text.replace(old_check, new_check, 1)
+check_re = re.compile(r"(?m)^[ \\t]*'default template toggle hidden':.*$")
+new_check_line = """ 'default template toggle hidden': ("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s or "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;" not in s),"""
+source_text, check_count = check_re.subn(lambda _: new_check_line, source_text, count=1)
+if check_count != 1:
+    raise SystemExit("FIX436 wrapper could not find the default-toggle validation line")
 old_subject = """rep('<div class="subject">قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور</div>', '<div class="subject">موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور</div>', 'letterhead subject')"""
 new_subject = """subject_re = re.compile(r'(<div class="subject">).*?(</div>)', re.S)
 if subject_re.search(s):
