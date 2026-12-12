@@ -16,4 +16,9 @@ else:
 if old not in source_text:
     raise SystemExit("FIX436 wrapper could not find the default-template patch anchor")
 source_text = source_text.replace(old, new, 1)
+old_check = """'default template toggle hidden': "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s,"""
+new_check = """'default template toggle hidden': ("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s or "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;" not in s),"""
+if old_check not in source_text:
+    raise SystemExit("FIX436 wrapper could not find the default-toggle validation anchor")
+source_text = source_text.replace(old_check, new_check, 1)
 exec(compile(source_text, __file__, "exec"), globals(), globals())
