@@ -107,12 +107,12 @@ for base in [root,web,android]:
         p=base/name
         if p.exists():
             t=p.read_text(encoding="utf-8").replace("v=429","v=431").replace("v=430","v=431")
-            p.write_text(t,encoding="utf-8")
+            if t!=p.read_text(encoding="utf-8"): p.write_text(t,encoding="utf-8")
     p=base/"sw.js"
     if p.exists():
         t=p.read_text(encoding="utf-8")
         t=re.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v40-fix431-synchronized-assets';",t,count=1)
-        p.write_text(t,encoding="utf-8")
+        if t!=p.read_text(encoding="utf-8"): p.write_text(t,encoding="utf-8")
 
 for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
     src=root/name
