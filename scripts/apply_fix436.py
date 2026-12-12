@@ -64,38 +64,30 @@ if old_driver_check not in source_text:
 source_text = source_text.replace(old_driver_check, new_driver_check, 1)
 
 runtime_patch = """# FIX436 runtime normalization for legacy source variants.
-driver_handler_re = re.compile(r"const driverPick=document\\.getElementById\\('fix403DriverPick'\\);driverPick\\.addEventListener\\('change',\\(\\)=>\\{.*?\\}\\}\\);", re.S)
-s, driver_handler_count = driver_handler_re.subn('', s, count=1)
-if driver_handler_count:
-    print('FIX436: removed legacy driver picker event handler')
-location_fields_re = re.compile(r"\\s*\\$\\{input\\('موقعیت و محدوده معدن','موقعیت و محدوده معدن'\\)\\}\\s*\\$\\{input\\('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری'\\)\\}", re.S)
-s, location_fields_count = location_fields_re.subn('', s, count=1)
-toggle_re = re.compile(r"if\\s*\\(\\s*!editing\\s*\\|\\|\\s*!editing\\['متن قرارداد پیش‌فرض فعال'\\]\\s*\\)\\s*chk\\.checked\\s*=\\s*true\\s*;")
-s, toggle_count = toggle_re.subn("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
-s = re.sub(r"(?:fillMineDetails\\(false\\);\\s*){2,}", "fillMineDetails(false);", s)
-s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "", 1)
-s = s.replace("const minePermit=mineRecord['مجوزها']||'—';", "const minePermit=mineRecord['مجوزها']||'—';data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;")
+driver_handler = "    const driverPick=document.getElementById('fix403DriverPick');driverPick.addEventListener('change',()=>{const p=drivers[Number(driverPick.value)];if(!p)return;form.elements.namedItem('نام و نام خانوادگی راننده').value=p.name||[p.first,p.last].filter(Boolean).join(' ');form.elements.namedItem('شماره تماس').value=p.phone||'';form.elements.namedItem('کد ملی راننده').value=p.nationalId||'';form.elements.namedItem('آدرس محل سکونت').value=p.address||'';if(p.mine){const mp=form.elements.namedItem('معدن');mp.value=p.mine;mp.dispatchEvent(new Event('change'));}});"
+driver_handler_count = s.count(driver_handler)
+s = s.replace(driver_handler, '', 1)
+location_line = "       ${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}"
+permit_line = "       ${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}"
+location_count = s.count(location_line)
+permit_count = s.count(permit_line)
+s = s.replace(location_line, '', 1).replace(permit_line, '', 1)
+toggle_old = "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;"
+toggle_new = "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');"
+toggle_count = s.count(toggle_old)
+s = s.replace(toggle_old, toggle_new, 1)
+fill_old = "fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);"
+fill_count = s.count(fill_old)
+s = s.replace(fill_old, "fillMineDetails(false);", 1)
+mine_record_old = "const minePermit=mineRecord['مجوزها']||'—';"
+mine_record_new = mine_record_old + "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
+mine_record_count = s.count(mine_record_old)
+s = s.replace(mine_record_old, mine_record_new, 1)
 s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
 s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
+print('FIX436 form normalization counts:', {'driver_handler':driver_handler_count,'location':location_count,'permit':permit_count,'toggle':toggle_count,'fillMineDetails':fill_count,'mineRecord':mine_record_count})
 """
-runtime_patch2 = r"""
-# FIX437: remove the obsolete driver picker handler before the submit handler is installed.
-driver_start = s.find("    const driverPick=document.getElementById('fix403DriverPick');")
-if driver_start >= 0:
-    driver_end = s.find("    const minePick=form.elements.namedItem('معدن');", driver_start)
-    if driver_end > driver_start:
-        s = s[:driver_start] + s[driver_end:]
-        print("FIX437: removed obsolete driver picker handler")
-# Remove redundant mine metadata inputs from the registration form.
-s = re.sub(r"\s*\$\{input\('موقعیت و محدوده معدن','موقعیت و محدوده معدن'\)\}\s*\$\{input\('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری'\)\}", "", s, count=1)
-# Keep only one control for each meal payer.
-s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
-# Default contract editor stays collapsed until the user opens it.
-s = re.sub(r"if\s*\(\s*!editing\s*\|\|\s*!editing\['متن قرارداد پیش‌فرض فعال'\]\s*\)\s*chk\.checked\s*=\s*true\s*;", "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
-# Remove references to fields that no longer exist in the form.
-s = s.replace("const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&(force||!locationInput.value))locationInput.value=location;if(permitInput&&mine['مجوزها']&&(force||!permitInput.value))permitInput.value=mine['مجوزها'];", "")
-"""
-source_text = source_text.replace(source_marker, runtime_patch2 + "\n" + source_marker, 1)
+
 source_marker = "# Ensure the new source is mirrored everywhere shipped."
 if source_marker not in source_text:
     raise SystemExit("FIX436 wrapper could not find the source-write section")
