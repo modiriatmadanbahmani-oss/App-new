@@ -2,7 +2,7 @@ name: Trigger FIX436 signed APK release (active)
 
 on:
   push:
-    branches: ['**']
+    branches: ['fix436-release*']
   workflow_dispatch:
 
 permissions:
