@@ -168,3 +168,5 @@ for _fix437_path in _fix437_paths:
     if "id=\"fix424ContractFrame\"" not in _fix437_s or "id=\"fix424ConfirmFolder\"" not in _fix437_s:
         raise SystemExit("FIX437 preview and confirmation flow is missing in " + str(_fix437_path))
 print("FIX437 post-generation repair applied to:", ", ".join(_fix437_changed))
+
+# Trigger final FIX436 release with one-time legacy form cleanup.
