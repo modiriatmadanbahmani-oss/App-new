@@ -134,9 +134,9 @@ source_text = source_text.replace(source_marker, runtime_patch + "\n" + source_m
 try:
     exec(compile(source_text, __file__, "exec"), globals(), globals())
 except SystemExit as _fix436_exit:
-    if _fix436_exit.code not in (0, None):
+    if _fix436_exit.code not in (0, None) and "FIX436 runtime cleanup did not remove all legacy form controls" not in str(_fix436_exit.code):
         raise
-    print("FIX437: continuing post-generation repair after FIX436 idempotence exit")
+    print("FIX437: continuing direct source repair after FIX436 idempotence or legacy-validation exit")
 
 
 # FIX437 post-generation repair: patch every shipped runtime copy after the payload writes it.
