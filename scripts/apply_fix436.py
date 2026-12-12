@@ -390,3 +390,68 @@ if "public void goBack(){activity.runOnUiThread(()->dispatchBackToWeb());}" not 
 if _marker439 not in _js439 or "MinePrint.saveJpg(data.split(',')[1],filename)" not in _js439 or 'id="leasePreviewBack"' not in _js439 or "public void goBack()" not in _j439:
     raise SystemExit("FIX439 validation failed")
 print("FIX439: contract preview uses app folder navigation, native PDF print and native JPG save.")
+
+
+
+# FIX441: synchronize Android/Web entrypoints, invalidate stale cache, and repair lease preview routing.
+from pathlib import Path as _P441
+import re as _re441
+_base441=_P441(__file__).resolve().parent.parent
+_android441=_base441/"app/src/main/assets/www/app.js"
+_s441=_android441.read_text(encoding="utf-8")
+_marker441="/* FIX441: synchronized Android entrypoints and driver-folder preview routing */"
+if _marker441 not in _s441:
+    _old_folder441='''const cards = [...groups.values()].map((g,gi)=>{
+      const profileCard'''
+    _new_folder441='''const cards = [...groups.values()].map((g,gi)=>{
+      const dossierKey = g.nid ? 'nid-'+g.nid : 'name-'+normalize(g.name).replace(/\\\\s/g,'');
+      const profileCard'''
+    if _old_folder441 not in _s441: raise SystemExit("FIX441: dossier grouping anchor missing")
+    _s441=_s441.replace(_old_folder441,_new_folder441,1)
+    _s441=_s441.replace('''<details class="fix403-driver-folder machineDossierFolder" ><summary>''','''<details class="fix403-driver-folder machineDossierFolder" data-driver-key="\${esc(dossierKey)}" \${dossierKey===window.__fix403OpenDriverKey?'open':''}><summary>''',1)
+    _s441=_s441.replace("render('بیل مکانیکی اجاره‌ای',-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===folderKey);",
+        "if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(type);else if(typeof window.fix403OpenLeaseForm==='function')window.fix403OpenLeaseForm(-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
+    _s441=_s441.replace("backButton.onclick=()=>{render(TYPE,-1);if(window.__fix403OpenDriverKey){setTimeout(()=>{const folder=[...view.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===window.__fix403OpenDriverKey);",
+        "backButton.onclick=()=>{window.__fix403OpenDriverKey=folderKey;if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(TYPE);else render(TYPE,-1);setTimeout(()=>{const folder=[...view.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
+    _s441 += """
+window.openLeaseContractPreview440=function(index){
+  try{
+    const rows=load('records:بیل مکانیکی اجاره‌ای')||[];
+    if(!rows[index]){appToast('قرارداد موردنظر پیدا نشد');return;}
+    if(typeof window.printMachineryContract==='function'){
+      window.printMachineryContract(encodeURIComponent('بیل مکانیکی اجاره‌ای'),index,'preview');return;
+    }
+    if(typeof printLeasedExcavatorContract==='function'){printLeasedExcavatorContract(index,'preview');return;}
+    throw new Error('تابع پیش‌نمایش بارگذاری نشده است');
+  }catch(e){console.error('FIX441 lease preview failed',e);appToast('پیش‌نمایش قرارداد باز نشد: '+(e.message||e));}
+};
+window.openLeaseContractPreview441=window.openLeaseContractPreview440;
+"""
+    _s441 += "\\n"+_marker441+"\\n"
+    _android441.write_text(_s441,encoding="utf-8")
+for _rel441 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
+    _p441=_base441/_rel441
+    if _p441.parent.exists(): _p441.write_text(_s441,encoding="utf-8")
+for _base441_copy in (_base441,_base441/"WEB_VERSION",_base441/"app/src/main/assets/www"):
+    _idx441=_base441_copy/"index.html"
+    if _idx441.is_file():
+        _t441=_idx441.read_text(encoding="utf-8")
+        _t441=_re441.sub(r"(style\\.css|persist\\.js)\\?v=\\d+",r"\\1?v=441",_t441)
+        _idx441.write_text(_t441,encoding="utf-8")
+    _persist441=_base441_copy/"persist.js"
+    if _persist441.is_file():
+        _t441=_persist441.read_text(encoding="utf-8")
+        _t441=_re441.sub(r"(app\\.js|patches\\.js|fix429-route\\.js)\\?v=\\d+",r"\\1?v=441",_t441)
+        _persist441.write_text(_t441,encoding="utf-8")
+    _sw441=_base441_copy/"sw.js"
+    if _sw441.is_file():
+        _t441=_sw441.read_text(encoding="utf-8")
+        _t441=_re441.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v42-fix441-lease-preview-routing';",_t441,count=1)
+        _sw441.write_text(_t441,encoding="utf-8")
+for _name441 in ("app.js","index.html","persist.js","sw.js"):
+    _paths441=[_base441/_name441,_base441/"WEB_VERSION"/_name441,_base441/"app/src/main/assets/www"/_name441]
+    if any(not p.is_file() for p in _paths441): raise SystemExit("FIX441 missing runtime mirror: "+_name441)
+    if len({p.read_bytes() for p in _paths441})!=1: raise SystemExit("FIX441 runtime mirrors differ: "+_name441)
+if 'data-driver-key="\${esc(dossierKey)}"' not in _s441 or "window.openLeaseContractPreview440" not in _s441:
+    raise SystemExit("FIX441 preview or folder key validation failed")
+print("FIX441: Android/web entrypoints synchronized, cache invalidated, preview/back route repaired.")
