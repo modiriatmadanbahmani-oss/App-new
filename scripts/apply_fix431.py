@@ -324,7 +324,7 @@ if orphan_data_removed != 1:
     raise SystemExit(f"FIX435 expected exactly one orphaned contract data map, found {orphan_data_removed}")
 if re.search(r"(?m)^workForm\.onsubmit=", app_text):
     raise SystemExit("FIX435 validation failed: top-level workForm handler remains")
-if re.search(r"(?m)^\s+const data=\{'تاریخ تنظیم':r\['تاریخ تنظیم قرارداد'\]", app_text):
+if re.search(r"(?m)^\s+const data=\{'تاریخ تنظیم':r\['تاریخ تنظیم قرارداد'\].*\n(?=/\* FIX403: isolated form redesign)", app_text):
     raise SystemExit("FIX435 validation failed: orphaned contract data map remains")
 app_text += r"""
 /* FIX435: bind the actual machinery registration action to the dedicated lease form. */
