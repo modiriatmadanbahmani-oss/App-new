@@ -11,45 +11,61 @@ if app_path.exists():
     current = app_path.read_text(encoding="utf-8")
     if "/* FIX436: approved lease contract implementation */" in current and "/* FIX436-runtime-cleanup */" not in current:
         s = current
-        driver_handler = "    const driverPick=document.getElementById('fix403DriverPick');driverPick.addEventListener('change',()=>{const p=drivers[Number(driverPick.value)];if(!p)return;form.elements.namedItem('نام و نام خانوادگی راننده').value=p.name||[p.first,p.last].filter(Boolean).join(' ');form.elements.namedItem('شماره تماس').value=p.phone||'';form.elements.namedItem('کد ملی راننده').value=p.nationalId||'';form.elements.namedItem('آدرس محل سکونت').value=p.address||'';if(p.mine){const mp=form.elements.namedItem('معدن');mp.value=p.mine;mp.dispatchEvent(new Event('change'));}});"
-        driver_count = s.count(driver_handler)
-        s = s.replace(driver_handler, "", 1)
-        # Robustly remove the stale handler even when whitespace or formatting differs.
-        s, stale_handler_count = re.subn(r"(?m)^\s*const driverPick=document\.getElementById\('fix403DriverPick'\);.*(?:\n|$)", "", s, count=1)
         selector_re = re.compile(r'<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
         s, selector_count = selector_re.subn("", s, count=1)
-        location_line = "       $" + "{input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}"
-        permit_line = "       $" + "{input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}"
-        location_count = s.count(location_line)
-        permit_count = s.count(permit_line)
-        s = s.replace(location_line, "", 1).replace(permit_line, "", 1)
-        # Remove duplicate breakfast/lunch payer selectors from the form.
-        s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
-        # Witness only signs; do not ask for name or national ID in the form or contract.
-        s = s.replace("**شاهد**\\n\\nنام و نام خانوادگی: ........................................\\n\\nکد ملی: ........................................\\n\\nامضا: ........................................", "**شاهد**\\n\\nمحل امضا: ........................................")
-        toggle_old = "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;"
-        toggle_new = "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');"
-        toggle_count = s.count(toggle_old)
-        s = s.replace(toggle_old, toggle_new, 1)
-        fill_old = "fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);fillMineDetails(false);"
-        fill_count = s.count(fill_old)
-        s = s.replace(fill_old, "fillMineDetails(false);", 1)
+        def remove_driver_handler(source):
+            start = source.find("const driverPick=")
+            if start < 0 or source.find("fix403DriverPick", start, start + 220) < 0:
+                return source, 0
+            listener = source.find("driverPick.addEventListener", start)
+            arrow = source.find("()=>{", listener) if listener >= 0 else -1
+            brace = source.find("{", arrow) if arrow >= 0 else -1
+            if brace < 0:
+                return source, 0
+            depth = 0
+            for pos in range(brace, len(source)):
+                if source[pos] == "{":
+                    depth += 1
+                elif source[pos] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = pos + 1
+                        while end < len(source) and source[end].isspace():
+                            end += 1
+                        if source.startswith(");", end):
+                            end += 2
+                        return source[:start] + source[end:], 1
+            return source, 0
+        s, driver_count = remove_driver_handler(s)
+        location_re = re.compile(r"\$\{input\('موقعیت و محدوده معدن'[^}]*\)\}")
+        permit_re = re.compile(r"\$\{input\('نام محدوده یا شماره پروانه بهره‌برداری'[^}]*\)\}")
+        s, location_count = location_re.subn("", s, count=1)
+        s, permit_count = permit_re.subn("", s, count=1)
+        toggle_re = re.compile(r"if\s*\(\s*!editing\s*\|\|\s*!editing\['متن قرارداد پیش‌فرض فعال'\]\s*\)\s*chk\.checked\s*=\s*true\s*;")
+        s, toggle_count = toggle_re.subn("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
+        s, fill_count = re.subn(r"(?:fillMineDetails\(false\);\s*){2,}", "fillMineDetails(false);", s)
         mine_record_old = "const minePermit=mineRecord['مجوزها']||'—';"
         mine_record_new = mine_record_old + "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
         mine_record_count = s.count(mine_record_old)
         s = s.replace(mine_record_old, mine_record_new, 1)
         s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
         s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
-        if selector_re.search(s) or location_line in s or permit_line in s or toggle_old in s or "fillMineDetails(false);fillMineDetails(false);" in s or "const driverPick=document.getElementById('fix403DriverPick');" in s:
+        remaining = {
+            "driver_id": 'id="fix403DriverPick"' in s,
+            "driver_handler": "driverPick.addEventListener" in s,
+            "mine_location_field": bool(location_re.search(s)),
+            "mine_permit_field": bool(permit_re.search(s)),
+            "unconditional_template_toggle": bool(toggle_re.search(s)),
+            "repeated_fill": "fillMineDetails(false);fillMineDetails(false);" in s
+        }
+        print("FIX436 runtime cleanup:", {"driver_handler":driver_count,"driver_markup":selector_count,"mine_location":location_count,"mine_permit":permit_count,"template_toggle":toggle_count,"fillMineDetails_groups":fill_count,"mine_record":mine_record_count,"remaining":remaining})
+        if any(remaining.values()) or "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');" not in s:
             raise SystemExit("FIX436 runtime cleanup did not remove all legacy form controls")
-        if "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');" not in s:
-            raise SystemExit("FIX436 runtime cleanup did not set template editor closed by default")
         s += "\n/* FIX436-runtime-cleanup */\n"
         app_path.write_text(s, encoding="utf-8")
         for mirror in [root / "app.js", root / "WEB_VERSION/app.js"]:
             if mirror.parent.exists():
                 mirror.write_text(s, encoding="utf-8")
-        print("FIX436 runtime cleanup:", {"driver_handler":driver_count,"driver_markup":selector_count,"mine_location":location_count,"mine_permit":permit_count,"template_toggle":toggle_count,"fillMineDetails":fill_count,"mine_record":mine_record_count})
         raise SystemExit(0)
 
 payload = "".join((here / f"apply_fix436.payload.a{i}").read_text(encoding="ascii").strip() for i in range(1, 7))
