@@ -274,7 +274,7 @@ for p438 in [P438("app.js"),P438("app/app.js"),P438("WEB_VERSION/app.js"),P438("
     pay=r""" const payer438=v=>/معدن/.test(String(v??''))?'معدن':(/راننده|مالک/.test(String(v??''))?'راننده':'');
  const set438=(label,v)=>{const w=payer438(v),re=new RegExp('\\\\*\\\\*'+label+':\\\\*\\\\*[\\\\s\\\\S]*?(?=\\\\n\\\\n\\\\*\\\\*|\\\\n## ماده|$)'),b=w?'**'+label+':**\\n\\n'+(w==='معدن'?'☑':'□')+' بر عهده معدن\\n\\n'+(w==='راننده'?'☑':'□')+' بر عهده راننده':'';contractText=contractText.replace(re,b);};
  set438('هزینه صبحانه',r['هزینه صبحانه به عهده']);set438('هزینه ناهار',r['هزینه ناهار به عهده']);
- contractText=contractText.replace(/^# گروه صنعتی و معدنی گوهر زمین ایران\\s*\\n+/,'').replace(/^# موضوع قرارداد:[^\\n]*\\n+/,'');
+ contractText=contractText.replace('# گروه صنعتی و معدنی گوهر زمین ایران\\n\\n','').replace('# موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور\\n\\n','');
 """
     if a not in s: raise SystemExit("FIX438 missing contract anchor")
     s=s.replace(a,pay+a,1)
