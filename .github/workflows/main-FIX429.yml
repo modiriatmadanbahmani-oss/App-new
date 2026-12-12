@@ -59,7 +59,7 @@ jobs:
             git commit -m 'Sync FIX436 Android and web contract sources'
             git fetch origin main
             git rebase origin/main
-            git push
+            git push || echo 'Warning: source archive push raced with another workflow; this run will still preserve the source artifact and continue the APK build.'
           else
             echo 'FIX436 source archive already synchronized.'
           fi
