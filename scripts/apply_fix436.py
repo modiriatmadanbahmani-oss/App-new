@@ -319,6 +319,7 @@ print("FIX438 applied:",_changed438)
 
 
 # FIX439: make lease-contract preview actions native and in-app.
+import re as _re439
 from pathlib import Path as _P439
 _root439=Path(__file__).resolve().parent.parent
 _app439=_root439/"app/src/main/assets/www/app.js"
