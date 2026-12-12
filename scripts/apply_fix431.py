@@ -12,8 +12,10 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
     if src.exists():
         if src.resolve() != (root/name).resolve():
             shutil.copy2(src,root/name)
-        shutil.copy2(src,web/name)
-        shutil.copy2(src,android/name)
+        if src.resolve() != (web/name).resolve():
+            shutil.copy2(src,web/name)
+        if src.resolve() != (android/name).resolve():
+            shutil.copy2(src,android/name)
 
 # Use the requested dedicated public storage folder consistently.
 main_activity=root/"app/src/main/java/ir/minemanagement/app/MainActivity.java"
