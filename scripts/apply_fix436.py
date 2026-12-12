@@ -1,5 +1,4 @@
 # FIX436 approved lease-contract patch runner.
-# The compressed implementation is split into small payload segments for GitHub API limits.
 from pathlib import Path
 import base64
 import zlib
@@ -8,20 +7,22 @@ import re
 here = Path(__file__).resolve().parent
 payload = "".join((here / f"apply_fix436.payload.a{i}").read_text(encoding="ascii").strip() for i in range(1, 7))
 source_text = zlib.decompress(base64.b64decode(payload)).decode("utf-8")
+
 old = """rep("    if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;", "    chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", 'hide template editor by default')"""
-new = """hide_old = "    if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;"
-if hide_old in s:
-    rep(hide_old, "    chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", 'hide template editor by default')
-else:
-    print('FIX436: default contract editor is already hidden or initialized by current form')"""
+new = """toggle_re = re.compile(r"if\\s*\\(\\s*!editing\\s*\\|\\|\\s*!editing\\['متن قرارداد پیش‌فرض فعال'\\]\\s*\\)\\s*chk\\.checked\\s*=\\s*true\\s*;")
+s, toggle_count = toggle_re.subn("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
+if not toggle_count:
+    print('FIX436: contract template toggle is already hidden or initialized elsewhere')"""
 if old not in source_text:
     raise SystemExit("FIX436 wrapper could not find the default-template patch anchor")
 source_text = source_text.replace(old, new, 1)
+
 check_re = re.compile(r"(?m)^[ \\t]*'default template toggle hidden':.*$")
-new_check_line = """ 'default template toggle hidden': ("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s or 'id="fix403ContractWrap" hidden' in s or ('fix403ContractWrap' in s and 'hidden' in s)),"""
+new_check_line = """ 'default template toggle hidden': "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s,"""
 source_text, check_count = check_re.subn(lambda _: new_check_line, source_text, count=1)
 if check_count != 1:
-    print("FIX436: optional default-toggle validation entry is absent in this payload revision; continuing with source patch")
+    raise SystemExit("FIX436 wrapper could not find the default-toggle validation line")
+
 old_subject = """rep('<div class="subject">قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور</div>', '<div class="subject">موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور</div>', 'letterhead subject')"""
 new_subject = """subject_re = re.compile(r'(<div class="subject">).*?(</div>)', re.S)
 if subject_re.search(s):
@@ -31,6 +32,7 @@ else:
 if old_subject not in source_text:
     raise SystemExit("FIX436 wrapper could not find the letterhead subject anchor")
 source_text = source_text.replace(old_subject, new_subject, 1)
+
 old_jpg = """rep("g.fillText('قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);", "g.fillText('موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);", 'JPG subject')"""
 new_jpg = """jpg_old = "g.fillText('قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);"
 jpg_new = "g.fillText('موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);"
@@ -41,6 +43,7 @@ elif jpg_new not in s:
 if old_jpg not in source_text:
     raise SystemExit("FIX436 wrapper could not find the JPG subject anchor")
 source_text = source_text.replace(old_jpg, new_jpg, 1)
+
 driver_rep_new = """selector_re = re.compile(r'\\s*<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
 if selector_re.search(s):
     s = selector_re.sub('', s, count=1)
@@ -53,9 +56,31 @@ if driver_pos < 0 or driver_start < 0 or driver_end < 0:
     raise SystemExit("FIX436 wrapper could not find the shared-driver selector patch anchor")
 driver_end += len("remove driver selector')")
 source_text = source_text[:driver_start] + driver_rep_new + source_text[driver_end:]
+
 old_driver_check = """'no shared driver picker': 'fix403DriverPick' not in s,"""
-new_driver_check = """'no shared driver picker': 'id="fix403DriverPick"' not in s,"""
+new_driver_check = """'no shared driver picker': 'fix403DriverPick' not in s,"""
 if old_driver_check not in source_text:
     raise SystemExit("FIX436 wrapper could not find the shared-driver validation anchor")
 source_text = source_text.replace(old_driver_check, new_driver_check, 1)
+
+runtime_patch = """# FIX436 runtime normalization for legacy source variants.
+driver_handler_re = re.compile(r"const driverPick=document\\.getElementById\\('fix403DriverPick'\\);driverPick\\.addEventListener\\('change',\\(\\)=>\\{.*?\\}\\}\\);", re.S)
+s, driver_handler_count = driver_handler_re.subn('', s, count=1)
+if driver_handler_count:
+    print('FIX436: removed legacy driver picker event handler')
+location_fields_re = re.compile(r"\\s*\\$\\{input\\('موقعیت و محدوده معدن','موقعیت و محدوده معدن'\\)\\}\\s*\\$\\{input\\('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری'\\)\\}", re.S)
+s, location_fields_count = location_fields_re.subn('', s, count=1)
+toggle_re = re.compile(r"if\\s*\\(\\s*!editing\\s*\\|\\|\\s*!editing\\['متن قرارداد پیش‌فرض فعال'\\]\\s*\\)\\s*chk\\.checked\\s*=\\s*true\\s*;")
+s, toggle_count = toggle_re.subn("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
+s = re.sub(r"(?:fillMineDetails\\(false\\);\\s*){2,}", "fillMineDetails(false);", s)
+s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "", 1)
+s = s.replace("const minePermit=mineRecord['مجوزها']||'—';", "const minePermit=mineRecord['مجوزها']||'—';data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;")
+s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
+s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
+"""
+assertion_marker = "# Strong source assertions; fail the CI build if any old controls/clauses survive."
+if assertion_marker not in source_text:
+    raise SystemExit("FIX436 wrapper could not find the source validation section")
+source_text = source_text.replace(assertion_marker, runtime_patch + "\n" + assertion_marker, 1)
+
 exec(compile(source_text, __file__, "exec"), globals(), globals())
