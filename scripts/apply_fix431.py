@@ -307,3 +307,88 @@ if lease_app.exists():
         if destination.parent.exists():
             shutil.copy2(lease_app, destination)
     print(f"FIX434 normalized repeated mine metadata fields (collapsed {pair_count} repeated groups).")
+
+
+# FIX435: remove top-level runtime crashes that prevented the remainder of app.js from executing.
+# The previous source contained two orphaned statements at top level:
+# (1) a legacy workForm submit handler executed before the form exists;
+# (2) a contract data map referring to r/driver/owner outside its function.
+# Either exception aborts app.js before FIX403 and all later overrides are defined.
+app = root/"app.js"
+app_text = app.read_text(encoding="utf-8")
+app_text, work_form_removed = re.subn(r"(?m)^workForm\\.onsubmit=async e=>[^\\n]*\\n", "/* FIX435: removed orphaned top-level legacy workForm handler; active handler is installed by refreshWorkForm(). */\\n", app_text, count=1)
+if work_form_removed != 1:
+    raise SystemExit(f"FIX435 expected exactly one orphaned top-level workForm handler, found {work_form_removed}")
+app_text, orphan_data_removed = re.subn(r"(?m)^\\s+const data=\\{'تاریخ تنظیم':r\\['تاریخ تنظیم قرارداد'\\].*\\n(?=/\\* FIX403: isolated form redesign)", "", app_text, count=1)
+if orphan_data_removed != 1:
+    raise SystemExit(f"FIX435 expected exactly one orphaned contract data map, found {orphan_data_removed}")
+if re.search(r"(?m)^workForm\\.onsubmit=", app_text):
+    raise SystemExit("FIX435 validation failed: top-level workForm handler remains")
+if re.search(r"(?m)^\\s+const data=\\{'تاریخ تنظیم':r\\['تاریخ تنظیم قرارداد'\\]", app_text):
+    raise SystemExit("FIX435 validation failed: orphaned contract data map remains")
+app_text += r"""
+/* FIX435: bind the actual machinery registration action to the dedicated lease form. */
+(function fix435DirectLeaseRegistration(){
+  const TYPE='بیل مکانیکی اجاره‌ای';
+  const original=window.machineRegistration398;
+  window.machineRegistration398=function(type){
+    if(String(type||'').trim()===TYPE){
+      if(typeof window.fix403OpenLeaseForm==='function')return window.fix403OpenLeaseForm(-1);
+      console.error('FIX435: dedicated lease form did not initialize.');
+      if(typeof window.appToast==='function')window.appToast('فرم اختصاصی بارگذاری نشد؛ برنامه را به‌روزرسانی کنید.');
+      return;
+    }
+    if(typeof original==='function')return original.apply(this,arguments);
+  };
+  window.__FIX435_LEASE_FORM_READY__=typeof window.fix403OpenLeaseForm==='function';
+})();
+"""
+app.write_text(app_text,encoding="utf-8")
+
+# Clear only WebView's resource cache on app launch; keep localStorage/IndexedDB data intact.
+main_activity = root/"app/src/main/java/ir/minemanagement/app/MainActivity.java"
+if main_activity.exists():
+    java = main_activity.read_text(encoding="utf-8")
+    old = "web=new WebView(this); setContentView(web);"
+    new = "web=new WebView(this); web.clearCache(true); setContentView(web);"
+    if old in java:
+        java = java.replace(old,new,1)
+    if "web.clearCache(true);" not in java:
+        raise SystemExit("FIX435 failed to add WebView resource-cache invalidation")
+    main_activity.write_text(java,encoding="utf-8")
+
+# Give every runtime asset a new URL/cache identity and invalidate the PWA cache.
+for base in [root, web, android]:
+    index_file=base/"index.html"
+    if index_file.exists():
+        t=index_file.read_text(encoding="utf-8")
+        t=re.sub(r"(style\\.css|persist\\.js)\\?v=\\d+",r"\\1?v=435",t)
+        index_file.write_text(t,encoding="utf-8")
+    persist_file=base/"persist.js"
+    if persist_file.exists():
+        t=persist_file.read_text(encoding="utf-8")
+        t=re.sub(r"(app\\.js|patches\\.js|fix429-route\\.js)\\?v=\\d+",r"\\1?v=435",t)
+        persist_file.write_text(t,encoding="utf-8")
+    sw_file=base/"sw.js"
+    if sw_file.exists():
+        t=sw_file.read_text(encoding="utf-8")
+        t=re.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v41-fix435-runtime-repair';",t,count=1)
+        sw_file.write_text(t,encoding="utf-8")
+
+# Copy the repaired app.js into every shipped runtime location after the patch.
+for destination in [web/"app.js",android/"app.js",root/"app/app.js"]:
+    if destination.parent.exists():
+        shutil.copy2(app,destination)
+
+# Synchronize the final runtime and require all route/cache guards to be present.
+for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
+    src=root/name
+    if src.exists():
+        shutil.copy2(src,web/name)
+        shutil.copy2(src,android/name)
+assert "FIX435: removed orphaned top-level legacy workForm handler" in app.read_text(encoding="utf-8")
+assert "FIX435: bind the actual machinery registration action" in app.read_text(encoding="utf-8")
+assert "persist.js?v=435" in (root/"index.html").read_text(encoding="utf-8")
+assert "app.js?v=435" in (root/"persist.js").read_text(encoding="utf-8")
+assert "mineapp-v41-fix435-runtime-repair" in (root/"sw.js").read_text(encoding="utf-8")
+print("FIX435 repaired app.js execution flow, dedicated lease entry, WebView cache, and runtime versioning")
