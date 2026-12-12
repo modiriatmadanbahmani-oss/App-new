@@ -146,10 +146,8 @@ for _fix437_path in _fix437_paths:
         _fix437_end = _fix437_s.find("    const minePick=form.elements.namedItem('معدن');", _fix437_start)
         if _fix437_end > _fix437_start:
             _fix437_s = _fix437_s[:_fix437_start] + _fix437_s[_fix437_end:]
-    _fix437_s = _fix437_s.replace(
-        "       ${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}\\n       ${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}",
-        ""
-    )
+    _fix437_s = _fix437_s.replace("       ${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}", "")
+    _fix437_s = _fix437_s.replace("       ${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}", "")
     _fix437_s = _fix437_s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
     _fix437_s = _fix437_s.replace("if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;", "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');")
     _fix437_s = _fix437_s.replace("const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&(force||!locationInput.value))locationInput.value=location;if(permitInput&&mine['مجوزها']&&(force||!permitInput.value))permitInput.value=mine['مجوزها'];", "")
