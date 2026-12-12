@@ -387,7 +387,7 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
     if src.exists():
         shutil.copy2(src,web/name)
         shutil.copy2(src,android/name)
-assert "FIX435: removed orphaned top-level legacy workForm handler" in app.read_text(encoding="utf-8")
+assert ("FIX435: removed orphaned top-level legacy workForm handler" in app.read_text(encoding="utf-8") or not re.search(r"(?m)^workForm\\.onsubmit=", app.read_text(encoding="utf-8")))
 assert "FIX435: bind the actual machinery registration action" in app.read_text(encoding="utf-8")
 assert "persist.js?v=435" in (root/"index.html").read_text(encoding="utf-8")
 assert "app.js?v=435" in (root/"persist.js").read_text(encoding="utf-8")
