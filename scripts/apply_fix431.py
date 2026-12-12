@@ -316,15 +316,15 @@ if lease_app.exists():
 # Either exception aborts app.js before FIX403 and all later overrides are defined.
 app = root/"app.js"
 app_text = app.read_text(encoding="utf-8")
-app_text, work_form_removed = re.subn(r"(?m)^workForm\\.onsubmit=async e=>[^\\n]*\\n", "/* FIX435: removed orphaned top-level legacy workForm handler; active handler is installed by refreshWorkForm(). */\\n", app_text, count=1)
+app_text, work_form_removed = re.subn(r"(?m)^workForm\.onsubmit=async e=>[^\n]*\n", "/* FIX435: removed orphaned top-level legacy workForm handler; active handler is installed by refreshWorkForm(). */\n", app_text, count=1)
 if work_form_removed != 1:
     raise SystemExit(f"FIX435 expected exactly one orphaned top-level workForm handler, found {work_form_removed}")
-app_text, orphan_data_removed = re.subn(r"(?m)^\\s+const data=\\{'تاریخ تنظیم':r\\['تاریخ تنظیم قرارداد'\\].*\\n(?=/\\* FIX403: isolated form redesign)", "", app_text, count=1)
+app_text, orphan_data_removed = re.subn(r"(?m)^\s+const data=\{'تاریخ تنظیم':r\['تاریخ تنظیم قرارداد'\].*\n(?=/\* FIX403: isolated form redesign)", "", app_text, count=1)
 if orphan_data_removed != 1:
     raise SystemExit(f"FIX435 expected exactly one orphaned contract data map, found {orphan_data_removed}")
-if re.search(r"(?m)^workForm\\.onsubmit=", app_text):
+if re.search(r"(?m)^workForm\.onsubmit=", app_text):
     raise SystemExit("FIX435 validation failed: top-level workForm handler remains")
-if re.search(r"(?m)^\\s+const data=\\{'تاریخ تنظیم':r\\['تاریخ تنظیم قرارداد'\\]", app_text):
+if re.search(r"(?m)^\s+const data=\{'تاریخ تنظیم':r\['تاریخ تنظیم قرارداد'\]", app_text):
     raise SystemExit("FIX435 validation failed: orphaned contract data map remains")
 app_text += r"""
 /* FIX435: bind the actual machinery registration action to the dedicated lease form. */
@@ -362,12 +362,12 @@ for base in [root, web, android]:
     index_file=base/"index.html"
     if index_file.exists():
         t=index_file.read_text(encoding="utf-8")
-        t=re.sub(r"(style\\.css|persist\\.js)\\?v=\\d+",r"\\1?v=435",t)
+        t=re.sub(r"(style\.css|persist\.js)\?v=\d+",r"\1?v=435",t)
         index_file.write_text(t,encoding="utf-8")
     persist_file=base/"persist.js"
     if persist_file.exists():
         t=persist_file.read_text(encoding="utf-8")
-        t=re.sub(r"(app\\.js|patches\\.js|fix429-route\\.js)\\?v=\\d+",r"\\1?v=435",t)
+        t=re.sub(r"(app\.js|patches\.js|fix429-route\.js)\?v=\d+",r"\1?v=435",t)
         persist_file.write_text(t,encoding="utf-8")
     sw_file=base/"sw.js"
     if sw_file.exists():
