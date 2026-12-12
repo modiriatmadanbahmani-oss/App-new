@@ -197,3 +197,79 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
         shutil.copy2(src,web/name);shutil.copy2(src,android/name)
 
 print("FIX431 applied")
+
+
+# FIX433: invalidate every cached runtime and force the rental excavator form route.
+# The Android WebView and the PWA previously kept the FIX431 script URLs/cache.
+# This made a successfully rebuilt APK continue to render the legacy machine form.
+for base in [root, web, android]:
+    index_file=base/"index.html"
+    if index_file.exists():
+        t=index_file.read_text(encoding="utf-8")
+        t=re.sub(r"persist\\.js\\?v=\\d+", "persist.js?v=433", t)
+        index_file.write_text(t,encoding="utf-8")
+    persist_file=base/"persist.js"
+    if persist_file.exists():
+        t=persist_file.read_text(encoding="utf-8")
+        t=re.sub(r"(app\\.js|patches\\.js|fix429-route\\.js)\\?v=\\d+", r"\\1?v=433", t)
+        persist_file.write_text(t,encoding="utf-8")
+    sw_file=base/"sw.js"
+    if sw_file.exists():
+        t=sw_file.read_text(encoding="utf-8")
+        t=re.sub(r"const CACHE='[^']+';", "const CACHE='mineapp-v41-fix433-lease-form-route';", t, count=1)
+        sw_file.write_text(t,encoding="utf-8")
+
+# Make the dedicated lease form route the final override in patches.js itself.
+# It no longer depends exclusively on the separately loaded fix429-route.js.
+route_guard = r'''
+/* FIX433: final, cache-independent route to the dedicated rental excavator form. */
+(function fix433LeaseExcavatorRoute(){
+  const TYPE='بیل مکانیکی اجاره‌ای';
+  const openDedicated=()=>{
+    if(typeof window.fix403OpenLeaseForm==='function'){
+      window.fix403OpenLeaseForm(-1);
+      return true;
+    }
+    console.error('FIX433: dedicated rental excavator form is unavailable.');
+    if(typeof window.appToast==='function')
+      window.appToast('فرم اختصاصی بیل مکانیکی اجاره‌ای بارگذاری نشد؛ برنامه را به‌روزرسانی کنید.');
+    return false;
+  };
+  const oldRegistration=window.machineRegistration398;
+  window.machineRegistration398=function(type){
+    if(String(type||'').trim()===TYPE){openDedicated();return;}
+    if(typeof oldRegistration==='function')return oldRegistration.apply(this,arguments);
+    if(typeof window.machineForm==='function')return window.machineForm(type);
+  };
+  const oldSettings=window.machineContractSettings398;
+  window.machineContractSettings398=function(type){
+    if(String(type||'').trim()===TYPE){openDedicated();return;}
+    if(typeof oldSettings==='function')return oldSettings.apply(this,arguments);
+    if(typeof window.machineForm==='function')return window.machineForm(type);
+  };
+  window.__FIX433_LEASE_FORM_ROUTE_READY__=typeof window.fix403OpenLeaseForm==='function';
+})();
+'''
+patch_file=root/"patches.js"
+if patch_file.exists():
+    t=patch_file.read_text(encoding="utf-8")
+    if "FIX433: final, cache-independent route" not in t:
+        patch_file.write_text(t+"\\n"+route_guard,encoding="utf-8")
+
+# Keep the auxiliary app.js copy aligned too, even though WebView loads assets/www/app.js.
+if (root/"app.js").exists() and (root/"app/app.js").parent.exists():
+    shutil.copy2(root/"app.js",root/"app/app.js")
+
+# Synchronize the final patched runtime to the PWA and Android WebView asset directories.
+for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
+    src=root/name
+    if src.exists():
+        shutil.copy2(src,web/name)
+        shutil.copy2(src,android/name)
+
+# A build must fail rather than silently ship the legacy route/cache.
+assert "persist.js?v=433" in (root/"index.html").read_text(encoding="utf-8")
+assert "app.js?v=433" in (root/"persist.js").read_text(encoding="utf-8")
+assert "FIX433: final, cache-independent route" in (root/"patches.js").read_text(encoding="utf-8")
+assert "mineapp-v41-fix433-lease-form-route" in (root/"sw.js").read_text(encoding="utf-8")
+print("FIX433 lease form route and cache invalidation applied")
