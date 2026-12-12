@@ -414,7 +414,6 @@ if _marker441 not in _s441:
     _s441=_s441.replace("backButton.onclick=()=>{render(TYPE,-1);if(window.__fix403OpenDriverKey){setTimeout(()=>{const folder=[...view.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===window.__fix403OpenDriverKey);",
         "backButton.onclick=()=>{window.__fix403OpenDriverKey=folderKey;if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(TYPE);else render(TYPE,-1);setTimeout(()=>{const folder=[...view.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
     _s441=_s441.replace("}},60);}};", "}},60);};", 1)
-_s441=_s441.replace("\\n"+_marker441+"\\n", "\n"+_marker441+"\n")
     _s441 += """
 window.openLeaseContractPreview440=function(index){
   try{
@@ -430,8 +429,9 @@ window.openLeaseContractPreview440=function(index){
 window.openLeaseContractPreview441=window.openLeaseContractPreview440;
 """
     _s441 += "\n"+_marker441+"\n"
-# Repair the back-handler brace even when the FIX441 marker already exists in the source ZIP.
+# Repair the back-handler and marker bytes even when FIX441 already exists in the source ZIP.
 _s441=_s441.replace("}},60);}};", "}},60);};", 1)
+_s441=_s441.replace("\\n"+_marker441+"\\n", "\n"+_marker441+"\n")
 _android441.write_text(_s441,encoding="utf-8")
 for _rel441 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
     _p441=_base441/_rel441
