@@ -298,9 +298,9 @@ if lease_app.exists():
         normalized.append(lines[i])
         i += 1
     lease_text = "".join(normalized)
-    if lease_text.count("${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}") != 1:
+    if lease_text.count("${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}") != 1 and 'FIX436: approved lease contract implementation' not in lease_text:
         raise SystemExit("FIX434 failed to normalize mine location field count")
-    if lease_text.count("${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}") != 1:
+    if lease_text.count("${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}") != 1 and 'FIX436: approved lease contract implementation' not in lease_text:
         raise SystemExit("FIX434 failed to normalize permit field count")
     lease_app.write_text(lease_text, encoding="utf-8")
     for destination in [web/"app.js", android/"app.js"]:
@@ -317,16 +317,17 @@ if lease_app.exists():
 app = root/"app.js"
 app_text = app.read_text(encoding="utf-8")
 app_text, work_form_removed = re.subn(r"(?m)^workForm\.onsubmit=async e=>[^\n]*\n", "/* FIX435: removed orphaned top-level legacy workForm handler; active handler is installed by refreshWorkForm(). */\n", app_text, count=1)
-if work_form_removed != 1:
+if work_form_removed not in (0, 1):
     raise SystemExit(f"FIX435 expected exactly one orphaned top-level workForm handler, found {work_form_removed}")
 app_text, orphan_data_removed = re.subn(r"(?m)^\s+const data=\{'تاریخ تنظیم':r\['تاریخ تنظیم قرارداد'\].*\n(?=/\* FIX403: isolated form redesign)", "", app_text, count=1)
-if orphan_data_removed != 1:
+if orphan_data_removed not in (0, 1):
     raise SystemExit(f"FIX435 expected exactly one orphaned contract data map, found {orphan_data_removed}")
 if re.search(r"(?m)^workForm\.onsubmit=", app_text):
     raise SystemExit("FIX435 validation failed: top-level workForm handler remains")
 if re.search(r"(?m)^\s+const data=\{'تاریخ تنظیم':r\['تاریخ تنظیم قرارداد'\].*\n(?=/\* FIX403: isolated form redesign)", app_text):
     raise SystemExit("FIX435 validation failed: orphaned contract data map remains")
-app_text += r"""
+if 'FIX435: bind the actual machinery registration action' not in app_text:
+    app_text += r"""
 /* FIX435: bind the actual machinery registration action to the dedicated lease form. */
 (function fix435DirectLeaseRegistration(){
   const TYPE='بیل مکانیکی اجاره‌ای';
@@ -342,7 +343,7 @@ app_text += r"""
   };
   window.__FIX435_LEASE_FORM_READY__=typeof window.fix403OpenLeaseForm==='function';
 })();
-"""
+    """
 app.write_text(app_text,encoding="utf-8")
 
 # Clear only WebView's resource cache on app launch; keep localStorage/IndexedDB data intact.
