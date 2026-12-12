@@ -607,7 +607,9 @@ _jsfile443=_root443/"app/src/main/assets/www/app.js"
 _js443=_jsfile443.read_text(encoding="utf-8")
 _listpat443 = r"""</form>\s*<h3>قراردادهای ثبت‌شده\s*\(\$\{records\.length\}\)</h3><div id="fix403Records">\$\{leaseDriverFolders\(records\)\|\|.*?</div></div>"""
 _js443, _listcount443 = _R443.subn(_listpat443, "</form></div>", _js443, count=1, flags=_R443.S)
-if _listcount443 != 1:
+if _listcount443 == 0 and 'id="fix403Records"' not in _js443:
+    print("FIX443: registration list was already removed in the normalized source archive.")
+elif _listcount443 != 1:
     raise SystemExit("FIX443: source registration list not found exactly once; refusing to build")
 _js443, _prevcount443 = _R443.subn(
     r"printMachineryContract\(\s*'\$\{encodeURIComponent\(type\)\}'\s*,\s*\$\{i\}\s*,\s*'preview'\s*\)",
@@ -616,7 +618,9 @@ if _prevcount443 != 1:
     _js443, _prevcount443 = _R443.subn(
         r"printMachineryContract\([^,]+,\s*\$\{i\}\s*,\s*'preview'\s*\)",
         r"window.__fix442Preview(\${i})", _js443, count=1)
-if _prevcount443 != 1:
+if _prevcount443 == 0 and r"window.__fix442Preview(\${i})" in _js443:
+    _prevcount443 = 1
+elif _prevcount443 != 1:
     raise SystemExit("FIX443: driver-folder preview call not found; refusing to build")
 if "قراردادهای ثبت‌شده" in _js443 and "fix403Records" in _js443:
     raise SystemExit("FIX443: registration list still exists in app source")
