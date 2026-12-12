@@ -53,3 +53,5 @@ if driver_pos < 0 or driver_start < 0 or driver_end < 0:
 driver_end += len("remove driver selector')")
 source_text = source_text[:driver_start] + driver_rep_new + source_text[driver_end:]
 exec(compile(source_text, __file__, "exec"), globals(), globals())
+
+# Trigger FIX436 build after robust removal of the shared driver picker.
