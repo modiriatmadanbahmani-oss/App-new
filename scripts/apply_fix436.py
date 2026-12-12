@@ -623,10 +623,14 @@ if _prevcount443 != 1:
     _js443, _prevcount443 = _R443.subn(
         r"printMachineryContract\([^,]+,\s*\$\{i\}\s*,\s*'preview'\s*\)",
         r"window.__fix442Preview(\${i})", _js443, count=1)
-if _prevcount443 == 0 and r"window.__fix442Preview(\${i})" in _js443:
-    _prevcount443 = 1
+if _prevcount443 == 0:
+    # FIX442 supplies a capture-phase delegated preview handler when the normalized HTML has no legacy inline callback.
+    if "/* FIX442: registration history removal and direct lease preview routing */" in _js443 and "window.__fix442Preview=function(index)" in _js443:
+        print("FIX443: using validated FIX442 delegated preview handler.")
+    else:
+        raise SystemExit("FIX443: driver-folder preview call not found and no validated fallback handler exists; refusing to build")
 elif _prevcount443 != 1:
-    raise SystemExit("FIX443: driver-folder preview call not found; refusing to build")
+    raise SystemExit("FIX443: multiple driver-folder preview calls found; refusing to build")
 if "قراردادهای ثبت‌شده" in _js443 and "fix403Records" in _js443 and "FIX442: registration history removal and direct lease preview routing" not in _js443:
     raise SystemExit("FIX443: registration list still exists without the FIX442 runtime remover")
 _jsfile443.write_text(_js443,encoding="utf-8")
@@ -651,11 +655,16 @@ if _count444 == 0:
     # exact source token without changing unrelated code.
     _bad444='window.__fix442Preview(\\${i})'
     _count444=_s444.count(_bad444)
-if _count444 != 1:
-    raise SystemExit(f"FIX444: expected exactly one escaped preview index, found {_count444}")
-_s444=_s444.replace(_bad444,_good444,1)
-if _bad444 in _s444 or _good444 not in _s444:
-    raise SystemExit("FIX444: preview index interpolation validation failed")
+if _count444 == 1:
+    _s444=_s444.replace(_bad444,_good444,1)
+elif _count444 == 0 and "window.__fix442Preview(${i})" in _s444:
+    print("FIX444: preview index interpolation already correct.")
+elif _count444 == 0 and "/* FIX442: registration history removal and direct lease preview routing */" in _s444 and "window.__fix442Preview=function(index)" in _s444:
+    print("FIX444: delegated FIX442 preview handler is active; no inline index token is required.")
+else:
+    raise SystemExit(f"FIX444: preview index validation failed; escaped={_count444}")
+if _bad444 in _s444:
+    raise SystemExit("FIX444: escaped preview index remains after repair")
 _app444.write_text(_s444,encoding="utf-8")
 for _rel444 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
     _p444=_root444/_rel444
