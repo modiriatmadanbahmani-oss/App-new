@@ -7,6 +7,7 @@ android=root/"app/src/main/assets/www"
 for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
     src=root/name
     if not src.exists(): src=web/name
+    if not src.exists(): src=android/name
     if src.exists():
         if src.resolve() != (root/name).resolve():
             shutil.copy2(src,root/name)
