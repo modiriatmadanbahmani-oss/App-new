@@ -78,6 +78,24 @@ s = s.replace("const minePermit=mineRecord['مجوزها']||'—';", "const mine
 s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
 s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
 """
+runtime_patch2 = r"""
+# FIX437: remove the obsolete driver picker handler before the submit handler is installed.
+driver_start = s.find("    const driverPick=document.getElementById('fix403DriverPick');")
+if driver_start >= 0:
+    driver_end = s.find("    const minePick=form.elements.namedItem('معدن');", driver_start)
+    if driver_end > driver_start:
+        s = s[:driver_start] + s[driver_end:]
+        print("FIX437: removed obsolete driver picker handler")
+# Remove redundant mine metadata inputs from the registration form.
+s = re.sub(r"\s*\$\{input\('موقعیت و محدوده معدن','موقعیت و محدوده معدن'\)\}\s*\$\{input\('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری'\)\}", "", s, count=1)
+# Keep only one control for each meal payer.
+s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
+# Default contract editor stays collapsed until the user opens it.
+s = re.sub(r"if\s*\(\s*!editing\s*\|\|\s*!editing\['متن قرارداد پیش‌فرض فعال'\]\s*\)\s*chk\.checked\s*=\s*true\s*;", "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
+# Remove references to fields that no longer exist in the form.
+s = s.replace("const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&(force||!locationInput.value))locationInput.value=location;if(permitInput&&mine['مجوزها']&&(force||!permitInput.value))permitInput.value=mine['مجوزها'];", "")
+"""
+source_text = source_text.replace(source_marker, runtime_patch2 + "\n" + source_marker, 1)
 source_marker = "# Ensure the new source is mirrored everywhere shipped."
 if source_marker not in source_text:
     raise SystemExit("FIX436 wrapper could not find the source-write section")
