@@ -625,3 +625,30 @@ for _rel443 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/
     _p443=_root443/_rel443
     if _p443.parent.exists(): _p443.write_text(_js443,encoding="utf-8")
 print("FIX443: removed registration history markup at source and wired driver folder preview.")
+
+
+# FIX444: repair the lease-folder preview index interpolation.
+# FIX443 escaped the template interpolation, so the generated button passed the
+# literal "${i}" instead of the record index to the preview function.
+from pathlib import Path as _P444
+_root444=_P444(__file__).resolve().parent.parent
+_app444=_root444/"app/src/main/assets/www/app.js"
+_s444=_app444.read_text(encoding="utf-8")
+_bad444='window.__fix442Preview(\\\\${i})'
+_good444='window.__fix442Preview(${i})'
+_count444=_s444.count(_bad444)
+if _count444 == 0:
+    # Depending on Python/string escaping in older source revisions, inspect the
+    # exact source token without changing unrelated code.
+    _bad444='window.__fix442Preview(\\${i})'
+    _count444=_s444.count(_bad444)
+if _count444 != 1:
+    raise SystemExit(f"FIX444: expected exactly one escaped preview index, found {_count444}")
+_s444=_s444.replace(_bad444,_good444,1)
+if _bad444 in _s444 or _good444 not in _s444:
+    raise SystemExit("FIX444: preview index interpolation validation failed")
+_app444.write_text(_s444,encoding="utf-8")
+for _rel444 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
+    _p444=_root444/_rel444
+    if _p444.parent.exists(): _p444.write_text(_s444,encoding="utf-8")
+print("FIX444: driver-folder preview button now passes the actual record index.")
