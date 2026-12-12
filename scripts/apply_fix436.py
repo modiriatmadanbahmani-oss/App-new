@@ -15,7 +15,7 @@ if app_path.exists():
         driver_count = s.count(driver_handler)
         s = s.replace(driver_handler, "", 1)
         # Robustly remove the stale handler even when whitespace or formatting differs.
-        s, stale_handler_count = re.subn(r"(?m)^\\s*const driverPick=document\\.getElementById\\('fix403DriverPick'\\);.*(?:\\n|$)", "", s, count=1)
+        s, stale_handler_count = re.subn(r"(?m)^\s*const driverPick=document\.getElementById\('fix403DriverPick'\);.*(?:\n|$)", "", s, count=1)
         selector_re = re.compile(r'<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
         s, selector_count = selector_re.subn("", s, count=1)
         location_line = "       $" + "{input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}"
