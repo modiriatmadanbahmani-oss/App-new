@@ -316,3 +316,58 @@ for p438 in [base438 / "app.js",base438 / "app/app.js",base438 / "WEB_VERSION/ap
     _changed438.append(str(p438))
 if len(_changed438)!=4: raise SystemExit("FIX438 expected four app.js copies: "+repr(_changed438))
 print("FIX438 applied:",_changed438)
+
+
+# FIX439: make lease-contract preview actions native and in-app.
+from pathlib import Path as _P439
+_root439=Path(__file__).resolve().parent.parent
+_app439=_root439/"app/src/main/assets/www/app.js"
+_js439=_app439.read_text(encoding="utf-8")
+_marker439="/* FIX439: functional lease preview actions */"
+if _marker439 not in _js439:
+    _old_toolbar439='<div class="toolbar"><button onclick="window.close();if(!window.closed)history.back()">بازگشت به پوشه</button><button onclick="window.print()">چاپ / ذخیره PDF</button><button onclick="saveAsImages()">ذخیره عکس صفحات</button></div>'
+    _new_toolbar439='<div class="toolbar"><button type="button" onclick="returnToDriverFolder()">بازگشت به پوشه</button><button type="button" onclick="printContractPdf()">چاپ / ذخیره PDF</button><button type="button" onclick="saveAsImages()">ذخیره عکس صفحات</button></div>'
+    if _old_toolbar439 not in _js439: raise SystemExit("FIX439: contract toolbar anchor missing")
+    _js439=_js439.replace(_old_toolbar439,_new_toolbar439,1)
+    _old_script439="<script>function saveAsImages(){const W=1240"
+    _new_script439="""<script>function returnToDriverFolder(){try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}if(window.parent&&window.parent!==window){window.parent.postMessage({type:'MINE_LEASE_PREVIEW_BACK'},'*');return}if(window.MineBack&&typeof MineBack.goBack==='function'){MineBack.goBack();return}if(history.length>1){history.back();return}alert('بازگشت به پوشه راننده ممکن نیست؛ از دکمه برگشت گوشی استفاده کنید.')}catch(e){console.error('preview back failed',e);}}function printContractPdf(){try{if(window.MinePrint&&typeof MinePrint.printHtml==='function'){const copy=document.documentElement.cloneNode(true);copy.querySelector('.toolbar')?.remove();MinePrint.printHtml('<!doctype html>'+copy.outerHTML);return}window.print()}catch(e){console.error('contract print failed',e);alert('آماده‌سازی چاپ ناموفق بود: '+(e.message||e));}}function saveAsImages(){const W=1240"""
+    if _old_script439 not in _js439: raise SystemExit("FIX439: image function anchor missing")
+    _js439=_js439.replace(_old_script439,_new_script439,1)
+    _old_save439="let a=document.createElement('a');a.download='GZ_\${escHtml(r['شماره قرارداد'])}_'+(n+1)+'.jpg';a.href=cv.toDataURL('image/jpeg',.94);a.click()"
+    _new_save439="let a=document.createElement('a'),filename='GZ_\${escHtml(r['شماره قرارداد'])}_'+(n+1)+'.jpg',data=cv.toDataURL('image/jpeg',.94);a.download=filename;if(window.MinePrint&&typeof MinePrint.saveJpg==='function'){MinePrint.saveJpg(data.split(',')[1],filename)}else{a.href=data;document.body.appendChild(a);a.click();a.remove()}"
+    if _old_save439 not in _js439: raise SystemExit("FIX439: JPG download anchor missing")
+    _js439=_js439.replace(_old_save439,_new_save439,1)
+    _start439=_js439.find(" if(action==='html')return html;",_js439.find("function printLeasedExcavatorContract"))
+    _end439=_js439.find("\n}",_start439)
+    if _start439<0 or _end439<0: raise SystemExit("FIX439: preview route anchors missing")
+    _new_tail439=""" if(action==='html')return html;
+ if(action==='print'){if(window.MinePrint&&typeof MinePrint.printHtml==='function'){MinePrint.printHtml(html);return}appToast('سرویس چاپ اندروید در دسترس نیست');return}
+ const folderKey=leaseDriverKey(r,index);
+ view.innerHTML='<div class="page fix403-contract-preview"><div class="toolbar"><button type="button" id="leasePreviewBack">بازگشت به پوشه</button><button type="button" id="leasePreviewPrint">چاپ / ذخیره PDF</button><button type="button" id="leasePreviewImages">ذخیره عکس صفحات</button></div><iframe id="leasePreviewFrame" title="پیش‌نمایش قرارداد" style="width:100%;height:78vh;border:1px solid #bbb;background:#fff" srcdoc="'+String(html).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></iframe></div>';
+ document.getElementById('leasePreviewBack').onclick=()=>{window.__fix403OpenDriverKey=folderKey;render('بیل مکانیکی اجاره‌ای',-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===folderKey);if(folder){folder.open=true;folder.scrollIntoView({behavior:'smooth',block:'start'})}},80)};
+ document.getElementById('leasePreviewPrint').onclick=()=>{if(window.MinePrint&&typeof MinePrint.printHtml==='function')MinePrint.printHtml(html);else appToast('سرویس چاپ اندروید در دسترس نیست')};
+ document.getElementById('leasePreviewImages').onclick=()=>{const f=document.getElementById('leasePreviewFrame');if(f&&f.contentWindow&&typeof f.contentWindow.saveAsImages==='function')f.contentWindow.saveAsImages();else appToast('صفحات قرارداد هنوز آماده نشده‌اند')};
+"""
+    _js439=_js439[:_start439]+_new_tail439+_js439[_end439:]
+    _js439 += "\n"+_marker439+"\n"
+    _app439.write_text(_js439,encoding="utf-8")
+    for _mirror439 in (_root439/"app.js",_root439/"WEB_VERSION/app.js"):
+        if _mirror439.parent.exists(): _mirror439.write_text(_js439,encoding="utf-8")
+_java439=_root439/"app/src/main/java/ir/minemanagement/app/MainActivity.java"
+_j439=_java439.read_text(encoding="utf-8")
+_old_back439="""  public class BackBridge {
+    Activity activity; BackBridge(Activity a){activity=a;}
+    @JavascriptInterface public void exitApp(){activity.runOnUiThread(()->activity.finish());}
+  }"""
+_new_back439="""  public class BackBridge {
+    Activity activity; BackBridge(Activity a){activity=a;}
+    @JavascriptInterface public void exitApp(){activity.runOnUiThread(()->activity.finish());}
+    @JavascriptInterface public void goBack(){activity.runOnUiThread(()->dispatchBackToWeb());}
+  }"""
+if "public void goBack(){activity.runOnUiThread(()->dispatchBackToWeb());}" not in _j439:
+    if _old_back439 not in _j439: raise SystemExit("FIX439: BackBridge anchor missing")
+    _j439=_j439.replace(_old_back439,_new_back439,1)
+    _java439.write_text(_j439,encoding="utf-8")
+if _marker439 not in _js439 or "MinePrint.saveJpg(data.split(',')[1],filename)" not in _js439 or 'id="leasePreviewBack"' not in _js439 or "public void goBack()" not in _j439:
+    raise SystemExit("FIX439 validation failed")
+print("FIX439: contract preview uses app folder navigation, native PDF print and native JPG save.")
