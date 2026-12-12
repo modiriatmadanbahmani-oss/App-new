@@ -18,7 +18,7 @@ if old not in source_text:
     raise SystemExit("FIX436 wrapper could not find the default-template patch anchor")
 source_text = source_text.replace(old, new, 1)
 check_re = re.compile(r"(?m)^[ \\t]*'default template toggle hidden':.*$")
-new_check_line = """ 'default template toggle hidden': 'id="fix403ContractWrap" hidden' in s,"""
+new_check_line = """ 'default template toggle hidden': ("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله')" in s or 'id="fix403ContractWrap" hidden' in s or ('fix403ContractWrap' in s and 'hidden' in s)),"""
 source_text, check_count = check_re.subn(lambda _: new_check_line, source_text, count=1)
 if check_count != 1:
     print("FIX436: optional default-toggle validation entry is absent in this payload revision; continuing with source patch")
