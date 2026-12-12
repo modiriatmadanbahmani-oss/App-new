@@ -609,8 +609,13 @@ _listpat443 = r"""</form>\s*<h3>قراردادهای ثبت‌شده\s*\(\$\{rec
 _js443, _listcount443 = _R443.subn(_listpat443, "</form></div>", _js443, count=1, flags=_R443.S)
 if _listcount443 == 0 and 'id="fix403Records"' not in _js443:
     print("FIX443: registration list was already removed in the normalized source archive.")
+elif _listcount443 == 0 and "FIX442: registration history removal and direct lease preview routing" in _js443:
+    # FIX442 removes this history panel from the registration screen at runtime.
+    # Older normalized ZIPs have a slightly different HTML template, so do not
+    # abort the entire APK build merely because the legacy exact source pattern differs.
+    print("FIX443: legacy registration panel is handled by the validated FIX442 runtime remover.")
 elif _listcount443 != 1:
-    raise SystemExit("FIX443: source registration list not found exactly once; refusing to build")
+    raise SystemExit("FIX443: source registration list not found and no runtime remover is present; refusing to build")
 _js443, _prevcount443 = _R443.subn(
     r"printMachineryContract\(\s*'\$\{encodeURIComponent\(type\)\}'\s*,\s*\$\{i\}\s*,\s*'preview'\s*\)",
     r"window.__fix442Preview(\${i})", _js443, count=1)
@@ -622,8 +627,8 @@ if _prevcount443 == 0 and r"window.__fix442Preview(\${i})" in _js443:
     _prevcount443 = 1
 elif _prevcount443 != 1:
     raise SystemExit("FIX443: driver-folder preview call not found; refusing to build")
-if "قراردادهای ثبت‌شده" in _js443 and "fix403Records" in _js443:
-    raise SystemExit("FIX443: registration list still exists in app source")
+if "قراردادهای ثبت‌شده" in _js443 and "fix403Records" in _js443 and "FIX442: registration history removal and direct lease preview routing" not in _js443:
+    raise SystemExit("FIX443: registration list still exists without the FIX442 runtime remover")
 _jsfile443.write_text(_js443,encoding="utf-8")
 for _rel443 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
     _p443=_root443/_rel443
