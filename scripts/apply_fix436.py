@@ -198,6 +198,23 @@ for _fix437_path in _fix437_paths:
     _fix437_s = _fix437_s.replace("const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&(force||!locationInput.value))locationInput.value=location;if(permitInput&&mine['مجوزها']&&(force||!permitInput.value))permitInput.value=mine['مجوزها'];", "")
     while "fillMineDetails(false);fillMineDetails(false);" in _fix437_s:
         _fix437_s = _fix437_s.replace("fillMineDetails(false);fillMineDetails(false);", "fillMineDetails(false);")
+    _fix437_contract_block = """ replaceInSection('## ماده ۴','نام معدن',r['معدن']);
+ const mineRecord=(load('mines')||[]).find(m=>String(m.title||'').trim()===String(r['معدن']||'').trim())||{};
+ const mineLocation=[mineRecord['استان'],mineRecord['شهرستان'],mineRecord['بخش'],mineRecord['روستا / محدوده'],mineRecord.location].filter(Boolean).join('، ')||mineRecord.notes||'—';
+ const minePermit=mineRecord['مجوزها']||'—';
+ data['موقعیت و محدوده معدن']=mineLocation;
+ data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;
+ replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);
+ replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);
+ contractText=contractText.replace(/موقعیت و محدوده معدن و شماره\\/نوع پروانه بهره‌برداری: از اطلاعات پرونده معدن انتخاب‌شده در فهرست معادن درج می‌شود\\./,`موقعیت و محدوده معدن: ${mineLocation}\\nشماره و نوع پروانه بهره‌برداری: ${minePermit}`);
+"""
+    _fix437_contract_start = _fix437_s.find(" replaceInSection('## ماده ۴','نام معدن',r['معدن']);")
+    _fix437_contract_end = _fix437_s.find(" // FIX416:", _fix437_contract_start)
+    if _fix437_contract_start >= 0 and _fix437_contract_end > _fix437_contract_start:
+        _fix437_s = _fix437_s[:_fix437_contract_start] + _fix437_contract_block + _fix437_s[_fix437_contract_end:]
+    else:
+        raise SystemExit("FIX437 could not locate the duplicated mine-contract mapping block")
+
     _fix437_path.write_text(_fix437_s, encoding="utf-8")
     _fix437_changed.append(str(_fix437_path))
 if len(_fix437_changed) != 4:
