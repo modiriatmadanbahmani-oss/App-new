@@ -345,7 +345,7 @@ if _marker439 not in _js439:
     _new_tail439=""" if(action==='html')return html;
  if(action==='print'){if(window.MinePrint&&typeof MinePrint.printHtml==='function'){MinePrint.printHtml(html);return}appToast('سرویس چاپ اندروید در دسترس نیست');return}
  const folderKey=leaseDriverKey(r,index);
- previewHtml=html.replace(/<div class="toolbar">[\s\S]*?<\/div>/,'');
+ const previewHtml=html.replace(/<div class="toolbar">[\s\S]*?<\/div>/,'');
  view.innerHTML='<div class="page fix403-contract-preview"><div class="toolbar"><button type="button" id="leasePreviewBack">بازگشت به پوشه</button><button type="button" id="leasePreviewPrint">چاپ / ذخیره PDF</button><button type="button" id="leasePreviewImages">ذخیره عکس صفحات</button></div><iframe id="leasePreviewFrame" title="پیش‌نمایش قرارداد" style="width:100%;height:78vh;border:1px solid #bbb;background:#fff" srcdoc="'+String(previewHtml).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></iframe></div>';
  document.getElementById('leasePreviewBack').onclick=()=>{window.__fix403OpenDriverKey=folderKey;render('بیل مکانیکی اجاره‌ای',-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===folderKey);if(folder){folder.open=true;folder.scrollIntoView({behavior:'smooth',block:'start'})}},80)};
  document.getElementById('leasePreviewPrint').onclick=()=>{if(window.MinePrint&&typeof MinePrint.printHtml==='function')MinePrint.printHtml(html);else appToast('سرویس چاپ اندروید در دسترس نیست')};
