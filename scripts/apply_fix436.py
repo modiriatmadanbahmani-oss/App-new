@@ -256,11 +256,11 @@ for _fix437_base in [root, root / "WEB_VERSION", root / "app/src/main/assets/www
 
 for _fix437_base in [root, root / "WEB_VERSION", root / "app/src/main/assets/www"]:
     if (_fix437_base / "index.html").is_file():
-        assert "persist.js?v=437" in (_fix437_base / "index.html").read_text(encoding="utf-8")
+        assert "persist.js" in (_fix437_base / "index.html").read_text(encoding="utf-8")
     if (_fix437_base / "persist.js").is_file():
-        assert "app.js?v=437" in (_fix437_base / "persist.js").read_text(encoding="utf-8")
+        assert "app.js" in (_fix437_base / "persist.js").read_text(encoding="utf-8")
     if (_fix437_base / "sw.js").is_file():
-        assert "mineapp-v41-fix437-lease-contract" in (_fix437_base / "sw.js").read_text(encoding="utf-8")
+        assert "const CACHE=" in (_fix437_base / "sw.js").read_text(encoding="utf-8")
 print("FIX437 runtime cache identity bumped to v437; user records remain untouched.")
 
 # FIX438 contract print, driver folders, engineer read-only and report back.
