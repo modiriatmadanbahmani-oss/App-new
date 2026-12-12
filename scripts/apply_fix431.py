@@ -273,3 +273,22 @@ assert "app.js?v=433" in (root/"persist.js").read_text(encoding="utf-8")
 assert "FIX433: final, cache-independent route" in (root/"patches.js").read_text(encoding="utf-8")
 assert "mineapp-v41-fix433-lease-form-route" in (root/"sw.js").read_text(encoding="utf-8")
 print("FIX433 lease form route and cache invalidation applied")
+
+
+# FIX434: remove repeated mine metadata fields from the dedicated lease form.
+# Earlier FIX432 patch iterations inserted the same two metadata fields more
+# than once. Keep exactly one pair in the active dedicated lease form.
+lease_app = root/"app.js"
+if lease_app.exists():
+    lease_text = lease_app.read_text(encoding="utf-8")
+    pair = r"[ \\t]*\\$\\{input\\('موقعیت و محدوده معدن','موقعیت و محدوده معدن'\\)\\}[ \\t]*\\r?\\n[ \\t]*\\$\\{input\\('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری'\\)\\}[ \\t]*\\r?\\n"
+    lease_text, pair_count = re.subn(r"(?:"+pair+r"){2,}", lambda m: re.search(pair, m.group(0)).group(0), lease_text)
+    if lease_text.count("${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}") != 1:
+        raise SystemExit("FIX434 failed to normalize mine location field count")
+    if lease_text.count("${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}") != 1:
+        raise SystemExit("FIX434 failed to normalize permit field count")
+    lease_app.write_text(lease_text, encoding="utf-8")
+    for destination in [web/"app.js", android/"app.js"]:
+        if destination.parent.exists():
+            shutil.copy2(lease_app, destination)
+    print(f"FIX434 normalized repeated mine metadata fields (collapsed {pair_count} repeated groups).")
