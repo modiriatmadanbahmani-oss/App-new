@@ -413,6 +413,7 @@ if _marker441 not in _s441:
         "if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(type);else if(typeof window.fix403OpenLeaseForm==='function')window.fix403OpenLeaseForm(-1);setTimeout(()=>{const folder=[...document.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
     _s441=_s441.replace("backButton.onclick=()=>{render(TYPE,-1);if(window.__fix403OpenDriverKey){setTimeout(()=>{const folder=[...view.querySelectorAll('.fix403-driver-folder')].find(x=>x.dataset.driverKey===window.__fix403OpenDriverKey);",
         "backButton.onclick=()=>{window.__fix403OpenDriverKey=folderKey;if(typeof window.machineDossierCartable398==='function')window.machineDossierCartable398(TYPE);else render(TYPE,-1);setTimeout(()=>{const folder=[...view.querySelectorAll('.machineDossierFolder')].find(x=>x.dataset.driverKey===folderKey);",1)
+    _s441=_s441.replace("}},60);}};", "}},60);};", 1)
     _s441 += """
 window.openLeaseContractPreview440=function(index){
   try{
