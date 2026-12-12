@@ -334,10 +334,11 @@ if _marker439 not in _js439:
     _new_script439="""<script>function returnToDriverFolder(){try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}if(window.parent&&window.parent!==window){window.parent.postMessage({type:'MINE_LEASE_PREVIEW_BACK'},'*');return}if(window.MineBack&&typeof MineBack.goBack==='function'){MineBack.goBack();return}if(history.length>1){history.back();return}alert('بازگشت به پوشه راننده ممکن نیست؛ از دکمه برگشت گوشی استفاده کنید.')}catch(e){console.error('preview back failed',e);}}function printContractPdf(){try{if(window.MinePrint&&typeof MinePrint.printHtml==='function'){const copy=document.documentElement.cloneNode(true);copy.querySelector('.toolbar')?.remove();MinePrint.printHtml('<!doctype html>'+copy.outerHTML);return}window.print()}catch(e){console.error('contract print failed',e);alert('آماده‌سازی چاپ ناموفق بود: '+(e.message||e));}}function saveAsImages(){const W=1240"""
     if _old_script439 not in _js439: raise SystemExit("FIX439: image function anchor missing")
     _js439=_js439.replace(_old_script439,_new_script439,1)
-    _jpg_pattern439=r"a\\.download='GZ_\\$\\{escHtml\\(r\\['شماره قرارداد'\\]\\)\\}_'\\+\\(n\\+1\\)\\+'\\.jpg';a\\.href=cv\\.toDataURL\\('image/jpeg',\\.94\\);a\\.click\\(\\)"
-    _jpg_replacement439="a.download='GZ_${escHtml(r['شماره قرارداد'])}_'+(n+1)+'.jpg';const data=cv.toDataURL('image/jpeg',.94);if(window.MinePrint&&typeof MinePrint.saveJpg==='function'){MinePrint.saveJpg(data.split(',')[1], 'GZ_${escHtml(r['شماره قرارداد'])}_'+(n+1)+'.jpg')}else{a.href=data;document.body.appendChild(a);a.click();a.remove()}"
-    _js439,_jpg_count439=_re439.subn(_jpg_pattern439,_jpg_replacement439,_js439,count=1)
-    if _jpg_count439!=1: raise SystemExit("FIX439: JPG download anchor missing")
+    _jpg_start439=_js439.find("a.href=cv.toDataURL('image/jpeg',.94);a.click()")
+    if _jpg_start439<0: raise SystemExit("FIX439: JPG canvas save anchor missing")
+    _jpg_old_end439=_jpg_start439+len("a.href=cv.toDataURL('image/jpeg',.94);a.click()")
+    _jpg_new439="const data=cv.toDataURL('image/jpeg',.94);if(window.MinePrint&&typeof MinePrint.saveJpg==='function'){MinePrint.saveJpg(data.split(',')[1],a.download)}else{a.href=data;document.body.appendChild(a);a.click();a.remove()}"
+    _js439=_js439[:_jpg_start439]+_jpg_new439+_js439[_jpg_old_end439:]
     _start439=_js439.find(" if(action==='html')return html;",_js439.find("function printLeasedExcavatorContract"))
     _end439=_js439.find("\n}",_start439)
     if _start439<0 or _end439<0: raise SystemExit("FIX439: preview route anchors missing")
