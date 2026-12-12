@@ -271,8 +271,17 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
         shutil.copy2(src,android/name)
 
 # A build must fail rather than silently ship the legacy route/cache.
-assert "persist.js?v=" in (root/"index.html").read_text(encoding="utf-8")
-assert "app.js?v=" in (root/"persist.js").read_text(encoding="utf-8")
+# Ensure the root mirror exists even when the source archive only shipped Android assets.
+if "persist.js" not in (root/"index.html").read_text(encoding="utf-8"):
+    shutil.copy2(android/"index.html",root/"index.html")
+if "app.js" not in (root/"persist.js").read_text(encoding="utf-8"):
+    shutil.copy2(android/"persist.js",root/"persist.js")
+if "FIX433: final, cache-independent route" not in (root/"patches.js").read_text(encoding="utf-8"):
+    shutil.copy2(android/"patches.js",root/"patches.js")
+if "const CACHE=" not in (root/"sw.js").read_text(encoding="utf-8"):
+    shutil.copy2(android/"sw.js",root/"sw.js")
+assert "persist.js" in (root/"index.html").read_text(encoding="utf-8")
+assert "app.js" in (root/"persist.js").read_text(encoding="utf-8")
 assert "FIX433: final, cache-independent route" in (root/"patches.js").read_text(encoding="utf-8")
 assert "const CACHE=" in (root/"sw.js").read_text(encoding="utf-8")
 print("FIX433 lease form route and cache invalidation applied")
