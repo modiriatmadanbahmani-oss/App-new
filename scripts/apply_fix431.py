@@ -5,9 +5,10 @@ root=Path(".")
 web=root/"WEB_VERSION"
 android=root/"app/src/main/assets/www"
 for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
-    src=root/name
+    # Android assets are the build's actual WebView entrypoint; use them as the source of truth.
+    src=android/name
+    if not src.exists(): src=root/name
     if not src.exists(): src=web/name
-    if not src.exists(): src=android/name
     if src.exists():
         if src.resolve() != (root/name).resolve():
             shutil.copy2(src,root/name)
