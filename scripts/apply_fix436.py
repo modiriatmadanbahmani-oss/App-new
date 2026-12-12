@@ -364,9 +364,10 @@ if _marker439 in _js439:
     if "const previewHtml=html.replace" not in _js439 and _needle439 in _js439:
         _js439=_js439.replace(_needle439,_replacement439,1)
     _js439=_js439.replace("String(html).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')","String(previewHtml).replace(/&/g,'&amp;').replace(/\"/g,'&quot;')",1)
-    _image_handler439="document.getElementById('leasePreviewImages').onclick=()=>{const f=document.getElementById('leasePreviewFrame');if(f&&f.contentWindow&&typeof f.contentWindow.saveAsImages==='function')f.contentWindow.saveAsImages();else appToast('صفحات قرارداد هنوز آماده نشده‌اند')};"
-    if _image_handler439 in _js439 and "if(action==='image')setTimeout" not in _js439:
-        _js439=_js439.replace(_image_handler439,_image_handler439+"\n if(action==='image')setTimeout(()=>document.getElementById('leasePreviewImages')?.click(),300);",1)
+    _image_start439=_js439.find("document.getElementById('leasePreviewImages').onclick=")
+    _image_end439=_js439.find("\n",_image_start439)
+    if _image_start439>=0 and _image_end439>_image_start439 and "if(action==='image')setTimeout" not in _js439:
+        _js439=_js439[:_image_end439]+"\n if(action==='image')setTimeout(()=>document.getElementById('leasePreviewImages')?.click(),300);"+_js439[_image_end439:]
     _app439.write_text(_js439,encoding="utf-8")
     for _mirror439 in (_root439/"app.js",_root439/"WEB_VERSION/app.js"):
         if _mirror439.parent.exists(): _mirror439.write_text(_js439,encoding="utf-8")
