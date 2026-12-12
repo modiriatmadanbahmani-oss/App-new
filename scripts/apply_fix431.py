@@ -395,3 +395,5 @@ assert "mineapp-v41-fix435-runtime-repair" in (root/"sw.js").read_text(encoding=
 print("FIX435 repaired app.js execution flow, dedicated lease entry, WebView cache, and runtime versioning")
 
 # FIX436 release retry: keep this legacy patch runner compatible with already-patched sources.
+
+# Trigger the reusable FIX436 release workflow after source payload assembly.
