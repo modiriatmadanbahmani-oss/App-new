@@ -206,12 +206,12 @@ for base in [root, web, android]:
     index_file=base/"index.html"
     if index_file.exists():
         t=index_file.read_text(encoding="utf-8")
-        t=re.sub(r"persist\\.js\\?v=\\d+", "persist.js?v=433", t)
+        t=re.sub(r"persist\.js\?v=\d+", "persist.js?v=433", t)
         index_file.write_text(t,encoding="utf-8")
     persist_file=base/"persist.js"
     if persist_file.exists():
         t=persist_file.read_text(encoding="utf-8")
-        t=re.sub(r"(app\\.js|patches\\.js|fix429-route\\.js)\\?v=\\d+", r"\\1?v=433", t)
+        t=re.sub(r"(app\.js|patches\.js|fix429-route\.js)\?v=\d+", r"\1?v=433", t)
         persist_file.write_text(t,encoding="utf-8")
     sw_file=base/"sw.js"
     if sw_file.exists():
@@ -254,7 +254,7 @@ patch_file=root/"patches.js"
 if patch_file.exists():
     t=patch_file.read_text(encoding="utf-8")
     if "FIX433: final, cache-independent route" not in t:
-        patch_file.write_text(t+"\\n"+route_guard,encoding="utf-8")
+        patch_file.write_text(t+"\n"+route_guard,encoding="utf-8")
 
 # Keep the auxiliary app.js copy aligned too, even though WebView loads assets/www/app.js.
 if (root/"app.js").exists() and (root/"app/app.js").parent.exists():
