@@ -57,9 +57,11 @@ jobs:
           git add Modiriat_Madan_FIX430_ReleaseReady.zip
           if ! git diff --cached --quiet; then
             git commit -m 'Sync FIX436 Android and web contract sources'
-            git fetch origin main
-            git rebase origin/main
-            git push || echo 'Warning: source archive push raced with another workflow; this run will still preserve the source artifact and continue the APK build.'
+            if git push origin HEAD:main; then
+              echo 'Source archive synchronized to main.'
+            else
+              echo 'Warning: source archive push raced with another release; preserving this run artifact and continuing APK build.'
+            fi || echo 'Warning: source archive push raced with another workflow; this run will still preserve the source artifact and continue the APK build.'
           else
             echo 'FIX436 source archive already synchronized.'
           fi
