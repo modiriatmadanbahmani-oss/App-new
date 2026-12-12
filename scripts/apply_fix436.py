@@ -78,9 +78,9 @@ s = s.replace("const minePermit=mineRecord['مجوزها']||'—';", "const mine
 s = s.replace("replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);", "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);")
 s = s.replace("replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);", "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);")
 """
-assertion_marker = "# Strong source assertions; fail the CI build if any old controls/clauses survive."
-if assertion_marker not in source_text:
-    raise SystemExit("FIX436 wrapper could not find the source validation section")
-source_text = source_text.replace(assertion_marker, runtime_patch + "\n" + assertion_marker, 1)
+source_marker = "# Ensure the new source is mirrored everywhere shipped."
+if source_marker not in source_text:
+    raise SystemExit("FIX436 wrapper could not find the source-write section")
+source_text = source_text.replace(source_marker, runtime_patch + "\n" + source_marker, 1)
 
 exec(compile(source_text, __file__, "exec"), globals(), globals())
