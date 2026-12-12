@@ -48,11 +48,11 @@ jobs:
           cp /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip Modiriat_Madan_FIX430_ReleaseReady.zip
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git fetch origin main
-          git rebase origin/main
           git add Modiriat_Madan_FIX430_ReleaseReady.zip
           if ! git diff --cached --quiet; then
             git commit -m 'Sync FIX431 Android and web runtime sources'
+            git fetch origin main
+            git rebase origin/main
             git push
           else
             echo 'FIX431 source archive already synchronized.'
