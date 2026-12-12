@@ -500,3 +500,99 @@ for _name441 in ("app.js","index.html","persist.js","sw.js"):
 if 'data-driver-key="${esc(dossierKey)}"' not in _s441 or "window.openLeaseContractPreview440" not in _s441:
     raise SystemExit("FIX441 preview or folder key validation failed")
 print("FIX441: Android/web entrypoints synchronized, cache invalidated, preview/back route repaired.")
+
+
+# FIX442: remove the embedded registration history panel and route driver-folder preview directly.
+from pathlib import Path as _P442
+import re as _R442
+_root442=_P442(__file__).resolve().parent.parent
+_android442=_root442/"app/src/main/assets/www/app.js"
+_js442=_android442.read_text(encoding="utf-8")
+_marker442="/* FIX442: registration history removal and direct lease preview routing */"
+if _marker442 not in _js442:
+    _js442 += r"""
+(function fix442RegistrationAndPreview(){
+  if(window.__fix442Installed)return;window.__fix442Installed=true;
+  const norm442=v=>String(v||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
+  function removeRegistrationHistory442(){
+    const bodyText=norm442(document.body?.innerText||'');
+    const onRegistration=/ثبت اطلاعات دستگاه|ثبت اطلاعات راننده|ثبت قرارداد/.test(bodyText);
+    if(!onRegistration)return;
+    const nodes=[...document.querySelectorAll('h1,h2,h3,h4,strong,b,div,span,label')];
+    for(const node of nodes){
+      const t=norm442(node.textContent);
+      if(!/^قراردادهای ثبت\s*شده(?:\s*\(\s*\d+\s*\))?$/.test(t))continue;
+      if(node.closest('.machineDossierFolder,.fix403-driver-folder'))continue;
+      const panel=node.closest('.card,.panel,.section,.form-section,.list-section,.history-section')||node.parentElement?.parentElement;
+      if(!panel||panel===document.body||panel.querySelector('.machineDossierFolder'))continue;
+      panel.remove();
+    }
+  }
+  window.__fix442Preview=function(index){
+    const i=Number(index);
+    if(!Number.isInteger(i)||i<0){appToast('شماره قرارداد معتبر نیست');return;}
+    try{
+      if(typeof window.printLeasedExcavatorContract==='function'){
+        window.printLeasedExcavatorContract(i,'preview');return;
+      }
+      if(typeof window.openLeaseContractPreview440==='function'){
+        const rows=load('records:بیل مکانیکی اجاره‌ای')||[];
+        if(!rows[i])throw new Error('قرارداد پیدا نشد');
+        const fn=window.openLeaseContractPreview440;
+        window.openLeaseContractPreview440=function(j){
+          if(typeof window.printLeasedExcavatorContract==='function')return window.printLeasedExcavatorContract(j,'preview');
+          return fn(j);
+        };
+        window.openLeaseContractPreview440(i);return;
+      }
+      throw new Error('تابع پیش‌نمایش قرارداد بارگذاری نشده است');
+    }catch(e){console.error('FIX442 preview error',e);appToast('پیش‌نمایش قرارداد باز نشد: '+(e.message||e));}
+  };
+  document.addEventListener('click',function(ev){
+    const btn=ev.target?.closest?.('button,a,[role="button"]');if(!btn)return;
+    const inFolder=btn.closest('.machineDossierFolder,.fix403-driver-folder');
+    if(!inFolder)return;
+    const label=norm442(btn.innerText||btn.textContent);
+    if(!/^(نمایش|پیش.?نمایش|مشاهده|پیش.?نمایش قرارداد)(?:\s*👁️?)?$/.test(label))return;
+    const raw=btn.getAttribute('onclick')||'';
+    const nums=[...raw.matchAll(/(?:,|\()\s*(\d+)\s*(?=,|\))/g)].map(m=>Number(m[1]));
+    let idx=btn.dataset.index??btn.dataset.recordIndex??btn.closest('[data-index]')?.dataset.index;
+    if(idx==null&&nums.length)idx=nums[nums.length-1];
+    if(idx==null){const card=btn.closest('[data-record-index]');idx=card?.dataset.recordIndex;}
+    if(idx==null)return;
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    window.__fix442Preview(idx);
+  },true);
+  const run442=()=>{try{removeRegistrationHistory442()}catch(e){console.warn('FIX442 history cleanup',e)}};
+  run442();
+  if(document.documentElement&&window.MutationObserver){
+    window.__fix442Observer=new MutationObserver(run442);
+    window.__fix442Observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+  setTimeout(run442,150);setTimeout(run442,500);setTimeout(run442,1200);
+})();
+"""
+    _js442 += "\n"+_marker442+"\n"
+_android442.write_text(_js442,encoding="utf-8")
+for _rel442 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
+    _p442=_root442/_rel442
+    if _p442.parent.exists():_p442.write_text(_js442,encoding="utf-8")
+for _base442 in (_root442,_root442/"WEB_VERSION",_root442/"app/src/main/assets/www"):
+    _idx442=_base442/"index.html"
+    if _idx442.is_file():
+        _t=_idx442.read_text(encoding="utf-8")
+        _t=_R442.sub(r"(style\.css|persist\.js)\?v=\d+",r"\1?v=442",_t)
+        _idx442.write_text(_t,encoding="utf-8")
+    _persist442=_base442/"persist.js"
+    if _persist442.is_file():
+        _t=_persist442.read_text(encoding="utf-8")
+        _t=_R442.sub(r"(app\.js|patches\.js|fix429-route\.js)\?v=\d+",r"\1?v=442",_t)
+        _persist442.write_text(_t,encoding="utf-8")
+    _sw442=_base442/"sw.js"
+    if _sw442.is_file():
+        _t=_sw442.read_text(encoding="utf-8")
+        _t=_R442.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v43-fix442-registration-preview';",_t,count=1)
+        _sw442.write_text(_t,encoding="utf-8")
+if _marker442 not in _android442.read_text(encoding="utf-8") or "window.__fix442Preview" not in _android442.read_text(encoding="utf-8"):
+    raise SystemExit("FIX442 patch validation failed")
+print("FIX442: registration history panel removed on registration screen; driver-folder preview routes to the in-app lease preview.")
