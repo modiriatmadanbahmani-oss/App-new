@@ -8,7 +8,8 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
     src=root/name
     if not src.exists(): src=web/name
     if src.exists():
-        shutil.copy2(src,root/name)
+        if src.resolve() != (root/name).resolve():
+            shutil.copy2(src,root/name)
         shutil.copy2(src,web/name)
         shutil.copy2(src,android/name)
 
