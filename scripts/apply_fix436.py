@@ -270,7 +270,9 @@ base438=P438(__file__).resolve().parent.parent
 for p438 in [base438 / "app.js",base438 / "app/app.js",base438 / "WEB_VERSION/app.js",base438 / "app/src/main/assets/www/app.js"]:
     if not p438.is_file(): continue
     s=p438.read_text(encoding="utf-8")
-    if "/* FIX438 lease print, dossier and permissions */" in s: continue
+    if "/* FIX438 lease print, dossier and permissions */" in s:
+        _changed438.append(str(p438))
+        continue
     a=" const table=rows.filter(([k,v])=>v!==undefined&&String(v??'').trim()!=='').map(([k,v])=>"
     pay=r""" const payer438=v=>/معدن/.test(String(v??''))?'معدن':(/راننده|مالک/.test(String(v??''))?'راننده':'');
  const set438=(label,v)=>{const w=payer438(v),re=new RegExp('\\*\\*'+label+':\\*\\*[\\s\\S]*?(?=\\n\\n\\*\\*|\\n## ماده|$)'),b=w?'**'+label+':**\\n\\n'+(w==='معدن'?'☑':'□')+' بر عهده معدن\\n\\n'+(w==='راننده'?'☑':'□')+' بر عهده راننده':'';contractText=contractText.replace(re,b);};
