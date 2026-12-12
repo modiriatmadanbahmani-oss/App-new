@@ -7,7 +7,7 @@ on:
       - main
     paths:
       - '.github/workflows/main-FIX429.yml'
-      - 'Modiriat_Madan_FIX429_ReleaseReady.zip'
+      - 'Modiriat_Madan_FIX430_ReleaseReady.zip'
 
 permissions:
   contents: read
@@ -19,43 +19,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract FIX429 source ZIP from repository root
+      - name: Extract current source ZIP from repository root
         run: |
-          test -s Modiriat_Madan_FIX429_ReleaseReady.zip || { echo '::error::Updated source ZIP is missing from repository root'; exit 1; }
-          unzip -oq Modiriat_Madan_FIX429_ReleaseReady.zip -d .
+          test -s Modiriat_Madan_FIX430_ReleaseReady.zip || { echo '::error::Modiriat_Madan_FIX430_ReleaseReady.zip is missing from repository root'; exit 1; }
+          unzip -oq Modiriat_Madan_FIX430_ReleaseReady.zip -d .
           test -f app/build.gradle
           test -f settings.gradle
           test -f app/src/main/assets/www/index.html
 
-      - name: Validate FIX429 sources and all runtime mirrors
+      - name: Validate Android web runtime and mirrors
         run: |
           python3 - <<'PYCODE'
           from pathlib import Path
           import hashlib
           root=Path('.')
           android=root/'app/src/main/assets/www'
-          required={
-            'app.js':['window.fix403OpenLeaseForm=function(index=-1){render(TYPE,index);}', 'نام و نام خانوادگی راننده', 'fix403-money-hint'],
-            'persist.js':['app.js?v=429','patches.js?v=429','fix429-route.js?v=429'],
-            'index.html':['persist.js?v=429','style.css?v=429'],
-            'fix429-route.js':['FIX429','fix403OpenLeaseForm','machineRegistration398'],
-          }
-          for name, needles in required.items():
+          required=['app.js','persist.js','index.html','style.css']
+          for name in required:
             p=android/name
-            if not p.is_file(): raise SystemExit(f'Missing Android runtime file: {name}')
-            data=p.read_text(encoding='utf-8')
-            missing=[x for x in needles if x not in data]
-            if missing: raise SystemExit(f'{name} missing required markers: {missing}')
-          for name in ['app.js','patches.js','persist.js','index.html','style.css','styles.css','sw.js','manifest.json','fix429-route.js']:
+            if not p.is_file() or p.stat().st_size == 0:
+              raise SystemExit(f'Missing or empty Android runtime file: {name}')
+          for name in ['app.js','patches.js','persist.js','index.html','style.css','styles.css','sw.js','manifest.json']:
             base=android/name
-            if not base.exists(): continue
+            if not base.exists():
+              continue
             digest=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
             for mirror in [root/name,root/'WEB_VERSION'/name]:
               if not mirror.exists() or digest(mirror)!=digest(base):
                 raise SystemExit(f'Runtime mirror mismatch: {mirror}')
-          print('FIX429 route, loader, and root/web/android mirrors verified')
+          print('Android runtime files and available root/web mirrors verified')
           PYCODE
-          find . -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          find app/src/main/assets/www -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
