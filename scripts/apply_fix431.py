@@ -393,3 +393,5 @@ assert "persist.js?v=435" in (root/"index.html").read_text(encoding="utf-8")
 assert "app.js?v=435" in (root/"persist.js").read_text(encoding="utf-8")
 assert "mineapp-v41-fix435-runtime-repair" in (root/"sw.js").read_text(encoding="utf-8")
 print("FIX435 repaired app.js execution flow, dedicated lease entry, WebView cache, and runtime versioning")
+
+# FIX436 release retry: keep this legacy patch runner compatible with already-patched sources.
