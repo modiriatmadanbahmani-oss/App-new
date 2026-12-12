@@ -28,8 +28,9 @@ for name in ["app.js","patches.js"]:
 patches=root/"patches.js"
 s=patches.read_text(encoding="utf-8")
 marker="/* FIX431: engineer password hashing and legacy migration. */"
-if marker not in s:
-    s += r"""
+if marker in s:
+    s=s[:s.index(marker)]
+s += r"""
 
 /* FIX431: engineer password hashing and legacy migration. */
 (function fix431EngineerPasswordHash(){
@@ -114,7 +115,7 @@ if marker not in s:
   };
 })();
 """
-    patches.write_text(s,encoding="utf-8")
+patches.write_text(s,encoding="utf-8")
 
 for base in [root,web,android]:
     for name in ["index.html","persist.js"]:
