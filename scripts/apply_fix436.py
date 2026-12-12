@@ -22,3 +22,5 @@ if old_check not in source_text:
     raise SystemExit("FIX436 wrapper could not find the default-toggle validation anchor")
 source_text = source_text.replace(old_check, new_check, 1)
 exec(compile(source_text, __file__, "exec"), globals(), globals())
+
+# Trigger corrected FIX436 contract release after template-toggle validation adjustment.
