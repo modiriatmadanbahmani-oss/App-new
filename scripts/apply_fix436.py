@@ -58,3 +58,5 @@ if old_driver_check not in source_text:
     raise SystemExit("FIX436 wrapper could not find the shared-driver validation anchor")
 source_text = source_text.replace(old_driver_check, new_driver_check, 1)
 exec(compile(source_text, __file__, "exec"), globals(), globals())
+
+# Trigger FIX436 after refining the shared-driver control validation.
