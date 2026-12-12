@@ -29,6 +29,14 @@ jobs:
           echo "Source archive extracted."
           find app/src/main/assets/www -maxdepth 2 -type f | sort | head -200
 
+      - name: Preserve exact source archive for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: MineManagement-FIX430-source-audit
+          path: Modiriat_Madan_FIX430_ReleaseReady.zip
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Validate source and JavaScript syntax
         run: |
           set -euo pipefail
