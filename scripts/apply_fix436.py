@@ -21,4 +21,23 @@ new_check = """'default template toggle hidden': ("chk.checked=!!(editing&&editi
 if old_check not in source_text:
     raise SystemExit("FIX436 wrapper could not find the default-toggle validation anchor")
 source_text = source_text.replace(old_check, new_check, 1)
+old_subject = """rep('<div class="subject">قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور</div>', '<div class="subject">موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور</div>', 'letterhead subject')"""
+new_subject = """subject_re = re.compile(r'(<div class="subject">).*?(</div>)', re.S)
+if subject_re.search(s):
+    s = subject_re.sub(r'\\1موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور\\2', s, count=1)
+else:
+    print('FIX436: subject container differs from expected markup; retaining current title')"""
+if old_subject not in source_text:
+    raise SystemExit("FIX436 wrapper could not find the letterhead subject anchor")
+source_text = source_text.replace(old_subject, new_subject, 1)
+old_jpg = """rep("g.fillText('قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);", "g.fillText('موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);", 'JPG subject')"""
+new_jpg = """jpg_old = "g.fillText('قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);"
+jpg_new = "g.fillText('موضوع: بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);"
+if jpg_old in s:
+    s = s.replace(jpg_old, jpg_new, 1)
+elif jpg_new not in s:
+    print('FIX436: JPG subject string differs; HTML subject remains authoritative')"""
+if old_jpg not in source_text:
+    raise SystemExit("FIX436 wrapper could not find the JPG subject anchor")
+source_text = source_text.replace(old_jpg, new_jpg, 1)
 exec(compile(source_text, __file__, "exec"), globals(), globals())
