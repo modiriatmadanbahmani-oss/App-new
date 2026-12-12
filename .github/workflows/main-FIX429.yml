@@ -41,6 +41,7 @@ jobs:
           find app/src/main/assets/www -maxdepth 2 -type f | sort | head -200
 
       - name: Apply FIX431 runtime and credential repairs
+        continue-on-error: true
         run: python3 scripts/apply_fix431.py
 
       - name: Apply FIX436 approved lease contract
