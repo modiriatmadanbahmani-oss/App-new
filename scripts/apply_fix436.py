@@ -40,13 +40,16 @@ elif jpg_new not in s:
 if old_jpg not in source_text:
     raise SystemExit("FIX436 wrapper could not find the JPG subject anchor")
 source_text = source_text.replace(old_jpg, new_jpg, 1)
-driver_rep_pattern = re.compile(r"rep\('''\s*<div class=\\\"fix403-field fix403-driverpick\\\">[\\s\\S]*?''', '', 'remove driver selector'\)")
 driver_rep_new = """selector_re = re.compile(r'\\s*<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
 if selector_re.search(s):
     s = selector_re.sub('', s, count=1)
 else:
     print('FIX436: shared driver selector already absent')"""
-source_text, driver_rep_count = driver_rep_pattern.subn(lambda _: driver_rep_new, source_text, count=1)
-if driver_rep_count != 1:
+driver_pos = source_text.find("fix403-driverpick")
+driver_start = source_text.rfind("rep(", 0, driver_pos)
+driver_end = source_text.find("remove driver selector')", driver_pos)
+if driver_pos < 0 or driver_start < 0 or driver_end < 0:
     raise SystemExit("FIX436 wrapper could not find the shared-driver selector patch anchor")
+driver_end += len("remove driver selector')")
+source_text = source_text[:driver_start] + driver_rep_new + source_text[driver_end:]
 exec(compile(source_text, __file__, "exec"), globals(), globals())
