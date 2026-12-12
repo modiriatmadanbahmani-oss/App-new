@@ -130,7 +130,6 @@ exec(compile(source_text, __file__, "exec"), globals(), globals())
 
 # FIX437 post-generation repair: patch every shipped runtime copy after the payload writes it.
 from pathlib import Path as _Fix437Path
-import re as _Fix437Re
 _fix437_paths = [
     _Fix437Path("app.js"),
     _Fix437Path("app/app.js"),
@@ -147,11 +146,15 @@ for _fix437_path in _fix437_paths:
         _fix437_end = _fix437_s.find("    const minePick=form.elements.namedItem('معدن');", _fix437_start)
         if _fix437_end > _fix437_start:
             _fix437_s = _fix437_s[:_fix437_start] + _fix437_s[_fix437_end:]
-    _fix437_s = _Fix437Re.sub(r"\\s*\\$\\{input\\('موقعیت و محدوده معدن','موقعیت و محدوده معدن'\\)\\}\\s*\\$\\{input\\('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری'\\)\\}", "", _fix437_s, count=1)
+    _fix437_s = _fix437_s.replace(
+        "       ${input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}\\n       ${input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}",
+        ""
+    )
     _fix437_s = _fix437_s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
     _fix437_s = _fix437_s.replace("if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;", "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');")
     _fix437_s = _fix437_s.replace("const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&(force||!locationInput.value))locationInput.value=location;if(permitInput&&mine['مجوزها']&&(force||!permitInput.value))permitInput.value=mine['مجوزها'];", "")
-    _fix437_s = _Fix437Re.sub(r"(?:fillMineDetails\\(false\\);\\s*){2,}", "fillMineDetails(false);", _fix437_s)
+    while "fillMineDetails(false);fillMineDetails(false);" in _fix437_s:
+        _fix437_s = _fix437_s.replace("fillMineDetails(false);fillMineDetails(false);", "fillMineDetails(false);")
     _fix437_path.write_text(_fix437_s, encoding="utf-8")
     _fix437_changed.append(str(_fix437_path))
 if len(_fix437_changed) != 4:
@@ -164,4 +167,6 @@ for _fix437_path in _fix437_paths:
         raise SystemExit("FIX437 obsolete mine metadata input remains in " + str(_fix437_path))
     if "+select('هزینه صبحانه به عهده'" in _fix437_s:
         raise SystemExit("FIX437 duplicate meal payer selector remains in " + str(_fix437_path))
+    if "id=\"fix424ContractFrame\"" not in _fix437_s or "id=\"fix424ConfirmFolder\"" not in _fix437_s:
+        raise SystemExit("FIX437 preview and confirmation flow is missing in " + str(_fix437_path))
 print("FIX437 post-generation repair applied to:", ", ".join(_fix437_changed))
