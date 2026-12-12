@@ -158,6 +158,22 @@ if app.exists():
       '''<input name="تایم ناهار" type="time"></div>`+select('سوخت به عهده','سوخت به عهده',['معدن','مالک'])''',
       '''<input name="تایم ناهار" type="time"></div>`+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])+select('سوخت به عهده','سوخت به عهده',['معدن','مالک'])'''
     ))
+    changes.append((
+      "g.fillText('قرارداد بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);",
+      "g.fillText('موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور',W-pad,pad+42);"
+    ))
+    changes.append((
+      "if(p.mine)form.elements.namedItem('معدن').value=p.mine;});",
+      "if(p.mine){const mp=form.elements.namedItem('معدن');mp.value=p.mine;mp.dispatchEvent(new Event('change'));}});"
+    ))
+    changes.append((
+      "const fillMineDetails=()=>{const mine=(load('mines')||[]).find(m=>String(m.title||'').trim()===String(minePick.value||'').trim());if(!mine)return;const location=[mine['استان'],mine['شهرستان'],mine['بخش'],mine['روستا / محدوده'],mine.location].filter(Boolean).join('، ');const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&!locationInput.value)locationInput.value=location;if(permitInput&&mine['مجوزها']&&!permitInput.value)permitInput.value=mine['مجوزها'];};minePick.addEventListener('change',fillMineDetails);",
+      "const fillMineDetails=(force=false)=>{const mine=(load('mines')||[]).find(m=>String(m.title||'').trim()===String(minePick.value||'').trim());if(!mine)return;const location=[mine['استان'],mine['شهرستان'],mine['بخش'],mine['روستا / محدوده'],mine.location].filter(Boolean).join('، ');const locationInput=form.elements.namedItem('موقعیت و محدوده معدن'),permitInput=form.elements.namedItem('نام محدوده یا شماره پروانه بهره‌برداری');if(locationInput&&location&&(force||!locationInput.value))locationInput.value=location;if(permitInput&&mine['مجوزها']&&(force||!permitInput.value))permitInput.value=mine['مجوزها'];};minePick.addEventListener('change',()=>fillMineDetails(true));"
+    ))
+    changes.append((
+      "if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;",
+      "fillMineDetails(false);if(!editing||!editing['متن قرارداد پیش‌فرض فعال'])chk.checked=true;"
+    ))
     for old,new in changes:
         if old in s:
             s=s.replace(old,new,1)
