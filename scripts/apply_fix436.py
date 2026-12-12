@@ -9,7 +9,7 @@ root = here.parent
 app_path = root / "app/src/main/assets/www/app.js"
 if app_path.exists():
     current = app_path.read_text(encoding="utf-8")
-    if "/* FIX436: approved lease contract implementation */" in current and "/* FIX436-runtime-cleanup-v2 */" not in current:
+    if "/* FIX436: approved lease contract implementation */" in current and "/* FIX436-runtime-cleanup-v3 */" not in current:
         s = current
         selector_re = re.compile(r'<div class="fix403-field fix403-driverpick">.*?id="fix403DriverPick".*?</div>', re.S)
         s, selector_count = selector_re.subn("", s, count=1)
@@ -37,52 +37,55 @@ if app_path.exists():
                         return source[:start] + source[end:], 1
             return source, 0
         s, driver_count = remove_driver_handler(s)
-        location_re = re.compile(r"\$\{input\('موقعیت و محدوده معدن'[^}]*\)\}")
-        permit_re = re.compile(r"\$\{input\('نام محدوده یا شماره پروانه بهره‌برداری'[^}]*\)\}")
-        s, location_count = location_re.subn("", s, count=1)
-        s, permit_count = permit_re.subn("", s, count=1)
+        location_line = "       $" + "{input('موقعیت و محدوده معدن','موقعیت و محدوده معدن')}"
+        permit_line = "       $" + "{input('نام محدوده یا شماره پروانه بهره‌برداری','نام محدوده یا شماره پروانه بهره‌برداری')}"
+        location_count = s.count(location_line)
+        permit_count = s.count(permit_line)
+        s = s.replace(location_line, "", 1).replace(permit_line, "", 1)
         toggle_re = re.compile(r"if\s*\(\s*!editing\s*\|\|\s*!editing\['متن قرارداد پیش‌فرض فعال'\]\s*\)\s*chk\.checked\s*=\s*true\s*;")
         s, toggle_count = toggle_re.subn("chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');", s, count=1)
         s, fill_count = re.subn(r"(?:fillMineDetails\(false\);\s*){2,}", "fillMineDetails(false);", s)
-        # Remove the duplicate meal payer controls; the preceding select inputs are the canonical controls.
-        s = s.replace("+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])", "")
-        # Keep witness area as a signature line only.
-        s = s.replace("**شاهد**\\n\\nنام و نام خانوادگی: ........................................\\n\\nکد ملی: ........................................\\n\\nامضا: ........................................", "**شاهد**\\n\\nمحل امضا: ........................................")
-        # Add the requested company heading and exact contract subject.
-        s = s.replace('const LEASE_EXCAVATOR_CONTRACT_TEMPLATE="# اجاره بیل مکانیکی همراه با اپراتور', 'const LEASE_EXCAVATOR_CONTRACT_TEMPLATE="# گروه صنعتی و معدنی گوهر زمین ایران\\n\\n# موضوع قرارداد: بیل مکانیکی اجاره‌ای همراه با اپراتور')
-        # Fix mine metadata mapping: previous repeated calls referenced mineLocation before its const declaration.
-        s = re.sub(r"(?m)^\s*replaceInSection\('## ماده ۴','(?:موقعیت و محدوده معدن|نام محدوده یا شماره پروانه بهره‌برداری)'.*?\);\s*$", "", s)
-        mine_record_old = "const minePermit=mineRecord['مجوزها']||'—';"
-        mine_record_new = mine_record_old + "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
-        mine_record_count = s.count(mine_record_old)
-        s = s.replace(mine_record_old, mine_record_new, 1)
-        mine_mapping = "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);
- replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);"
-        mine_anchor = "const mineRecord=(load('mines')||[]).find("
-        mine_pos = s.find(mine_anchor)
+        mine_pos = s.find("const mineRecord=")
         if mine_pos >= 0:
-            mine_end = s.find(";", s.find("const minePermit=mineRecord['مجوزها']||'—';", mine_pos))
-            if mine_end >= 0:
-                s = s[:mine_end+1] + mine_mapping + s[mine_end+1:]
-        # Ensure the contract company name and witness signature-only wording exist.
-        s = s.replace("**شاهد**\\n\\nنام و نام خانوادگی: ........................................\\n\\nکد ملی: ........................................\\n\\nامضا: ........................................", "**شاهد**\\n\\nمحل امضا: ........................................")
+            prefix, suffix = s[:mine_pos], s[mine_pos:]
+            loc_call = "replaceInSection('## ماده ۴','موقعیت و محدوده معدن',mineLocation);"
+            permit_call = "replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',minePermit);"
+            prefix = prefix.replace(loc_call, "").replace(permit_call, "")
+            for call in (loc_call, permit_call):
+                first = suffix.find(call)
+                if first >= 0:
+                    suffix = suffix[:first + len(call)] + suffix[first + len(call):].replace(call, "")
+            s = prefix + suffix
+            bad_pair = loc_call + "\\n " + permit_call
+            good_pair = loc_call + "\n " + permit_call
+            s = s.replace(bad_pair, good_pair)
+        data_pair = "data['موقعیت و محدوده معدن']=mineLocation;data['نام محدوده یا شماره پروانه بهره‌برداری']=minePermit;"
+        mine_record_old = "const minePermit=mineRecord['مجوزها']||'—';"
+        mine_record_new = mine_record_old + data_pair
+        mine_record_count = 0
+        if data_pair not in s:
+            mine_record_count = s.count(mine_record_old)
+            s = s.replace(mine_record_old, mine_record_new, 1)
+        if data_pair in s:
+            first = s.find(data_pair)
+            s = s[:first + len(data_pair)] + s[first + len(data_pair):].replace(data_pair, "")
         meal_duplicate = "+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])"
         meal_count = s.count(meal_duplicate)
         s = s.replace(meal_duplicate, "", 1)
-        if "data['موقعیت و محدوده معدن']=mineLocation;" not in s:
-            s = s.replace(mine_record_old, mine_record_new, 1)
         remaining = {
             "driver_id": 'id="fix403DriverPick"' in s,
             "driver_handler": "driverPick.addEventListener" in s,
-            "mine_location_field": bool(location_re.search(s)),
-            "mine_permit_field": bool(permit_re.search(s)),
+            "mine_location_field": location_line in s,
+            "mine_permit_field": permit_line in s,
             "unconditional_template_toggle": bool(toggle_re.search(s)),
-            "repeated_fill": "fillMineDetails(false);fillMineDetails(false);" in s
+            "repeated_fill": "fillMineDetails(false);fillMineDetails(false);" in s,
+            "duplicate_meals": meal_duplicate in s,
+            "duplicate_data_pair": data_pair + data_pair in s
         }
         print("FIX436 runtime cleanup:", {"driver_handler":driver_count,"driver_markup":selector_count,"mine_location":location_count,"mine_permit":permit_count,"template_toggle":toggle_count,"fillMineDetails_groups":fill_count,"mine_record":mine_record_count,"duplicate_meals":meal_count,"remaining":remaining})
         if any(remaining.values()) or "chk.checked=!!(editing&&editing['متن قرارداد پیش‌فرض فعال']==='بله');" not in s:
             raise SystemExit("FIX436 runtime cleanup did not remove all legacy form controls")
-        s += "\n/* FIX436-runtime-cleanup-v2 */\n"
+        s += "\n/* FIX436-runtime-cleanup-v3 */\n"
         app_path.write_text(s, encoding="utf-8")
         for mirror in [root / "app.js", root / "WEB_VERSION/app.js"]:
             if mirror.parent.exists():
