@@ -121,12 +121,12 @@ for base in [root,web,android]:
     for name in ["index.html","persist.js"]:
         p=base/name
         if p.exists():
-            t=p.read_text(encoding="utf-8").replace("v=429","v=431").replace("v=430","v=431")
+            t=p.read_text(encoding="utf-8").replace("v=429","v=432").replace("v=430","v=432").replace("v=431","v=432")
             if t!=p.read_text(encoding="utf-8"): p.write_text(t,encoding="utf-8")
     p=base/"sw.js"
     if p.exists():
         t=p.read_text(encoding="utf-8")
-        t=re.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v40-fix431-synchronized-assets';",t,count=1)
+        t=re.sub(r"const CACHE='[^']+';","const CACHE='mineapp-v41-fix432-contract-assets';",t,count=1)
         if t!=p.read_text(encoding="utf-8"): p.write_text(t,encoding="utf-8")
 
 
@@ -154,11 +154,25 @@ if app.exists():
       (" replaceInSection('## ماده ۴','نام معدن',r['معدن']);",
        " replaceInSection('## ماده ۴','نام معدن',r['معدن']);\n replaceInSection('## ماده ۴','موقعیت و محدوده معدن',r['موقعیت و محدوده معدن']);\n replaceInSection('## ماده ۴','نام محدوده یا شماره پروانه بهره‌برداری',r['نام محدوده یا شماره پروانه بهره‌برداری']);")
     ]
+    changes.append((
+      '''<input name="تایم ناهار" type="time"></div>\`+select('سوخت به عهده' ''',
+      '''<input name="تایم ناهار" type="time"></div>\`+select('هزینه صبحانه به عهده','هزینه صبحانه به عهده',['معدن','راننده'])+select('هزینه ناهار به عهده','هزینه ناهار به عهده',['معدن','راننده'])+select('سوخت به عهده' '''
+    ))
     for old,new in changes:
         if old in s:
             s=s.replace(old,new,1)
         elif new not in s:
             raise SystemExit("FIX432 expected source pattern was not found: "+old[:100])
+    meal_anchor=" // Preserve the exact user-supplied 21-article wording and fill only matching dotted fields."
+    meal_patch=""" const fillMealPayer=(title,selected)=>{if(!selected)return;const old='**'+title+':**\\n\\n□ بر عهده معدن\\n\\n□ بر عهده راننده';const next='**'+title+':**\\n\\n'+(selected==='معدن'?'☑':'□')+' بر عهده معدن\\n\\n'+(selected==='راننده'?'☑':'□')+' بر عهده راننده';contractText=contractText.replace(old,next);};
+ fillMealPayer('هزینه صبحانه',r['هزینه صبحانه به عهده']);fillMealPayer('هزینه ناهار',r['هزینه ناهار به عهده']);
+"""
+    if meal_anchor in s and "const fillMealPayer=" not in s:
+        s=s.replace(meal_anchor,meal_patch+meal_anchor,1)
+    rows_old="['تایم ناهار',r['تایم ناهار']],['سوخت به عهده',r['سوخت به عهده']]"
+    rows_new="['تایم ناهار',r['تایم ناهار']],['هزینه صبحانه به عهده',r['هزینه صبحانه به عهده']],['هزینه ناهار به عهده',r['هزینه ناهار به عهده']],['سوخت به عهده',r['سوخت به عهده']]"
+    if rows_old in s: s=s.replace(rows_old,rows_new,1)
+    elif rows_new not in s: raise SystemExit("FIX432 meal report rows pattern missing")
     app.write_text(s,encoding="utf-8")
 
 for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js","fix429-route.js","manifest.json"]:
