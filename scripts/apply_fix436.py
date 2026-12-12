@@ -429,7 +429,9 @@ window.openLeaseContractPreview440=function(index){
 window.openLeaseContractPreview441=window.openLeaseContractPreview440;
 """
     _s441 += "\\n"+_marker441+"\\n"
-    _android441.write_text(_s441,encoding="utf-8")
+# Repair the back-handler brace even when the FIX441 marker already exists in the source ZIP.
+_s441=_s441.replace("}},60);}};", "}},60);};", 1)
+_android441.write_text(_s441,encoding="utf-8")
 for _rel441 in ("app.js","app/app.js","WEB_VERSION/app.js","app/src/main/assets/www/app.js"):
     _p441=_base441/_rel441
     if _p441.parent.exists(): _p441.write_text(_s441,encoding="utf-8")
