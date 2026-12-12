@@ -11,6 +11,20 @@ for name in ["app.js","index.html","style.css","patches.js","persist.js","sw.js"
         shutil.copy2(src,web/name)
         shutil.copy2(src,android/name)
 
+# Use the requested dedicated public storage folder consistently.
+main_activity=root/"app/src/main/java/ir/minemanagement/app/MainActivity.java"
+if main_activity.exists():
+    java=main_activity.read_text(encoding="utf-8")
+    updated=java.replace("modiriat.madan","modiriat.madan.bahmani")
+    if updated!=java: main_activity.write_text(updated,encoding="utf-8")
+
+for name in ["app.js","patches.js"]:
+    p=root/name
+    if p.exists():
+        text=p.read_text(encoding="utf-8")
+        updated=text.replace("Pictures/modiriat.madan","Pictures/modiriat.madan.bahmani").replace("پوشه modiriat.madan","پوشه modiriat.madan.bahmani")
+        if updated!=text: p.write_text(updated,encoding="utf-8")
+
 patches=root/"patches.js"
 s=patches.read_text(encoding="utf-8")
 marker="/* FIX431: engineer password hashing and legacy migration. */"
