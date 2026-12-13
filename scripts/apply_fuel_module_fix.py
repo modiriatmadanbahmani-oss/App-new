@@ -3,6 +3,7 @@ import hashlib
 ROOT=Path(__file__).resolve().parent.parent
 APP=ROOT/'app.js'
 src=APP.read_text(encoding='utf-8')
+src=src.replace('\\\\`','`')
 marker='FIX431_FUEL_PURCHASE_PREVIEW_AND_JALALI_REPORT'
 if marker not in src:
  payload=r"""
