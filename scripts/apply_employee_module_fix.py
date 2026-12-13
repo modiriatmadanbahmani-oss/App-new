@@ -37,7 +37,7 @@ for path in RUNTIME_FILES:
         raise SystemExit(f'Generic form markup anchor not found in {path}')
     if OLD_MONEY in source:
         source = source.replace(OLD_MONEY, NEW_MONEY, 1)
-    elif "if(f==='نوع توافق'){return `<label>${esc(f)}</label><select name="نوع توافق"" not in source:
+    elif "if(f==='نوع توافق')" not in source:
         raise SystemExit(f'Field renderer anchor not found in {path}')
     if OLD_SAVE in source:
         source = source.replace(OLD_SAVE, NEW_SAVE, 1)
