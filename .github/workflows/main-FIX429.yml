@@ -47,6 +47,9 @@ jobs:
       - name: Apply FIX436 approved lease contract
         run: python3 scripts/apply_fix436.py
 
+      - name: Apply FIX435 engineer forms, documents, signatures and ACL
+        run: python3 scripts/apply_fix435.py
+
       - name: Persist normalized FIX436 source archive
         run: |
           set -euo pipefail
