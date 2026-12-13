@@ -1,57 +1,54 @@
 from pathlib import Path
 import hashlib
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNTIME_FILES = [
-    ROOT / 'app.js',
-    ROOT / 'app/app.js',
-    ROOT / 'WEB_VERSION/app.js',
-    ROOT / 'app/src/main/assets/www/app.js',
+APP = [ROOT/'app.js', ROOT/'app/app.js', ROOT/'WEB_VERSION/app.js', ROOT/'app/src/main/assets/www/app.js']
+PATCHES = [ROOT/'patches.js', ROOT/'WEB_VERSION/patches.js', ROOT/'app/src/main/assets/www/patches.js']
+PATCH_FILE = ROOT/'scripts/apply_personnel_refinements.patch'
+
+def check_group(paths, label):
+    missing=[str(p.relative_to(ROOT)) for p in paths if not p.is_file()]
+    if missing: raise SystemExit(f'Missing {label} files: {missing}')
+    hashes={hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    if len(hashes)!=1: raise SystemExit(f'{label} mirrors are not synchronized')
+
+check_group(APP,'app.js')
+check_group(PATCHES,'patches.js')
+markers = (
+    b'window.mineCanEditRecords=',
+    b'function personnelReportHtml()',
+    b'function printEngineerDocuments(i)',
+)
+if all(all(m in p.read_bytes() for m in markers) for p in APP) and all(b'const canDelete=()=>isAdmin()' in p.read_bytes() for p in PATCHES):
+    print('Personnel refinements already present; no changes required.')
+else:
+    if not PATCH_FILE.is_file(): raise SystemExit(f'Missing patch file: {PATCH_FILE}')
+    result=subprocess.run(['patch','--batch','--forward','-p1','-i',str(PATCH_FILE)],cwd=ROOT,text=True,capture_output=True)
+    if result.returncode:
+        sys.stderr.write(result.stdout+result.stderr)
+        raise SystemExit('Could not apply personnel refinements patch cleanly')
+    print(result.stdout)
+    check_group(APP,'app.js')
+    check_group(PATCHES,'patches.js')
+
+app=APP[0].read_text(encoding='utf-8')
+patches=PATCHES[0].read_text(encoding='utf-8')
+required_app=[
+    "'نام و نام خانوادگی'",
+    "'متن قرارداد'",
+    "'بارگذاری مدارک'",
+    "function printEngineerDocuments(i)",
+    "function previewPersonnelReport()",
+    "name==='کارمندان'?'personnelMenu()':'renderHome()'",
 ]
-OLD_FIELDS = "let fields=['معدن','کد پرسنلی','نام','نام خانوادگی','نام پدر','کد ملی','شماره تلفن','شماره تماس اضطراری','آدرس','سمت','تخصص','تاریخ استخدام شمسی','وضعیت استخدام','نوع توافق (ماهانه / روزانه / ساعتی)','مبلغ توافقی','مزایا','کسورات','شماره حساب / شبا','توضیحات','بارگذاری قرارداد','بارگذاری مدارک','امضاء'];"
-NEW_FIELDS = "let fields=kind==='مهندسین'?['معدن','کد پرسنلی','نام','نام خانوادگی','نام پدر','کد ملی','شماره تلفن','شماره تماس اضطراری','آدرس','سمت','تخصص','تاریخ استخدام شمسی','وضعیت استخدام','نوع توافق (ماهانه / روزانه / ساعتی)','مبلغ توافقی','مزایا','کسورات','شماره حساب / شبا','توضیحات','بارگذاری قرارداد','بارگذاری مدارک','امضاء']:['نام','نام خانوادگی','شماره تلفن','کد ملی','آدرس','نوع توافق','مبلغ توافقی','توضیحات','امضاء'];"
-OLD_FORM = "${fields.map(f=>fieldHTML(f)).join('')}${coordinateFieldsHTML('formGeo')}"
-NEW_FORM = "${fields.map(f=>fieldHTML(f)).join('')}${name==='کارمندان'?'':coordinateFieldsHTML('formGeo')}"
-OLD_MONEY = r'''if(f==='معدن'){let mines=load('mines');return `<label>${esc(f)}</label><select name="${esc(f)}"><option value="">انتخاب معدن</option>${mines.map(m=>`<option>${esc(m.title)}</option>`).join('')}</select>`}'''
-NEW_MONEY = r'''if(f==='نوع توافق'){return `<label>${esc(f)}</label><select name="نوع توافق" required><option value="">انتخاب نوع توافق</option><option value="ماهانه">ماهانه</option><option value="روزانه">روزانه</option><option value="ساعتی">ساعتی</option></select>`}if(f==='معدن'){let mines=load('mines');return `<label>${esc(f)}</label><select name="${esc(f)}"><option value="">انتخاب معدن</option>${mines.map(m=>`<option>${esc(m.title)}</option>`).join('')}</select>`}'''
-OLD_SAVE = "if(editing){for(const [key,val] of Object.entries(editing))if(val&&typeof val==='object'&&val.data&&!r[key])r[key]=val;r._date=editing._date||new Date().toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});records[editIndex]=r}"
-NEW_SAVE = "if(editing){for(const [key,val] of Object.entries(editing)){if(val&&typeof val==='object'&&val.data&&!r[key])r[key]=val;if(name==='کارمندان'&&!Object.prototype.hasOwnProperty.call(r,key))r[key]=val}r._date=editing._date||new Date().toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});records[editIndex]=r}"
-
-for path in RUNTIME_FILES:
-    if not path.is_file():
-        raise SystemExit(f'Missing runtime mirror: {path}')
-    source = path.read_text(encoding='utf-8')
-    start = source.find("function personnelPage(kind,editIndex=-1){")
-    end = source.find("function deleteEngineer(i)", start)
-    if start < 0 or end < 0:
-        raise SystemExit(f'Personnel module block not found in {path}')
-    block = source[start:end]
-    if OLD_FIELDS in block:
-        block = block.replace(OLD_FIELDS, NEW_FIELDS, 1)
-    elif NEW_FIELDS not in block:
-        raise SystemExit(f'Unexpected personnel fields; refusing to overwrite {path}')
-    source = source[:start] + block + source[end:]
-    if OLD_FORM in source:
-        source = source.replace(OLD_FORM, NEW_FORM, 1)
-    elif NEW_FORM not in source:
-        raise SystemExit(f'Generic form markup anchor not found in {path}')
-    if OLD_MONEY in source:
-        source = source.replace(OLD_MONEY, NEW_MONEY, 1)
-    elif "if(f==='نوع توافق')" not in source:
-        raise SystemExit(f'Field renderer anchor not found in {path}')
-    if OLD_SAVE in source:
-        source = source.replace(OLD_SAVE, NEW_SAVE, 1)
-    elif NEW_SAVE not in source:
-        raise SystemExit(f'Employee edit-preservation anchor not found in {path}')
-    if "fields.push('نام کاربری مهندس','رمز ورود مهندس')" not in source:
-        raise SystemExit(f'Engineer account fields missing after patch in {path}')
-    expected = "['نام','نام خانوادگی','شماره تلفن','کد ملی','آدرس','نوع توافق','مبلغ توافقی','توضیحات','امضاء']"
-    if expected not in source or NEW_FORM not in source:
-        raise SystemExit(f'Employee form validation failed in {path}')
-    path.write_text(source, encoding='utf-8')
-    print(f'Patched {path.relative_to(ROOT)}')
-
-hashes = {hashlib.sha256(p.read_bytes()).hexdigest() for p in RUNTIME_FILES}
-if len(hashes) != 1:
-    raise SystemExit('Runtime app.js mirrors are not synchronized')
-print('Employee module patch complete; engineer registration implementation retained.')
+for token in required_app:
+    if token not in app: raise SystemExit(f'Personnel validation failed: {token}')
+if 'personFinancePage()' in app[app.find('function personnelMenu()'):app.find('function personnelPage(')]:
+    raise SystemExit('Personnel finance tile was not removed')
+if 'record.permissions={edit:' not in patches:
+    raise SystemExit('Engineer permissions are not persisted by the active form handler')
+if 'window.mineEngineerPermissions={edit:row.permissions?.edit===true,delete:row.permissions?.delete===true}' not in patches:
+    raise SystemExit('Engineer permissions are not loaded on login')
+print('Personnel fields, report, return routing and permission checks validated.')
