@@ -11,7 +11,7 @@ for p in paths:
         idx=next((i for i,line in enumerate(lines) if 'const actionFields=MODULES.map' in line),None)
         if idx is None: raise SystemExit(f'Cannot locate engineer ACL form in {p}')
         lines.insert(idx, """    const moduleAccessFields=MODULES.map(m=>`<label class="check"><input type="checkbox" data-acl-access="${esc(m)}" ${((editing?.access)||MODULES).includes(m)?'checked':''}> اجازه دسترسی به ${esc(m)}</label>`).join('');""")
-        s='\\n'.join(lines)+'\\n'
+        s='\n'.join(lines)+'\n'
         old='${actionFields}<button class="save">'
         new='<h3>دسترسی به بخش‌های برنامه</h3><p>برای هر مهندس، بخش‌های مجاز را جداگانه انتخاب کنید. بخش انتخاب‌نشده در منوی او نمایش داده نمی‌شود.</p><div class="record">${moduleAccessFields}</div><h3>مجوز ویرایش و حذف</h3><p>ویرایش و حذف مستقل از دسترسی به بخش هستند و به‌صورت پیش‌فرض غیرفعال‌اند.</p>${actionFields}<button class="save">'
         if old not in s: raise SystemExit(f'Cannot locate ACL form insertion point in {p}')
@@ -52,12 +52,12 @@ for p in paths:
 for p in [root/'index.html',root/'WEB_VERSION/index.html',root/'app/src/main/assets/www/index.html']:
     if p.exists():
         s=p.read_text(encoding='utf-8')
-        s=re.sub(r'(style\\.css|persist\\.js)\\?v=\\d+',r'\\1?v=443',s)
+        s=re.sub(r'(style\.css|persist\.js)\?v=\d+',r'\\1?v=443',s)
         p.write_text(s,encoding='utf-8')
 for p in [root/'persist.js',root/'WEB_VERSION/persist.js',root/'app/src/main/assets/www/persist.js']:
     if p.exists():
         s=p.read_text(encoding='utf-8')
-        s=re.sub(r'(app\\.js|patches\\.js|fix429-route\\.js)\\?v=\\d+',r'\\1?v=443',s)
+        s=re.sub(r'(app\.js|patches\.js|fix429-route\.js)\?v=\d+',r'\\1?v=443',s)
         p.write_text(s,encoding='utf-8')
 for p in [root/'sw.js',root/'WEB_VERSION/sw.js',root/'app/src/main/assets/www/sw.js']:
     if p.exists():
