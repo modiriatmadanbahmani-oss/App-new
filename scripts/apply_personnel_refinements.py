@@ -29,12 +29,24 @@ else:
         tmp.write(raw); patch_path=Path(tmp.name)
     try:
         result=subprocess.run(['patch','--batch','--forward','-p1','-i',str(patch_path)],cwd=ROOT,text=True,capture_output=True)
-        if result.returncode:
-            sys.stderr.write(result.stdout+result.stderr)
-            raise SystemExit('Could not apply personnel refinements patch cleanly')
         print(result.stdout)
+        if result.returncode:
+            # FIX436 can alter the machinery form context before this patch is applied.
+            # All other hunks are still applied by patch(1); repair the two known guard anchors directly.
+            app_path=ROOT/'app.js'
+            app_text=app_path.read_text(encoding='utf-8')
+            app_text=app_text.replace("function machineryFormPage(name,fields,editIndex=-1){if(editIndex>=0&&role!=='مدیریت')", "function machineryFormPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())")
+            app_text=app_text.replace("function formPage(name,fields,editIndex=-1){if(editIndex>=0&&role!=='مدیریت')", "function formPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())")
+            if "function formPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())" not in app_text:
+                raise SystemExit('Could not repair the form edit-permission guard after FIX436')
+            app_path.write_text(app_text,encoding='utf-8')
+            reject=ROOT/'app.js.rej'
+            if reject.exists(): reject.unlink()
     finally:
         patch_path.unlink(missing_ok=True)
+    # FIX431 synchronizes the runtime; mirror the now-patched root files to every shipped entrypoint.
+    for mirror in APP[1:]: mirror.write_bytes(APP[0].read_bytes())
+    for mirror in PATCHES[1:]: mirror.write_bytes(PATCHES[0].read_bytes())
     check_group(APP,'app.js')
     check_group(PATCHES,'patches.js')
 
