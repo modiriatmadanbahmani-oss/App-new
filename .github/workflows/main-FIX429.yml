@@ -10,6 +10,7 @@ on:
       - 'Modiriat_Madan_FIX430_ReleaseReady.zip'
       - 'scripts/apply_fix431.py'
       - 'scripts/apply_fix436.py'
+      - 'scripts/apply_fix437.py'
 
 permissions:
   contents: write
@@ -49,6 +50,9 @@ jobs:
 
       - name: Apply FIX435 engineer forms, documents, signatures and ACL
         run: python3 scripts/apply_fix435.py
+
+      - name: Restore full engineer module access and fingerprint login icon
+        run: python3 scripts/apply_fix437.py
 
       - name: Persist normalized FIX436 source archive
         run: |
@@ -109,9 +113,9 @@ jobs:
               raise SystemExit(f'Expected one versionCode declaration, found {len(matches)}')
           i=matches[0]
           indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
-          lines[i]=indent+'versionCode 203'
+          lines[i]=indent+'versionCode 204'
           p.write_text("\n".join(lines) + "\n")
-          print('Android versionCode set to 203 (greater than installed release 202).')
+          print('Android versionCode set to 204 (greater than installed release 203).')
           PYCODE
 
       - name: Set up JDK 17
