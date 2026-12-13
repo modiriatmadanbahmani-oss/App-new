@@ -1,4 +1,4 @@
-name: Build signed MineManagement APK — FIX436 contract
+name: Build signed MineManagement APK — employee module + FIX436
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ on:
       - 'Modiriat_Madan_FIX430_ReleaseReady.zip'
       - 'scripts/apply_fix431.py'
       - 'scripts/apply_fix436.py'
+      - 'scripts/apply_employee_module_fix.py'
 
 permissions:
   contents: write
@@ -47,7 +48,10 @@ jobs:
       - name: Apply FIX436 approved lease contract
         run: python3 scripts/apply_fix436.py
 
-      - name: Persist normalized FIX436 source archive
+      - name: Repair ordinary employee form and preserve engineer module
+        run: python3 scripts/apply_employee_module_fix.py
+
+      - name: Persist normalized source archive with employee fix
         run: |
           set -euo pipefail
           rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
@@ -57,7 +61,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Modiriat_Madan_FIX430_ReleaseReady.zip
           if ! git diff --cached --quiet; then
-            git commit -m 'Sync FIX436 Android and web contract sources'
+            git commit -m 'Sync employee module and FIX436 Android/web sources'
             if git push origin HEAD:main; then
               echo 'Source archive synchronized to main.'
             else
@@ -70,7 +74,7 @@ jobs:
       - name: Preserve exact source archive for audit
         uses: actions/upload-artifact@v4
         with:
-          name: MineManagement-FIX436-source-audit
+          name: MineManagement-Employee-FIX-source-audit
           path: Modiriat_Madan_FIX430_ReleaseReady.zip
           if-no-files-found: error
           retention-days: 3
