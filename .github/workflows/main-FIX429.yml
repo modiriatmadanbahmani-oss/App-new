@@ -15,6 +15,7 @@ on:
       - 'scripts/apply_personnel_refinements.patch.gz.b64'
       - 'scripts/fix_engineer_text_and_document_fields.py'
       - 'scripts/apply_fuel_module_fix.py'
+      - 'scripts/apply_sample_vein_module.py.gz.b64'
 
 permissions:
   contents: write
@@ -63,7 +64,13 @@ jobs:
       - name: Apply and validate fuel purchase and reporting module
         run: python3 scripts/apply_fuel_module_fix.py
 
-      - name: Persist normalized source archive with personnel and fuel refinements
+      - name: Apply FIX432 sample registration and assay follow-up
+        run: |
+          set -euo pipefail
+          base64 --decode scripts/apply_sample_vein_module.py.gz.b64 | gzip -d > scripts/apply_sample_vein_module.py
+          python3 scripts/apply_sample_vein_module.py
+
+      - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
           set -euo pipefail
           rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
@@ -73,7 +80,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Modiriat_Madan_FIX430_ReleaseReady.zip
           if ! git diff --cached --quiet; then
-            git commit -m 'Sync personnel and fuel module refinements'
+            git commit -m 'Sync personnel, fuel and sample module refinements'
             git push origin HEAD:main
           else
             echo 'Source archive already synchronized.'
