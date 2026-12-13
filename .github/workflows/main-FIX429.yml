@@ -113,9 +113,9 @@ jobs:
               raise SystemExit(f'Expected one versionCode declaration, found {len(matches)}')
           i=matches[0]
           indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
-          lines[i]=indent+'versionCode 204'
+          lines[i]=indent+'versionCode 205'
           p.write_text("\n".join(lines) + "\n")
-          print('Android versionCode set to 204 (greater than installed release 203).')
+          print('Android versionCode set to 205 (greater than installed release 204).')
           PYCODE
 
       - name: Set up JDK 17
