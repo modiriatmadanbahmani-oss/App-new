@@ -37,8 +37,11 @@ else:
             app_text=app_path.read_text(encoding='utf-8')
             app_text=app_text.replace("function machineryFormPage(name,fields,editIndex=-1){if(editIndex>=0&&role!=='مدیریت')", "function machineryFormPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())")
             app_text=app_text.replace("function formPage(name,fields,editIndex=-1){if(editIndex>=0&&role!=='مدیریت')", "function formPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())")
-            if "function formPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())" not in app_text:
-                raise SystemExit('Could not repair the form edit-permission guard after FIX436')
+            app_text=app_text.replace('<button class="back" onclick="renderHome()">بازگشت</button><h2>${esc(name)}</h2><form id="recordForm">','<button class="back" onclick="${name===\'کارمندان\'?\'personnelMenu()\':\'renderHome()\'}">بازگشت</button><h2>${esc(name)}</h2><form id="recordForm">')
+            app_text=app_text.replace("if(editing){let f=recordForm;for(const [key,val] of Object.entries(editing)){let el=f.elements.namedItem(key);if(el&&el.type!=='file')el.value=val??''}}setupSignatureCanvases();","if(editing){let f=recordForm;for(const [key,val] of Object.entries(editing)){let el=f.elements.namedItem(key);if(el&&el.type!=='file')el.value=val??''}let full=f.elements.namedItem('نام و نام خانوادگی');if(full&&!full.value)full.value=[editing['نام'],editing['نام خانوادگی']].filter(Boolean).join(' ')}setupSignatureCanvases();")
+            app_text=app_text.replace("let r=normalizeMoneyFields(await fileInputsToData(e.target));if(editing){","let r=normalizeMoneyFields(await fileInputsToData(e.target));if(name==='کارمندان'){let full=String(r['نام و نام خانوادگی']||'').trim().replace(/\\s+/g,' '),parts=full.split(' ');r['نام']=parts.shift()||'';r['نام خانوادگی']=parts.join(' ')}if(editing){")
+            if "function formPage(name,fields,editIndex=-1){if(editIndex>=0&&!window.mineCanEditRecords())" not in app_text or "name==='کارمندان'?'personnelMenu()':'renderHome()'" not in app_text:
+                raise SystemExit('Could not repair the form edit/back route after FIX436')
             app_path.write_text(app_text,encoding='utf-8')
             reject=ROOT/'app.js.rej'
             if reject.exists(): reject.unlink()
