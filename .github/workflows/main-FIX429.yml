@@ -1,4 +1,4 @@
-name: Build signed MineManagement APK — employee module + FIX436 + fuel FIX431
+name: Build signed MineManagement APK — employee module + FIX436 + fuel FIX431 + sample preview repair
 
 on:
   workflow_dispatch:
