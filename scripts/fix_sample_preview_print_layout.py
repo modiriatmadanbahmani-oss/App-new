@@ -69,3 +69,43 @@ for p in roots:
         raise SystemExit(f"No changes applied to {p}")
     p.write_text(s, encoding="utf-8")
     print(f"{p}: sample_css={n1}, follow_css={n2}, preview_flow={n3}, detail_flow={n4}, sha256={hashlib.sha256(s.encode()).hexdigest()}")
+
+
+# FIX433 mine-folder grouping for saved sample records
+folder_js = r'''
+// FIX433: Group saved vein samples into mine folders under follow-up and reports.
+function fix432Follow(){fix432MineFolders()}
+function fix432MineFolders(){
+ const all=fix432S(),names=[...new Set(all.map(x=>String(x['معدن']||'بدون معدن مشخص').trim()))].sort((a,b)=>a.localeCompare(b,'fa'));
+ view.innerHTML='<div class="page"><button class="back" onclick="samplePage()">بازگشت</button><h2>پیگیری و گزارش نمونه‌ها</h2><p class="notice">نمونه‌های ذخیره‌شده بر اساس معدن در پوشه‌های جداگانه قرار گرفته‌اند.</p><div class="grid">'+(names.map(n=>{let count=all.filter(x=>String(x['معدن']||'بدون معدن مشخص').trim()===n).length;return '<button class="tile" onclick="fix432MineFolder(\''+encodeURIComponent(n)+'\')"><span style="font-size:28px">📁</span><br>'+esc(n)+'<br><small>'+count+' نمونه ذخیره‌شده</small></button>'}).join('')||'<p>هنوز نمونه‌ای ذخیره نشده است.</p>')+'</div></div>';
+}
+function fix432MineFolder(encoded){
+ const mine=decodeURIComponent(encoded),samples=fix432S().map((x,i)=>({...x,_idx:i})).filter(x=>String(x['معدن']||'بدون معدن مشخص').trim()===mine),follow=fix432F().filter(x=>String(x['معدن']||'').trim()===mine);
+ view.innerHTML='<div class="page"><button class="back" onclick="fix432MineFolders()">بازگشت به پوشه معادن</button><h2>📁 '+esc(mine)+'</h2><p class="notice">تعداد نمونه‌ها: '+samples.length+' | جواب‌های آزمایش ثبت‌شده: '+follow.length+'</p><div class="list"><button class="save" onclick="fix432FollowForMine(\''+encodeURIComponent(mine)+'\')">ثبت پیگیری / جواب آزمایش</button><button onclick="fix432MineReport(\''+encodeURIComponent(mine)+'\')">گزارش نمونه‌های این معدن</button></div><h3>نمونه‌های ذخیره‌شده</h3>'+(samples.map(x=>{let f=follow.filter(y=>y['کد نمونه']===x['کد نمونه']);return '<div class="record"><b>'+esc(x['کد نمونه'])+'</b><p>رگه: '+esc(x['شماره رگه']||'—')+' | نوع ماده: '+esc(x['نوع ماده معدنی']||'—')+'<br>تاریخ: '+esc(x['تاریخ نمونه']||'—')+'<br>وضعیت پیگیری: '+(f.length?'جواب آزمایش ثبت شده':'در انتظار جواب آزمایش')+'</p><button onclick="fix432Detail(\''+encodeURIComponent(x['کد نمونه'])+'\')">مشاهده برگه نمونه</button></div>'}).join('')||'<p>در این پوشه نمونه‌ای ثبت نشده است.</p>')+'<h3>سوابق جواب آزمایش</h3>'+(follow.map(x=>'<div class="record"><b>'+esc(x['کد نمونه'])+'</b><p>تاریخ: '+esc(x['تاریخ اخذ جواب دهی']||'—')+' | عیار: '+esc(x['عیار']||'—')+'</p><button onclick="fix432FollowPreview('+fix432F().indexOf(x)+')">مشاهده گزارش جواب</button></div>').join('')||'<p>جوابی برای این معدن ثبت نشده است.</p>')+'</div>';
+}
+function fix432FollowForMine(encoded){
+ const mine=decodeURIComponent(encoded),a=fix432S().filter(x=>String(x['معدن']||'').trim()===mine),b=fix432F().filter(x=>String(x['معدن']||'').trim()===mine);
+ if(!a.length){appToast('برای این معدن نمونه‌ای ثبت نشده است');return fix432MineFolder(encoded)}
+ view.innerHTML='<div class="page"><button class="back" onclick="fix432MineFolder(\''+encoded+'\')">بازگشت به پوشه معدن</button><h2>پیگیری نمونه‌های معدن '+esc(mine)+'</h2><form id="fxFollow"><label>کد نمونه</label><select name="کد نمونه" required><option value="">انتخاب نمونه</option>'+a.map(x=>'<option>'+esc(x['کد نمونه'])+'</option>').join('')+'</select><label>تاریخ اخذ جواب‌دهی</label><input name="تاریخ اخذ جواب دهی" id="fxAnswerDate" readonly required><label>عکس جواب آزمایشگاه</label><input name="عکس جواب آزمایشگاه" type="file" accept="image/*" capture="environment" required><label>عیار</label><input name="عیار" required placeholder="مثلاً 2.4 g/t یا 0.8 درصد"><label>توضیحات</label><textarea name="توضیحات"></textarea><button class="save">پیش‌نمایش جواب آزمایش</button></form><h3>سوابق جواب آزمایش این معدن</h3>'+(b.map(x=>'<div class="record"><b>'+esc(x['کد نمونه'])+'</b><p>تاریخ: '+esc(x['تاریخ اخذ جواب دهی']||'—')+' | عیار: '+esc(x['عیار']||'—')+'</p></div>').join('')||'<p>جوابی ثبت نشده است.</p>')+'</div>';
+ let date=document.getElementById('fxAnswerDate');fix163Calendar(date);date.value=fix432Today();
+ document.getElementById('fxFollow').onsubmit=async e=>{e.preventDefault();let x=await fileInputsToData(fxFollow),s=a.find(y=>y['کد نمونه']===x['کد نمونه']);if(!s)return appToast('کد نمونه معتبر نیست');x['معدن']=s['معدن'];x['شماره رگه']=s['شماره رگه'];x._date=x['تاریخ اخذ جواب دهی'];window._fxFollowPending=x;fix432FollowPreviewObject(x,s,true)};
+}
+function fix432MineReport(encoded){
+ const mine=decodeURIComponent(encoded),rows=fix432S().filter(x=>String(x['معدن']||'').trim()===mine);
+ window._reportName='گزارش نمونه‌های معدن '+mine;window._reportData=rows;window._filteredReport=rows;
+ view.innerHTML='<div class="page"><button class="back" onclick="fix432MineFolder(\''+encoded+'\')">بازگشت به پوشه معدن</button><h2>گزارش نمونه‌های '+esc(mine)+'</h2><p>تعداد نمونه‌ها: '+rows.length+'</p><div class="list"><button onclick="reportPrint()">چاپ / PDF A4</button><button onclick="reportJPG()">JPG</button><button onclick="reportCSV(\'ثبت نمونه رگه\')">Excel</button><button onclick="reportWord(\'ثبت نمونه رگه\')">Word</button></div><div id="reportRows"></div></div>';if(typeof renderReportRows==='function'){document.getElementById('reportRows').innerHTML=rows.map((x,i)=>'<div class="record"><b>'+esc(x['کد نمونه'])+'</b><p>'+esc(x['شماره رگه']||'')+' | '+esc(x['تاریخ نمونه']||'')+'</p></div>').join('')}
+}
+function fix432FollowPreviewObject(x,s,save){
+ window._fxFollowHtml=fix432FollowHtml(x,s);let b=document.getElementById('fxFollowPreview');if(b)b.remove();b=document.createElement('div');b.id='fxFollowPreview';b.innerHTML='<div class="page"><h3>پیش‌نمایش گزارش آزمایش A4</h3><iframe title="پیش‌نمایش جواب آزمایش" scrolling="yes" style="display:block;width:100%;height:75vh;min-height:520px;max-height:900px;border:1px solid #aaa"></iframe><div class="list"><button onclick="fix432Print(window._fxFollowHtml)">چاپ / ذخیره PDF</button>'+(save?'<button class="save" onclick="fix432SaveFollow()">تأیید و ذخیره جواب</button>':'')+'<button onclick="fix432MineFolder(\''+encodeURIComponent(s['معدن']||'')+'\')">بازگشت به پوشه معدن</button></div></div>';view.appendChild(b);let d=b.querySelector('iframe').contentDocument;d.open();d.write(window._fxFollowHtml);d.close();b.scrollIntoView({behavior:'smooth'});
+}
+function fix432SaveFollow(){let x=window._fxFollowPending;if(!x)return appToast('پیش‌نمایش جواب موجود نیست');let a=fix432F();a.unshift(x);try{localStorage.setItem(FIX432_F,JSON.stringify(a));window._fxFollowPending=null;window._fxFollowHtml=null;appToast('جواب آزمایش ذخیره شد');fix432MineFolder(encodeURIComponent(x['معدن']||''))}catch(e){appToast('ذخیره جواب ناموفق بود؛ فضای دستگاه را بررسی کنید')}}
+'''
+for p in roots:
+    s = p.read_text(encoding='utf-8')
+    marker = '/* FIX433_MINE_SAMPLE_FOLDERS */'
+    if marker not in s:
+        s += '\n'+marker+'\n'+folder_js+'\n'
+        p.write_text(s, encoding='utf-8')
+        print(f'{p}: added mine sample folders')
+    else:
+        print(f'{p}: mine sample folders already present')
