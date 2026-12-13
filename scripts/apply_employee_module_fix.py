@@ -10,6 +10,7 @@ RUNTIME_FILES = [
 ]
 OLD_FIELDS = "let fields=['معدن','کد پرسنلی','نام','نام خانوادگی','نام پدر','کد ملی','شماره تلفن','شماره تماس اضطراری','آدرس','سمت','تخصص','تاریخ استخدام شمسی','وضعیت استخدام','نوع توافق (ماهانه / روزانه / ساعتی)','مبلغ توافقی','مزایا','کسورات','شماره حساب / شبا','توضیحات','بارگذاری قرارداد','بارگذاری مدارک','امضاء'];"
 NEW_FIELDS = "let fields=kind==='مهندسین'?['معدن','کد پرسنلی','نام','نام خانوادگی','نام پدر','کد ملی','شماره تلفن','شماره تماس اضطراری','آدرس','سمت','تخصص','تاریخ استخدام شمسی','وضعیت استخدام','نوع توافق (ماهانه / روزانه / ساعتی)','مبلغ توافقی','مزایا','کسورات','شماره حساب / شبا','توضیحات','بارگذاری قرارداد','بارگذاری مدارک','امضاء']:['نام','نام خانوادگی','شماره تلفن','کد ملی','آدرس','نوع توافق','مبلغ توافقی','توضیحات','امضاء'];"
+REFINED_FIELDS = "let fields=kind==='مهندسین'?['معدن','کد پرسنلی','نام و نام خانوادگی','نام پدر','کد ملی','شماره تلفن','شماره تماس اضطراری','آدرس','سمت','تخصص','تاریخ استخدام شمسی','وضعیت استخدام','نوع توافق','مبلغ توافقی','مزایا','کسورات','شماره حساب / شبا','متن قرارداد','بارگذاری مدارک','امضاء']:['نام و نام خانوادگی','شماره تلفن','کد ملی','آدرس','نوع توافق','مبلغ توافقی','توضیحات','امضاء'];"
 OLD_FORM = "${fields.map(f=>fieldHTML(f)).join('')}${coordinateFieldsHTML('formGeo')}"
 NEW_FORM = "${fields.map(f=>fieldHTML(f)).join('')}${name==='کارمندان'?'':coordinateFieldsHTML('formGeo')}"
 OLD_MONEY = r'''if(f==='معدن'){let mines=load('mines');return `<label>${esc(f)}</label><select name="${esc(f)}"><option value="">انتخاب معدن</option>${mines.map(m=>`<option>${esc(m.title)}</option>`).join('')}</select>`}'''
@@ -28,7 +29,7 @@ for path in RUNTIME_FILES:
     block = source[start:end]
     if OLD_FIELDS in block:
         block = block.replace(OLD_FIELDS, NEW_FIELDS, 1)
-    elif NEW_FIELDS not in block:
+    elif NEW_FIELDS not in block and REFINED_FIELDS not in block:
         raise SystemExit(f'Unexpected personnel fields; refusing to overwrite {path}')
     source = source[:start] + block + source[end:]
     if OLD_FORM in source:
@@ -46,7 +47,8 @@ for path in RUNTIME_FILES:
     if "fields.push('نام کاربری مهندس','رمز ورود مهندس')" not in source:
         raise SystemExit(f'Engineer account fields missing after patch in {path}')
     expected = "['نام','نام خانوادگی','شماره تلفن','کد ملی','آدرس','نوع توافق','مبلغ توافقی','توضیحات','امضاء']"
-    if expected not in source or NEW_FORM not in source:
+    refined_expected = "['نام و نام خانوادگی','شماره تلفن','کد ملی','آدرس','نوع توافق','مبلغ توافقی','توضیحات','امضاء']"
+    if (expected not in source and refined_expected not in source) or NEW_FORM not in source:
         raise SystemExit(f'Employee form validation failed in {path}')
     path.write_text(source, encoding='utf-8')
     print(f'Patched {path.relative_to(ROOT)}')
