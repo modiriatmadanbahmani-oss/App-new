@@ -11,6 +11,8 @@ on:
       - 'scripts/apply_fix431.py'
       - 'scripts/apply_fix436.py'
       - 'scripts/apply_employee_module_fix.py'
+      - 'scripts/apply_personnel_refinements.py'
+      - 'scripts/apply_personnel_refinements.patch.gz.b64'
 
 permissions:
   contents: write
@@ -51,7 +53,10 @@ jobs:
       - name: Repair ordinary employee form and preserve engineer module
         run: python3 scripts/apply_employee_module_fix.py
 
-      - name: Persist normalized source archive with employee fix
+      - name: Apply personnel form, document, report and permission refinements
+        run: python3 scripts/apply_personnel_refinements.py
+
+      - name: Persist normalized source archive with personnel refinements
         run: |
           set -euo pipefail
           rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
@@ -61,7 +66,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Modiriat_Madan_FIX430_ReleaseReady.zip
           if ! git diff --cached --quiet; then
-            git commit -m 'Sync employee module and FIX436 Android/web sources'
+            git commit -m 'Sync personnel refinements and FIX436 Android/web sources'
             if git push origin HEAD:main; then
               echo 'Source archive synchronized to main.'
             else
@@ -74,7 +79,7 @@ jobs:
       - name: Preserve exact source archive for audit
         uses: actions/upload-artifact@v4
         with:
-          name: MineManagement-Employee-FIX-source-audit
+          name: MineManagement-Personnel-FIX-source-audit
           path: Modiriat_Madan_FIX430_ReleaseReady.zip
           if-no-files-found: error
           retention-days: 3
