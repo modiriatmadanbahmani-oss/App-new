@@ -16,6 +16,7 @@ on:
       - 'scripts/fix_engineer_text_and_document_fields.py'
       - 'scripts/apply_fuel_module_fix.py'
       - 'scripts/apply_sample_vein_module.py.gz.b64'
+      - 'scripts/fix_sample_preview_print_layout.py'
 
 permissions:
   contents: write
@@ -69,6 +70,9 @@ jobs:
           set -euo pipefail
           base64 --decode scripts/apply_sample_vein_module.py.gz.b64 | gzip -d > scripts/apply_sample_vein_module.py
           python3 scripts/apply_sample_vein_module.py
+
+      - name: Fix responsive sample preview and A4 print layout
+        run: python3 scripts/fix_sample_preview_print_layout.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
