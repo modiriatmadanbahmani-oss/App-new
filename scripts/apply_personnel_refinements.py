@@ -55,6 +55,20 @@ else:
 
 app=APP[0].read_text(encoding='utf-8')
 patches=PATCHES[0].read_text(encoding='utf-8')
+# Repair the management-issued permission fields if an earlier archive normalization dropped them.
+if 'record.permissions={edit:' not in patches:
+    anchor='record.access=Array.from(form.querySelectorAll("[name=access]:checked")).map(x=>x.value);'
+    if patches.count(anchor)!=1:
+        raise SystemExit('Cannot restore engineer permission persistence: save-handler anchor missing')
+    patches=patches.replace(anchor,anchor+'record.permissions={edit:!!form.elements.namedItem("permissionEdit")?.checked,delete:!!form.elements.namedItem("permissionDelete")?.checked};',1)
+if 'window.mineEngineerPermissions={edit:row.permissions?.edit===true,delete:row.permissions?.delete===true}' not in patches:
+    anchor='allowedModules=row.access||modules.filter(x=>!["مدیران","تنظیمات","پشتیبان‌گیری"].includes(x));'
+    if patches.count(anchor)!=1:
+        raise SystemExit('Cannot restore engineer permission loading: login anchor missing')
+    patches=patches.replace(anchor,anchor+'window.mineEngineerPermissions={edit:row.permissions?.edit===true,delete:row.permissions?.delete===true};',1)
+for mirror in PATCHES:
+    mirror.write_text(patches,encoding='utf-8')
+check_group(PATCHES,'patches.js')
 required_app=["'نام و نام خانوادگی'","'متن قرارداد'","'بارگذاری مدارک'","function printEngineerDocuments(i)","function previewPersonnelReport()","name==='کارمندان'?'personnelMenu()':'renderHome()'"]
 for token in required_app:
     if token not in app: raise SystemExit(f'Personnel validation failed: {token}')
