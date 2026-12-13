@@ -1,4 +1,4 @@
-name: Build signed MineManagement APK — employee module + FIX436
+name: Build signed MineManagement APK — employee module + FIX436 + fuel FIX431
 
 on:
   workflow_dispatch:
@@ -14,6 +14,7 @@ on:
       - 'scripts/apply_personnel_refinements.py'
       - 'scripts/apply_personnel_refinements.patch.gz.b64'
       - 'scripts/fix_engineer_text_and_document_fields.py'
+      - 'scripts/apply_fuel_module_fix.py'
 
 permissions:
   contents: write
@@ -42,7 +43,6 @@ jobs:
           test -f settings.gradle
           test -f app/src/main/assets/www/index.html
           echo "Source archive extracted."
-          find app/src/main/assets/www -maxdepth 2 -type f | sort | head -200
 
       - name: Apply FIX431 runtime and credential repairs
         continue-on-error: true
@@ -60,7 +60,10 @@ jobs:
       - name: Make engineer contract and document fields functional
         run: python3 scripts/fix_engineer_text_and_document_fields.py
 
-      - name: Persist normalized source archive with personnel refinements
+      - name: Apply and validate fuel purchase and reporting module
+        run: python3 scripts/apply_fuel_module_fix.py
+
+      - name: Persist normalized source archive with personnel and fuel refinements
         run: |
           set -euo pipefail
           rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
@@ -70,23 +73,19 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Modiriat_Madan_FIX430_ReleaseReady.zip
           if ! git diff --cached --quiet; then
-            git commit -m 'Sync personnel refinements and FIX436 Android/web sources'
-            if git push origin HEAD:main; then
-              echo 'Source archive synchronized to main.'
-            else
-              echo 'Warning: source archive push raced with another release; preserving this run artifact and continuing APK build.'
-            fi || echo 'Warning: source archive push raced with another workflow; this run will still preserve the source artifact and continue the APK build.'
+            git commit -m 'Sync personnel and fuel module refinements'
+            git push origin HEAD:main
           else
-            echo 'FIX436 source archive already synchronized.'
+            echo 'Source archive already synchronized.'
           fi
 
       - name: Preserve exact source archive for audit
         uses: actions/upload-artifact@v4
         with:
-          name: MineManagement-Personnel-FIX-source-audit
+          name: MineManagement-Personnel-Fuel-FIX431-source
           path: Modiriat_Madan_FIX430_ReleaseReady.zip
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 14
 
       - name: Validate source and JavaScript syntax
         run: |
