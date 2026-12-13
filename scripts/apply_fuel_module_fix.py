@@ -3,7 +3,7 @@ import hashlib
 ROOT=Path(__file__).resolve().parent.parent
 APP=ROOT/'app.js'
 src=APP.read_text(encoding='utf-8')
-src=src.replace('\\\\`','`')
+src=src.replace('\\`','`')
 marker='FIX431_FUEL_PURCHASE_PREVIEW_AND_JALALI_REPORT'
 if marker not in src:
  payload=r"""
@@ -71,6 +71,7 @@ function fuelReportJPG(){
 """
  payload=payload.replace('\\`','`')\n src += '\n'+payload+'\n/* '+marker+' */\n'
  APP.write_text(src,encoding='utf-8')
+APP.write_text(src,encoding='utf-8')
 mirrors=[APP,ROOT/'app'/'app.js',ROOT/'WEB_VERSION'/'app.js',ROOT/'app/src/main/assets/www/app.js']
 for p in mirrors[1:]:
  p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(APP.read_bytes())
