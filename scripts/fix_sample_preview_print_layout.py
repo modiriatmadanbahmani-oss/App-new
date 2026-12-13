@@ -57,11 +57,11 @@ for p in roots:
                     lambda m: m.group(1)+follow_css, s, count=1, flags=re.S)
     if n2 != 1:
         raise SystemExit(f"Could not locate follow-up A4 stylesheet in {p}")
-    s, n3 = re.subn(r"function fix432PreviewSample\(x\)\{.*?\}(?=function fix432SaveSample)",
+    s, n3 = re.subn(r"function fix432PreviewSample\(x\).*?(?=function fix432SaveSample)",
                     lambda m: preview_fn, s, count=1, flags=re.S)
     if n3 != 1:
         raise SystemExit(f"Could not locate sample preview flow in {p}")
-    s, n4 = re.subn(r"function fix432Detail\(code\)\{.*?\}(?=function fix432Follow)",
+    s, n4 = re.subn(r"function fix432Detail\(code\).*?(?=function fix432Follow)",
                     lambda m: detail_fn, s, count=1, flags=re.S)
     if n4 != 1:
         raise SystemExit(f"Could not locate saved sample detail preview in {p}")
