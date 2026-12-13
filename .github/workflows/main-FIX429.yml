@@ -102,14 +102,15 @@ jobs:
           set -euo pipefail
           python3 - <<'PYCODE'
           from pathlib import Path
-          import re
           p=Path('app/build.gradle')
-          s=p.read_text()
-          # Previous published main build used versionCode 202. Keep this release upgradeable.
-          s2,n=re.subn(r'versionCode\\s+[^\\n]+', 'versionCode 203', s, count=1)
-          if n != 1:
-              raise SystemExit('Could not locate exactly one versionCode declaration in app/build.gradle')
-          p.write_text(s2)
+          lines=p.read_text().splitlines()
+          matches=[i for i,line in enumerate(lines) if line.strip().startswith('versionCode ')]
+          if len(matches) != 1:
+              raise SystemExit(f'Expected one versionCode declaration, found {len(matches)}')
+          i=matches[0]
+          indent=lines[i][:len(lines[i])-len(lines[i].lstrip())]
+          lines[i]=indent+'versionCode 203'
+          p.write_text('\\n'.join(lines)+'\\n')
           print('Android versionCode set to 203 (greater than installed release 202).')
           PYCODE
 
