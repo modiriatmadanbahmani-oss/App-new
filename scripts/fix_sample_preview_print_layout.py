@@ -65,8 +65,6 @@ for p in roots:
                     lambda m: detail_fn, s, count=1, flags=re.S)
     if n4 != 1:
         raise SystemExit(f"Could not locate saved sample detail preview in {p}")
-    if s == old:
-        raise SystemExit(f"No changes applied to {p}")
     p.write_text(s, encoding="utf-8")
     print(f"{p}: sample_css={n1}, follow_css={n2}, preview_flow={n3}, detail_flow={n4}, sha256={hashlib.sha256(s.encode()).hexdigest()}")
 
