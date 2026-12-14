@@ -223,8 +223,8 @@ for _fix446_p in _fix446_files:
         raise SystemExit(f'FIX446 duplicate agreement/rate rows remain in work section in {_fix446_p}')
 
     # Keep recorded receipts, and provide three writable rows when fewer payments are registered.
-    _fix446_old="""      const paymentRows=payments.length?payments.map(p=>\`<tr><td>${esc(fa(p.amount))}</td><td>${esc(p.desc)}</td><td>${esc(p.date||'—')}</td></tr>\`).join(''):'<tr><td colspan="3" class="empty">پرداختی جداگانه‌ای در سوابق این قرارداد ثبت نشده است</td></tr>';"""
-    _fix446_new="""      const _fix446_receiptRows=payments.map(p=>\`<tr><td>${esc(fa(p.amount))}</td><td>${esc(p.desc)}</td><td>${esc(p.date||'—')}</td></tr>\`);
+    _fix446_old="""      const paymentRows=payments.length?payments.map(p=>`<tr><td>${esc(fa(p.amount))}</td><td>${esc(p.desc)}</td><td>${esc(p.date||'—')}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">پرداختی جداگانه‌ای در سوابق این قرارداد ثبت نشده است</td></tr>';"""
+    _fix446_new="""      const _fix446_receiptRows=payments.map(p=>`<tr><td>${esc(fa(p.amount))}</td><td>${esc(p.desc)}</td><td>${esc(p.date||'—')}</td></tr>`);
       while(_fix446_receiptRows.length<3)_fix446_receiptRows.push('<tr class="blank-payment"><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>');
       const paymentRows=_fix446_receiptRows.join('');"""
     if _fix446_old in _fix446_block:
