@@ -4,6 +4,13 @@ root=Path('.')
 files=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 for p in files:
  s=p.read_text(encoding='utf-8')
+ # Remove a malformed signature block accidentally injected into the generic reportPrint().
+ # The generic printer already has its own footer; signatures belong only to the A4 driver statement.
+ s, _fix443_removed = re.subn(
+  r"html\\+=fix163ReportFooter\\(\\)\\+'<h2>۵\\. تأیید و امضا</h2>[\\s\\S]*?</div></body></html>';",
+  "html+=fix163ReportFooter()+'</body></html>';",
+  s, count=1
+ )
  # Repair the pre-existing multiline HTML fragment: a single-quoted JS string
  # cannot contain raw line breaks. This fragment belongs to the A4 driver print.
  _bad_start="html+=fix163ReportFooter()+'<h2>۵. تأیید و امضا</h2>\\n"
