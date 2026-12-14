@@ -187,3 +187,81 @@ for _fix445_p in _fix445_files:
 if len({_Fix445Hash.sha256(p.read_bytes()).hexdigest() for p in _fix445_files})!=1:
     raise SystemExit('FIX445 runtime mirrors differ')
 print('FIX445 moved agreement type into driver details and preserved exact work summary order.')
+
+
+# FIX446: final A4 driver statement corrections from the user's marked print preview.
+from pathlib import Path as _Fix446Path
+import hashlib as _Fix446Hash
+_fix446_files=[_Fix446Path('patches.js'),_Fix446Path('WEB_VERSION/patches.js'),_Fix446Path('app/src/main/assets/www/patches.js')]
+for _fix446_p in _fix446_files:
+    _fix446_s=_fix446_p.read_text(encoding='utf-8')
+    _fix446_start=_fix446_s.rfind('window.fix383PrintReport=function(){')
+    _fix446_end=_fix446_s.find('  // Deliberately do not wrap or replace window.fix383SaveJpg.',_fix446_start)
+    if _fix446_start<0 or _fix446_end<0:
+        raise SystemExit(f'FIX446 active A4 printer missing in {_fix446_p}')
+    _fix446_block=_fix446_s[_fix446_start:_fix446_end]
+
+    # Remove BOTH duplicated project activity period rows. The period belongs only in work details.
+    _fix446_block=_fix446_block.replace('<span>بازه فعالیت پروژه: ${esc(rangeLabel)}</span>','')
+    if 'بازه فعالیت پروژه:' in _fix446_block:
+        raise SystemExit(f'FIX446 duplicate project period row remains in {_fix446_p}')
+
+    # Show the agreement and contract amount beside the driver's details, sourced from the matched contract.
+    _fix446_old='<span>نوع توافق: ${esc(unit)}</span></div>'
+    _fix446_new='<span>نوع توافق: ${esc(unit)} | مبلغ هر ساعت کار: ${fa(rate)} تومان</span></div>'
+    if _fix446_old in _fix446_block:
+        _fix446_block=_fix446_block.replace(_fix446_old,_fix446_new,1)
+    elif _fix446_new not in _fix446_block:
+        raise SystemExit(f'FIX446 driver agreement/rate row missing in {_fix446_p}')
+
+    # The work section must contain only the period and total hours; remove agreement/rate repeats.
+    _fix446_old='<div class="info">نوع توافق: ${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
+    _fix446_new=''
+    if _fix446_old in _fix446_block:
+        _fix446_block=_fix446_block.replace(_fix446_old,_fix446_new,1)
+    elif 'مبلغ توافقی هر ساعت کارکرد:' in _fix446_block or '<div class="info">نوع توافق:' in _fix446_block:
+        raise SystemExit(f'FIX446 duplicate agreement/rate rows remain in work section in {_fix446_p}')
+
+    # Keep recorded receipts, and provide three writable rows when fewer payments are registered.
+    _fix446_old="""      const paymentRows=payments.length?payments.map(p=>\`<tr><td>${esc(fa(p.amount))}</td><td>${esc(p.desc)}</td><td>${esc(p.date||'—')}</td></tr>\`).join(''):'<tr><td colspan="3" class="empty">پرداختی جداگانه‌ای در سوابق این قرارداد ثبت نشده است</td></tr>';"""
+    _fix446_new="""      const _fix446_receiptRows=payments.map(p=>\`<tr><td>${esc(fa(p.amount))}</td><td>${esc(p.desc)}</td><td>${esc(p.date||'—')}</td></tr>\`);
+      while(_fix446_receiptRows.length<3)_fix446_receiptRows.push('<tr class="blank-payment"><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>');
+      const paymentRows=_fix446_receiptRows.join('');"""
+    if _fix446_old in _fix446_block:
+        _fix446_block=_fix446_block.replace(_fix446_old,_fix446_new,1)
+    elif 'const _fix446_receiptRows=' not in _fix446_block:
+        raise SystemExit(f'FIX446 payment rows anchor missing in {_fix446_p}')
+
+    # Compress the A4 layout enough to keep receipts, balance and both signature boxes on the same page.
+    _fix446_css=[
+      ('.statement{width:210mm;height:297mm;position:relative;margin:0 auto;padding:10mm 10mm 12mm;', '.statement{width:210mm;height:297mm;position:relative;margin:0 auto;padding:7mm 8mm 8mm;'),
+      ('header{height:20mm;background:#19364f;', 'header{height:16mm;background:#19364f;'),
+      ('padding:4mm 3mm;margin-bottom:6mm}', 'padding:2.5mm 3mm;margin-bottom:3mm}'),
+      ('h2{font-size:12pt;margin:5mm 0 2mm;padding-bottom:2mm;', 'h2{font-size:10.5pt;margin:2.5mm 0 1mm;padding-bottom:1mm;'),
+      ('.info{font-size:9.5pt;line-height:1.95;padding:2.5mm 3.2mm;margin:1.5mm 0;', '.info{font-size:8.5pt;line-height:1.45;padding:1.4mm 2.5mm;margin:.8mm 0;'),
+      ('.info span{display:block;margin:0 0 1mm;', '.info span{display:block;margin:0 0 .5mm;'),
+      ('.highlight{background:#e4eef6;border-radius:2mm;text-align:center;padding:3mm;margin-top:3mm;font-weight:bold;font-size:13pt}', '.highlight{background:#e4eef6;border-radius:2mm;text-align:center;padding:1.8mm;margin-top:1.5mm;font-weight:bold;font-size:11pt}'),
+      ('table{width:100%;border-collapse:collapse;margin-top:2mm;font-size:9pt}', 'table{width:100%;border-collapse:collapse;margin-top:1mm;font-size:8pt}'),
+      ('th{background:#19364f;color:white;padding:2.5mm}', 'th{background:#19364f;color:white;padding:1.5mm}'),
+      ('td{padding:2.3mm;border-bottom:1px solid #d7dce1;text-align:center}', 'td{padding:1.2mm;border-bottom:1px solid #d7dce1;text-align:center}'),
+      ('.empty{padding:4mm}', '.empty{padding:2mm}.blank-payment td{height:6mm}'),
+      ('.paid{text-align:center;background:#f4f1e5;padding:2.5mm;margin-top:2mm;', '.paid{text-align:center;background:#f4f1e5;padding:1.5mm;margin-top:1mm;'),
+      ('.balance{background:#19364f;color:white;border-radius:3mm;text-align:center;padding:3mm;margin-top:2mm}', '.balance{background:#19364f;color:white;border-radius:3mm;text-align:center;padding:1.8mm;margin-top:1mm}'),
+      ('.balance b{display:block;font-size:11pt}', '.balance b{display:block;font-size:9.5pt}'),
+      ('.balance strong{display:block;font-size:17pt;margin-top:1mm}', '.balance strong{display:block;font-size:14pt;margin-top:.5mm}'),
+      ('.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;margin-top:3mm;', '.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm;margin-top:1.5mm;'),
+      ('.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:24mm;', '.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:1.5mm;text-align:center;min-height:19mm;'),
+      ('.signature-space{height:13mm}', '.signature-space{height:10mm}'),
+      ('header div{font-size:11pt}', 'header div{font-size:10pt}')
+    ]
+    for _old,_new in _fix446_css:
+        if _old in _fix446_block:
+            _fix446_block=_fix446_block.replace(_old,_new,1)
+        elif _new not in _fix446_block:
+            raise SystemExit(f'FIX446 A4 compact-layout CSS anchor missing in {_fix446_p}: {_old[:70]}')
+
+    _fix446_s=_fix446_s[:_fix446_start]+_fix446_block+_fix446_s[_fix446_end:]
+    _fix446_p.write_text(_fix446_s,encoding='utf-8')
+if len({_Fix446Hash.sha256(p.read_bytes()).hexdigest() for p in _fix446_files})!=1:
+    raise SystemExit('FIX446 Android/web/root patches.js mirrors differ')
+print('FIX446 final A4 corrections applied and all three runtime copies match.')
