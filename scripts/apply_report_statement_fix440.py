@@ -135,11 +135,11 @@ for _fix444_p in _fix444_files:
       ('<header><div class="brand">سامانه هوشمند مدیریت معادن</div></header>',
        '<header><div class="brand">گروه صنعتی و معدنی گوهر زمین ایران</div><div class="subbrand">سامانه هوشمند مدیریت معادن</div></header>'),
       ('<span>شرح فعالیت پروژه: خاک‌برداری و پیکورزنی سنگ</span>',
-       '<span>شرح فعالیت پروژه: خاک‌برداری و پیکورزنی سنگ</span><span>بازه فعالیت پروژه: \${esc(rangeLabel)}</span>'),
-      ('<div class="info">مبلغ توافقی هر ساعت کارکرد: \${fa(rate)} تومان</div>',
-       '<div class="info">نوع توافق: \${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: \${fa(rate)} تومان</div>'),
+       '<span>شرح فعالیت پروژه: خاک‌برداری و پیکورزنی سنگ</span><span>بازه فعالیت پروژه: ${esc(rangeLabel)}</span>'),
+      ('<div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>',
+       '<div class="info">نوع توافق: ${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'),
       ('''        <h2>۵. تایید و امضا</h2>
-        <div class="signatures"><div>کارفرما: مهندس داداشی<i></i>امضا</div><div>کارفرما: مهندس نوری<i></i>امضا</div><div>کارفرما: مهندس بهمنی<i></i>امضا</div><div>راننده بیل: آقای \${esc(name)}<i></i>امضا</div></div>
+        <div class="signatures"><div>کارفرما: مهندس داداشی<i></i>امضا</div><div>کارفرما: مهندس نوری<i></i>امضا</div><div>کارفرما: مهندس بهمنی<i></i>امضا</div><div>راننده بیل: آقای ${esc(name)}<i></i>امضا</div></div>
         
       <h2>۵. تأیید و امضا</h2><div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div></div></section>''',
        '''        <h2>۵. تأیید و امضا</h2>
