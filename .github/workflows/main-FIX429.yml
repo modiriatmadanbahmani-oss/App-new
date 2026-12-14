@@ -18,6 +18,7 @@ on:
       - 'scripts/apply_sample_vein_module.py.gz.b64'
       - 'scripts/fix_sample_preview_print_layout.py'
       - 'scripts/apply_driver_work_fix.py'
+      - 'scripts/apply_driver_work_fix438.py'
 
 permissions:
   contents: write
@@ -53,6 +54,9 @@ jobs:
 
       - name: Repair driver work hourly amount, calculation and scrolling (FIX437)
         run: python3 scripts/apply_driver_work_fix.py
+
+      - name: Apply FIX438 Persian digits and contract meal deductions
+        run: python3 scripts/apply_driver_work_fix438.py
 
       - name: Apply FIX436 approved lease contract
         run: python3 scripts/apply_fix436.py
