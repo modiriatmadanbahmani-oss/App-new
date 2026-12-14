@@ -55,9 +55,6 @@ jobs:
       - name: Repair driver work hourly amount, calculation and scrolling (FIX437)
         run: python3 scripts/apply_driver_work_fix.py
 
-      - name: Apply FIX438 Persian digits and contract meal deductions
-        run: python3 scripts/apply_driver_work_fix438.py
-
       - name: Apply FIX436 approved lease contract
         run: python3 scripts/apply_fix436.py
 
@@ -81,6 +78,9 @@ jobs:
 
       - name: Fix responsive sample preview and A4 print layout
         run: python3 scripts/fix_sample_preview_print_layout.py
+
+      - name: Apply FIX438 Persian digits and contract meal deductions
+        run: python3 scripts/apply_driver_work_fix438.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
