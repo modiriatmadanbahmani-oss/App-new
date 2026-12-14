@@ -110,11 +110,10 @@ for _fix442_p in _fix442_files:
     _fix442_new='<header><div class="brand">گروه صنعتی و معدنی گوهر زمین ایران</div><div class="subbrand">سامانه هوشمند مدیریت معادن</div></header>'
     _fix442_s,_fix442_n=_fix442_re.subn(r'<header>.*?</header>',_fix442_new,_fix442_s,count=1,flags=_fix442_re.S)
     if _fix442_n!=1: raise SystemExit(f'FIX442 letterhead block missing in {_fix442_p}')
-    _fix442_sig_anchor="html+=fix163ReportFooter()+'<h2>۵. تأیید و امضا</h2>'"
-    _fix442_sig_new="""html+=fix163ReportFooter()+`<h2>۵. تأیید و امضا</h2><div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div></div>`"""
-    if _fix442_sig_anchor not in _fix442_s:
-        raise SystemExit(f'FIX442 signature insertion anchor missing in {_fix442_p}')
-    _fix442_s=_fix442_s.replace(_fix442_sig_anchor,_fix442_sig_new,1)
+    _fix442_sig_markup='<h2>۵. تأیید و امضا</h2><div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div></div>'
+    import re as _fix442_re2
+    _fix442_s,_fix442_sig_n=_fix442_re2.subn(r'(<section class="statement">[\\s\\S]*?)(</section>)',lambda m:m.group(1)+_fix442_sig_markup+m.group(2),_fix442_s,count=1)
+    if _fix442_sig_n!=1: raise SystemExit(f'FIX442 could not locate statement body for signatures in {_fix442_p}')
     _fix442_css_anchor='.brand{font-size:17pt;font-weight:bold;margin:0;color:#f5e6b4}'
     _fix442_css_new='.brand{font-size:15pt;font-weight:bold;margin:0 0 1mm;color:#f5e6b4}.subbrand{font-size:11pt;font-weight:bold;color:#f5e6b4;margin-top:1mm}.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;margin-top:3mm;page-break-inside:avoid}.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:24mm;font-size:8.5pt}.signature-space{height:13mm}.signature-box span{font-size:7.5pt}'
     if _fix442_css_anchor in _fix442_s:
