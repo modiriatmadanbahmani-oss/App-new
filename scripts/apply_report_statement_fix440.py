@@ -1,11 +1,11 @@
 from pathlib import Path
-import hashlib
+import hashlib, re
 root=Path('.')
 files=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 for p in files:
  s=p.read_text(encoding='utf-8')
- s=s.replace('*/'+chr(92)+'n  window.fix383PrintReport=function(){','*/ window.fix383PrintReport=function(){',1)
- if '/* FIX440: corrected driver period dates and A4 statement fields */' in s: continue
+ s=re.sub(r'/\\* FIX440: corrected driver period dates and A4 statement fields \\*/(?:\\\\n|\\n|\\s)*window\\.fix383PrintReport', 'window.fix383PrintReport', s)
+ if 'const fa440=' in s: continue
  def rep(old,new,label):
   nonlocal_dummy=None
   global s
@@ -54,7 +54,7 @@ for p in files:
  rep(""".brand{font-size:12pt;font-weight:bold;margin:-1mm 0 2mm;color:#f5e6b4}""",""".brand{font-size:15pt;font-weight:bold;margin:0 0 2mm;color:#f5e6b4}""",'Organization heading style')
  rep("""footer{position:absolute;bottom:8mm;left:10mm;right:10mm;text-align:center;color:#65717b;font-size:8pt}""","""footer{position:absolute;bottom:5mm;left:10mm;right:10mm;text-align:center;color:#65717b;font-size:6.5pt}""",'Footer style')
  rep("""<footer>تاریخ تنظیم صورت‌حساب: ${esc(new Date().toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}))}</footer>""","""<footer>سامانه مدیریت هوشمند معادن · تاریخ تنظیم صورت‌حساب: ${esc(new Date().toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}))}</footer>""",'Footer title')
- s=s.replace('  window.fix383PrintReport=function(){','  /* FIX440: corrected driver period dates and A4 statement fields */ window.fix383PrintReport=function(){',1)
+
  p.write_text(s,encoding='utf-8')
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
 if len(set(hashes))!=1: raise SystemExit('FIX440 runtime mirrors differ')
