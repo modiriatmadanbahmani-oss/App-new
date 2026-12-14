@@ -87,9 +87,12 @@ for _fix441_p in _fix441_files:
        '.brand{font-size:17pt;font-weight:bold;margin:0;color:#f5e6b4}')
     ]
     for _fix441_old,_fix441_new in _fix441_repls:
-        if _fix441_old not in _fix441_s:
-            raise SystemExit(f'FIX441 expected layout anchor missing: {_fix441_old[:90]} in {_fix441_p}')
-        _fix441_s=_fix441_s.replace(_fix441_old,_fix441_new,1)
+        if _fix441_old in _fix441_s:
+            _fix441_s=_fix441_s.replace(_fix441_old,_fix441_new,1)
+        elif _fix441_new not in _fix441_s and _fix441_old.startswith('<header>'):
+            import re as _fix441_re
+            _fix441_s,n=_fix441_re.subn(r'<header>.*?</header>',_fix441_new,_fix441_s,count=1,flags=_fix441_re.S)
+            if n!=1: raise SystemExit(f'FIX441 could not locate report header in {_fix441_p}')
     _fix441_p.write_text(_fix441_s,encoding='utf-8')
 _fix441_hashes=[_Fix441Hash.sha256(_fix441_p.read_bytes()).hexdigest() for _fix441_p in _fix441_files]
 if len(set(_fix441_hashes))!=1:
@@ -103,11 +106,10 @@ import hashlib as _Fix442Hash
 _fix442_files=[_Fix442Path('patches.js'),_Fix442Path('WEB_VERSION/patches.js'),_Fix442Path('app/src/main/assets/www/patches.js')]
 for _fix442_p in _fix442_files:
     _fix442_s=_fix442_p.read_text(encoding='utf-8')
-    _fix442_old='<header><div class="brand">سامانه هوشمند مدیریت معادن</div></header>'
+    import re as _fix442_re
     _fix442_new='<header><div class="brand">گروه صنعتی و معدنی گوهر زمین ایران</div><div class="subbrand">سامانه هوشمند مدیریت معادن</div></header>'
-    if _fix442_old not in _fix442_s:
-        raise SystemExit(f'FIX442 letterhead anchor missing in {_fix442_p}')
-    _fix442_s=_fix442_s.replace(_fix442_old,_fix442_new,1)
+    _fix442_s,_fix442_n=_fix442_re.subn(r'<header>.*?</header>',_fix442_new,_fix442_s,count=1,flags=_fix442_re.S)
+    if _fix442_n!=1: raise SystemExit(f'FIX442 letterhead block missing in {_fix442_p}')
     _fix442_anchor='<h2>۵. تأیید و امضا</h2>'
     _fix442_signatures='''<h2>۵. تأیید و امضا</h2>
         <div class="signature-grid">
@@ -119,9 +121,10 @@ for _fix442_p in _fix442_files:
     _fix442_s=_fix442_s.replace(_fix442_anchor,_fix442_signatures,1)
     _fix442_css_anchor='.brand{font-size:17pt;font-weight:bold;margin:0;color:#f5e6b4}'
     _fix442_css_new='.brand{font-size:15pt;font-weight:bold;margin:0 0 1mm;color:#f5e6b4}.subbrand{font-size:11pt;font-weight:bold;color:#f5e6b4;margin-top:1mm}.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;margin-top:3mm;page-break-inside:avoid}.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:24mm;font-size:8.5pt}.signature-space{height:13mm}.signature-box span{font-size:7.5pt}'
-    if _fix442_css_anchor not in _fix442_s:
-        raise SystemExit(f'FIX442 CSS anchor missing in {_fix442_p}')
-    _fix442_s=_fix442_s.replace(_fix442_css_anchor,_fix442_css_new,1)
+    if _fix442_css_anchor in _fix442_s:
+        _fix442_s=_fix442_s.replace(_fix442_css_anchor,_fix442_css_new,1)
+    else:
+        _fix442_s=_fix442_s.replace('</style>',_fix442_css_new+'</style>',1)
     _fix442_p.write_text(_fix442_s,encoding='utf-8')
 _fix442_hashes=[_Fix442Hash.sha256(_fix442_p.read_bytes()).hexdigest() for _fix442_p in _fix442_files]
 if len(set(_fix442_hashes))!=1:
