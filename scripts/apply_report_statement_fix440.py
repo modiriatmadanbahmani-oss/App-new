@@ -4,7 +4,9 @@ root=Path('.')
 files=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 for p in files:
  s=p.read_text(encoding='utf-8')
- s=re.sub(r'/\\* FIX440: corrected driver period dates and A4 statement fields \\*/(?:\\\\n|\\n|\\s)*window\\.fix383PrintReport', 'window.fix383PrintReport', s)
+ bad='/* FIX440: corrected driver period dates and A4 statement fields */'
+ s=s.replace(bad+chr(92)+'n  window.fix383PrintReport=function(){','window.fix383PrintReport=function(){')
+ s=s.replace(bad+chr(92)*2+'n  window.fix383PrintReport=function(){','window.fix383PrintReport=function(){')
  if 'const fa440=' in s: continue
  def rep(old,new,label):
   nonlocal_dummy=None
