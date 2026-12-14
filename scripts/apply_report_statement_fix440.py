@@ -5,9 +5,11 @@ files=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets
 for p in files:
  s=p.read_text(encoding='utf-8')
  bad='/* FIX440: corrected driver period dates and A4 statement fields */'
- s=s.replace(bad+chr(92)+'n  window.fix383PrintReport=function(){','window.fix383PrintReport=function(){')
- s=s.replace(bad+chr(92)*2+'n  window.fix383PrintReport=function(){','window.fix383PrintReport=function(){')
- if 'const fa440=' in s: continue
+ if bad in s:
+  a=s.find(bad); b=s.find('window.fix383PrintReport=function(){',a)
+  if b>=0:s=s[:a]+s[b:]
+ if 'const fa440=' in s:
+  p.write_text(s,encoding='utf-8'); continue
  def rep(old,new,label):
   nonlocal_dummy=None
   global s
