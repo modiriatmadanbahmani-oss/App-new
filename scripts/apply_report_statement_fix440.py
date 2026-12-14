@@ -146,9 +146,12 @@ for _fix444_p in _fix444_files:
         <div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div></div></div></section>''')
     ]
     for _old,_new in _fix444_repls:
-        if _old not in _fix444_block:
+        if _old in _fix444_block:
+            _fix444_block=_fix444_block.replace(_old,_new,1)
+        elif _new in _fix444_block:
+            pass
+        else:
             raise SystemExit(f'FIX444 expected active printer fragment missing in {_fix444_p}: {_old[:90]}')
-        _fix444_block=_fix444_block.replace(_old,_new,1)
     _fix444_s=_fix444_s[:_fix444_start]+_fix444_block+_fix444_s[_fix444_end:]
     _fix444_p.write_text(_fix444_s,encoding='utf-8')
 _fix444_hashes=[_Fix444Hash.sha256(p.read_bytes()).hexdigest() for p in _fix444_files]
@@ -169,12 +172,16 @@ for _fix445_p in _fix445_files:
     _fix445_block=_fix445_s[_fix445_start:_fix445_end]
     _fix445_old='<span>نوع ماشین‌آلات: ${esc(machineLabel)}</span></div>'
     _fix445_new='<span>نوع ماشین‌آلات: ${esc(machineLabel)}</span><span>نوع توافق: ${esc(unit)}</span></div>'
-    if _fix445_old not in _fix445_block: raise SystemExit(f'FIX445 driver details anchor missing in {_fix445_p}')
-    _fix445_block=_fix445_block.replace(_fix445_old,_fix445_new,1)
+    if _fix445_old in _fix445_block:
+        _fix445_block=_fix445_block.replace(_fix445_old,_fix445_new,1)
+    elif _fix445_new not in _fix445_block:
+        raise SystemExit(f'FIX445 driver details anchor missing in {_fix445_p}')
     _fix445_old2='<div class="info">نوع توافق: ${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
     _fix445_new2='<div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
-    if _fix445_old2 not in _fix445_block: raise SystemExit(f'FIX445 work summary anchor missing in {_fix445_p}')
-    _fix445_block=_fix445_block.replace(_fix445_old2,_fix445_new2,1)
+    if _fix445_old2 in _fix445_block:
+        _fix445_block=_fix445_block.replace(_fix445_old2,_fix445_new2,1)
+    elif _fix445_new2 not in _fix445_block:
+        raise SystemExit(f'FIX445 work summary anchor missing in {_fix445_p}')
     _fix445_s=_fix445_s[:_fix445_start]+_fix445_block+_fix445_s[_fix445_end:]
     _fix445_p.write_text(_fix445_s,encoding='utf-8')
 if len({_Fix445Hash.sha256(p.read_bytes()).hexdigest() for p in _fix445_files})!=1:
