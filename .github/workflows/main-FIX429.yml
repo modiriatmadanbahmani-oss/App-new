@@ -19,6 +19,7 @@ on:
       - 'scripts/fix_sample_preview_print_layout.py'
       - 'scripts/apply_driver_work_fix.py'
       - 'scripts/apply_driver_work_fix438.py'
+      - 'scripts/apply_report_statement_fix440.py'
 
 permissions:
   contents: write
@@ -81,6 +82,9 @@ jobs:
 
       - name: Apply FIX438 Persian digits and contract meal deductions
         run: python3 scripts/apply_driver_work_fix438.py
+
+      - name: Apply FIX440 Persian dates and A4 driver statement corrections
+        run: python3 scripts/apply_report_statement_fix440.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
