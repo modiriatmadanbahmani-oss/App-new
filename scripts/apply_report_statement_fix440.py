@@ -99,33 +99,3 @@ if len(set(_fix441_hashes))!=1:
     raise SystemExit('FIX441 Android/web/root patches.js mirrors differ')
 print('FIX441 requested header, project description, work summary order and footer removal applied.')
 
-
-# FIX442: restore the organization/system two-line letterhead and signature fields.
-from pathlib import Path as _Fix442Path
-import hashlib as _Fix442Hash
-_fix442_files=[_Fix442Path('patches.js'),_Fix442Path('WEB_VERSION/patches.js'),_Fix442Path('app/src/main/assets/www/patches.js')]
-for _fix442_p in _fix442_files:
-    _fix442_s=_fix442_p.read_text(encoding='utf-8')
-    import re as _fix442_re
-    _fix442_new='<header><div class="brand">گروه صنعتی و معدنی گوهر زمین ایران</div><div class="subbrand">سامانه هوشمند مدیریت معادن</div></header>'
-    _fix442_s,_fix442_n=_fix442_re.subn(r'<header>.*?</header>',_fix442_new,_fix442_s,count=1,flags=_fix442_re.S)
-    if _fix442_n!=1: raise SystemExit(f'FIX442 letterhead block missing in {_fix442_p}')
-    _fix442_header_old='<section><h2>گزارش کارکرد راننده‌ها</h2>'
-    _fix442_header_new='<section><div class="letterhead"><strong>گروه صنعتی و معدنی گوهر زمین ایران</strong><span>سامانه هوشمند مدیریت معادن</span></div><h2>گزارش کارکرد راننده‌ها</h2>'
-    if _fix442_header_old not in _fix442_s: raise SystemExit(f'FIX442 driver report header anchor missing in {_fix442_p}')
-    _fix442_s=_fix442_s.replace(_fix442_header_old,_fix442_header_new,1)
-    _fix442_sign_old='<div class="signature">امضاء مدیریت معدن: ........................................</div>'
-    _fix442_sign_new='<div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div></div></div>'
-    if _fix442_sign_old not in _fix442_s: raise SystemExit(f'FIX442 signature anchor missing in {_fix442_p}')
-    _fix442_s=_fix442_s.replace(_fix442_sign_old,_fix442_sign_new,1)
-    _fix442_css_anchor='.brand{font-size:17pt;font-weight:bold;margin:0;color:#f5e6b4}'
-    _fix442_css_new='.brand{font-size:15pt;font-weight:bold;margin:0 0 1mm;color:#f5e6b4}.subbrand{font-size:11pt;font-weight:bold;color:#f5e6b4;margin-top:1mm}.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;margin-top:3mm;page-break-inside:avoid}.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:24mm;font-size:8.5pt}.signature-space{height:13mm}.signature-box span{font-size:7.5pt}.letterhead{text-align:center;border-bottom:1px solid #333;padding:2mm;margin-bottom:4mm}.letterhead strong,.letterhead span{display:block}.letterhead strong{font-size:14pt}.letterhead span{font-size:10pt}'
-    if _fix442_css_anchor in _fix442_s:
-        _fix442_s=_fix442_s.replace(_fix442_css_anchor,_fix442_css_new,1)
-    else:
-        _fix442_s=_fix442_s.replace('</style>',_fix442_css_new+'</style>',1)
-    _fix442_p.write_text(_fix442_s,encoding='utf-8')
-_fix442_hashes=[_Fix442Hash.sha256(_fix442_p.read_bytes()).hexdigest() for _fix442_p in _fix442_files]
-if len(set(_fix442_hashes))!=1:
-    raise SystemExit('FIX442 Android/web/root patches.js mirrors differ')
-print('FIX442 two-line letterhead and driver and employer signature fields restored.')
