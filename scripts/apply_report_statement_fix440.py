@@ -7,7 +7,7 @@ for p in files:
  # Remove a malformed signature block accidentally injected into the generic reportPrint().
  # The generic printer already has its own footer; signatures belong only to the A4 driver statement.
  s, _fix443_removed = re.subn(
-  r"html\\+=fix163ReportFooter\\(\\)\\+'<h2>۵\\. تأیید و امضا</h2>[\\s\\S]*?</div></body></html>';",
+  r"html\+=fix163ReportFooter\(\)\+'<h2>۵\. تأیید و امضا</h2>[\s\S]*?</div></body></html>';",
   "html+=fix163ReportFooter()+'</body></html>';",
   s, count=1
  )
