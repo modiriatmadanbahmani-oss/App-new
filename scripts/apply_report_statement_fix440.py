@@ -4,6 +4,7 @@ root=Path('.')
 files=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 for p in files:
  s=p.read_text(encoding='utf-8')
+ s=s.replace('*/'+chr(92)+'n  window.fix383PrintReport=function(){','*/ window.fix383PrintReport=function(){',1)
  if '/* FIX440: corrected driver period dates and A4 statement fields */' in s: continue
  def rep(old,new,label):
   nonlocal_dummy=None
