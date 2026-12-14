@@ -31,6 +31,18 @@ for p in JS:
  s=s.replace("if(net)net.value=`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`","if(net)net.value=driverFaDigits(`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`)",1)
  s=s.replace("r['کارکرد خالص']=`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`","r['کارکرد خالص']=driverFaDigits(`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`)",1)
  p.write_text(s,encoding='utf-8')
+
+# FIX439: support the single full-name contract field and legacy meal-time values.
+for p in JS:
+ s=p.read_text(encoding='utf-8')
+ old="name:[c['نام راننده'],c['نام خانوادگی راننده']].filter(Boolean).join(' ').trim(),mine:c['معدن']||''"
+ new="name:String(c['نام و نام خانوادگی راننده']||c['نام و نام خانوادگی']||[c['نام راننده'],c['نام خانوادگی راننده']||c['نام راننده خانوادگی']].filter(Boolean).join(' ')).replace(/\\s+/g,' ').trim(),mine:c['معدن']||''"
+ if old in s:s=s.replace(old,new,1)
+ elif new not in s:raise SystemExit('Driver full-name mapping anchor missing: '+str(p))
+ s=s.replace("??c['مدت صبحانه']??0","??c['مدت صبحانه']??c['تایم صبحانه']??0",1)
+ s=s.replace("??c['مدت ناهار']??0","??c['مدت ناهار']??c['تایم ناهار']??0",1)
+ p.write_text(s,encoding='utf-8')
+
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in JS]
 if len(set(hashes))!=1:raise SystemExit('Runtime JavaScript mirrors diverged after FIX438')
 print('FIX438 validated: Persian digits for date and money, explicit contract meal-deduction minutes, and contract-linked deductions.')
