@@ -155,3 +155,28 @@ _fix444_hashes=[_Fix444Hash.sha256(p.read_bytes()).hexdigest() for p in _fix444_
 if len(set(_fix444_hashes))!=1:
     raise SystemExit('FIX444 Android/web/root patches.js mirrors differ')
 print('FIX444 applied to the active A4 driver printer: two-line header, project dates, agreement type, and only two signatures.')
+
+
+# FIX445: keep agreement type with driver/contract details so the work summary has the exact requested order.
+from pathlib import Path as _Fix445Path
+import hashlib as _Fix445Hash
+_fix445_files=[_Fix445Path('patches.js'),_Fix445Path('WEB_VERSION/patches.js'),_Fix445Path('app/src/main/assets/www/patches.js')]
+for _fix445_p in _fix445_files:
+    _fix445_s=_fix445_p.read_text(encoding='utf-8')
+    _fix445_start=_fix445_s.rfind('window.fix383PrintReport=function(){')
+    _fix445_end=_fix445_s.find('  // Deliberately do not wrap or replace window.fix383SaveJpg.',_fix445_start)
+    if _fix445_start<0 or _fix445_end<0: raise SystemExit(f'FIX445 active A4 printer missing in {_fix445_p}')
+    _fix445_block=_fix445_s[_fix445_start:_fix445_end]
+    _fix445_old='<span>نوع ماشین‌آلات: ${esc(machineLabel)}</span></div>'
+    _fix445_new='<span>نوع ماشین‌آلات: ${esc(machineLabel)}</span><span>نوع توافق: ${esc(unit)}</span></div>'
+    if _fix445_old not in _fix445_block: raise SystemExit(f'FIX445 driver details anchor missing in {_fix445_p}')
+    _fix445_block=_fix445_block.replace(_fix445_old,_fix445_new,1)
+    _fix445_old2='<div class="info">نوع توافق: ${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
+    _fix445_new2='<div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
+    if _fix445_old2 not in _fix445_block: raise SystemExit(f'FIX445 work summary anchor missing in {_fix445_p}')
+    _fix445_block=_fix445_block.replace(_fix445_old2,_fix445_new2,1)
+    _fix445_s=_fix445_s[:_fix445_start]+_fix445_block+_fix445_s[_fix445_end:]
+    _fix445_p.write_text(_fix445_s,encoding='utf-8')
+if len({_Fix445Hash.sha256(p.read_bytes()).hexdigest() for p in _fix445_files})!=1:
+    raise SystemExit('FIX445 runtime mirrors differ')
+print('FIX445 moved agreement type into driver details and preserved exact work summary order.')
