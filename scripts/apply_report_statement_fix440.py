@@ -4,6 +4,16 @@ root=Path('.')
 files=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 for p in files:
  s=p.read_text(encoding='utf-8')
+ # Repair the pre-existing multiline HTML fragment: a single-quoted JS string
+ # cannot contain raw line breaks. This fragment belongs to the A4 driver print.
+ _bad_start="html+=fix163ReportFooter()+'<h2>۵. تأیید و امضا</h2>\\n"
+ _good_start="html+=fix163ReportFooter()+\`<h2>۵. تأیید و امضا</h2>\\n"
+ if _bad_start in s:
+  s=s.replace(_bad_start,_good_start,1)
+  _bad_end="        </div></body></html>';if(window.MinePrint?.printHtml)"
+  _good_end="        </div></body></html>\`;if(window.MinePrint?.printHtml)"
+  if _bad_end not in s: raise SystemExit(f'FIX443 signature HTML closing anchor missing in {p}')
+  s=s.replace(_bad_end,_good_end,1)
  bad='/* FIX440: corrected driver period dates and A4 statement fields */'
  if bad in s:
   a=s.find(bad); b=s.find('window.fix383PrintReport=function(){',a)
