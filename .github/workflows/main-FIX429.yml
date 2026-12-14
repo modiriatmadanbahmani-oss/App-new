@@ -17,6 +17,7 @@ on:
       - 'scripts/apply_fuel_module_fix.py'
       - 'scripts/apply_sample_vein_module.py.gz.b64'
       - 'scripts/fix_sample_preview_print_layout.py'
+      - 'scripts/apply_driver_work_fix.py'
 
 permissions:
   contents: write
@@ -49,6 +50,9 @@ jobs:
       - name: Apply FIX431 runtime and credential repairs
         continue-on-error: true
         run: python3 scripts/apply_fix431.py
+
+      - name: Repair driver work hourly amount, calculation and scrolling (FIX437)
+        run: python3 scripts/apply_driver_work_fix.py
 
       - name: Apply FIX436 approved lease contract
         run: python3 scripts/apply_fix436.py
