@@ -119,7 +119,7 @@ for _fix442_p in _fix442_files:
     if _fix442_sign_old not in _fix442_s: raise SystemExit(f'FIX442 signature anchor missing in {_fix442_p}')
     _fix442_s=_fix442_s.replace(_fix442_sign_old,_fix442_sign_new,1)
     _fix442_css_anchor='.brand{font-size:17pt;font-weight:bold;margin:0;color:#f5e6b4}'
-    _fix442_css_new='.brand{font-size:15pt;font-weight:bold;margin:0 0 1mm;color:#f5e6b4}.subbrand{font-size:11pt;font-weight:bold;color:#f5e6b4;margin-top:1mm}.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;margin-top:3mm;page-break-inside:avoid}.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:24mm;font-size:8.5pt}.signature-space{height:13mm}.signature-box span{font-size:7.5pt}'
+    _fix442_css_new='.brand{font-size:15pt;font-weight:bold;margin:0 0 1mm;color:#f5e6b4}.subbrand{font-size:11pt;font-weight:bold;color:#f5e6b4;margin-top:1mm}.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;margin-top:3mm;page-break-inside:avoid}.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:24mm;font-size:8.5pt}.signature-space{height:13mm}.signature-box span{font-size:7.5pt}.letterhead{text-align:center;border-bottom:1px solid #333;padding:2mm;margin-bottom:4mm}.letterhead strong,.letterhead span{display:block}.letterhead strong{font-size:14pt}.letterhead span{font-size:10pt}'
     if _fix442_css_anchor in _fix442_s:
         _fix442_s=_fix442_s.replace(_fix442_css_anchor,_fix442_css_new,1)
     else:
