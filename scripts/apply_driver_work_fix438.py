@@ -9,7 +9,7 @@ for p in JS:
  if old in s:s=s.replace(old,new,1)
  elif new not in s:raise SystemExit('Lease contract field list anchor missing: '+str(p))
  anchor="if(f==='متن قرارداد')return"
- special=r'''if(f==='مدت کسر صبحانه (دقیقه)'||f==='مدت کسر ناهار (دقیقه)')return \`<label>\${esc(f)}</label><input name="\${esc(f)}" type="number" min="0" step="1" inputmode="numeric" placeholder="مثلاً ۳۰" value="0"><small>مدت استراحت بر حسب دقیقه برای کسر از کارکرد روزانه</small>\`;'''
+ special=r'''if(f==='مدت کسر صبحانه (دقیقه)'||f==='مدت کسر ناهار (دقیقه)')return `<label>\${esc(f)}</label><input name="\${esc(f)}" type="number" min="0" step="1" inputmode="numeric" placeholder="مثلاً ۳۰" value="0"><small>مدت استراحت بر حسب دقیقه برای کسر از کارکرد روزانه</small>`;'''
  if special not in s:
   if anchor not in s:raise SystemExit('fieldHTML insertion point missing: '+str(p))
   s=s.replace(anchor,special+anchor,1)
@@ -28,8 +28,8 @@ for p in JS:
  elif newparser not in s:raise SystemExit('contractMinutes anchor missing: '+str(p))
  s=s.replace("workContractAmount.value=driverNumeric(o.dataset.amount).toLocaleString('fa-IR')+' تومان'","workContractAmount.value=driverFaDigits(driverNumeric(o.dataset.amount).toLocaleString('en-US'))+' تومان'",1)
  s=s.replace("if(pv)pv.value=pay.toLocaleString('fa-IR')","if(pv)pv.value=driverFaDigits(pay.toLocaleString('en-US'))",1)
- s=s.replace("if(net)net.value=\`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه\`","if(net)net.value=driverFaDigits(\`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه\`)",1)
- s=s.replace("r['کارکرد خالص']=\`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه\`","r['کارکرد خالص']=driverFaDigits(\`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه\`)",1)
+ s=s.replace("if(net)net.value=`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`","if(net)net.value=driverFaDigits(`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`)",1)
+ s=s.replace("r['کارکرد خالص']=`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`","r['کارکرد خالص']=driverFaDigits(`\${Math.floor(mins/60)} ساعت و \${mins%60} دقیقه`)",1)
  p.write_text(s,encoding='utf-8')
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in JS]
 if len(set(hashes))!=1:raise SystemExit('Runtime JavaScript mirrors diverged after FIX438')
