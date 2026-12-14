@@ -116,3 +116,42 @@ if len(set(_fix441_hashes))!=1:
     raise SystemExit('FIX441 Android/web/root patches.js mirrors differ')
 print('FIX441 requested header, project description, work summary order and footer removal applied.')
 
+
+
+# FIX444: patch the LAST active A4 driver printer definition, not an earlier shadowed copy.
+from pathlib import Path as _Fix444Path
+import hashlib as _Fix444Hash
+_fix444_files=[_Fix444Path('patches.js'),_Fix444Path('WEB_VERSION/patches.js'),_Fix444Path('app/src/main/assets/www/patches.js')]
+for _fix444_p in _fix444_files:
+    _fix444_s=_fix444_p.read_text(encoding='utf-8')
+    _fix444_start=_fix444_s.rfind('window.fix383PrintReport=function(){')
+    if _fix444_start<0:
+        raise SystemExit(f'FIX444 active driver printer not found in {_fix444_p}')
+    _fix444_end=_fix444_s.find('  // Deliberately do not wrap or replace window.fix383SaveJpg.',_fix444_start)
+    if _fix444_end<0:
+        raise SystemExit(f'FIX444 active driver printer end marker not found in {_fix444_p}')
+    _fix444_block=_fix444_s[_fix444_start:_fix444_end]
+    _fix444_repls=[
+      ('<header><div class="brand">سامانه هوشمند مدیریت معادن</div></header>',
+       '<header><div class="brand">گروه صنعتی و معدنی گوهر زمین ایران</div><div class="subbrand">سامانه هوشمند مدیریت معادن</div></header>'),
+      ('<span>شرح فعالیت پروژه: خاک‌برداری و پیکورزنی سنگ</span>',
+       '<span>شرح فعالیت پروژه: خاک‌برداری و پیکورزنی سنگ</span><span>بازه فعالیت پروژه: \${esc(rangeLabel)}</span>'),
+      ('<div class="info">مبلغ توافقی هر ساعت کارکرد: \${fa(rate)} تومان</div>',
+       '<div class="info">نوع توافق: \${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: \${fa(rate)} تومان</div>'),
+      ('''        <h2>۵. تایید و امضا</h2>
+        <div class="signatures"><div>کارفرما: مهندس داداشی<i></i>امضا</div><div>کارفرما: مهندس نوری<i></i>امضا</div><div>کارفرما: مهندس بهمنی<i></i>امضا</div><div>راننده بیل: آقای \${esc(name)}<i></i>امضا</div></div>
+        
+      <h2>۵. تأیید و امضا</h2><div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div><span>نام و تاریخ: ....................</span></div></div></section>''',
+       '''        <h2>۵. تأیید و امضا</h2>
+        <div class="signature-grid"><div class="signature-box"><strong>امضای راننده</strong><div class="signature-space"></div></div><div class="signature-box"><strong>امضای کارفرما</strong><div class="signature-space"></div></div></div></section>''')
+    ]
+    for _old,_new in _fix444_repls:
+        if _old not in _fix444_block:
+            raise SystemExit(f'FIX444 expected active printer fragment missing in {_fix444_p}: {_old[:90]}')
+        _fix444_block=_fix444_block.replace(_old,_new,1)
+    _fix444_s=_fix444_s[:_fix444_start]+_fix444_block+_fix444_s[_fix444_end:]
+    _fix444_p.write_text(_fix444_s,encoding='utf-8')
+_fix444_hashes=[_Fix444Hash.sha256(p.read_bytes()).hexdigest() for p in _fix444_files]
+if len(set(_fix444_hashes))!=1:
+    raise SystemExit('FIX444 Android/web/root patches.js mirrors differ')
+print('FIX444 applied to the active A4 driver printer: two-line header, project dates, agreement type, and only two signatures.')
