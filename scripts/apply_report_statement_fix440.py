@@ -304,3 +304,39 @@ for _name in _fix447_mirrors:
     if len({_Fix447Hash.sha256(p.read_bytes()).hexdigest() for p in _paths})!=1:
         raise SystemExit(f'FIX447 runtime mirrors differ for {_name}')
 print('FIX447 bumped service-worker cache and runtime asset URLs to v447 to prevent stale report code.')
+
+
+# FIX448: correct the clipped two-line A4 header and make receipt rows genuinely writable.
+from pathlib import Path as _Fix448Path
+import hashlib as _Fix448Hash, re as _Fix448Re
+_fix448_files=[_Fix448Path('patches.js'),_Fix448Path('WEB_VERSION/patches.js'),_Fix448Path('app/src/main/assets/www/patches.js')]
+for _fix448_p in _fix448_files:
+    _fix448_s=_fix448_p.read_text(encoding='utf-8')
+    _fix448_start=_fix448_s.rfind('window.fix383PrintReport=function(){')
+    _fix448_end=_fix448_s.find('  // Deliberately do not wrap or replace window.fix383SaveJpg.',_fix448_start)
+    if _fix448_start<0 or _fix448_end<0:
+        raise SystemExit(f'FIX448 active A4 printer missing in {_fix448_p}')
+    _fix448_block=_fix448_s[_fix448_start:_fix448_end]
+    _fix448_pattern=r"const _fix446_receiptRows=payments\.map\(p=>.*?const paymentRows=_fix446_receiptRows\.join\(''\);"
+    _fix448_replacement="""const _fix448_receiptRows=payments.map(p=>'<tr><td>'+esc(fa(p.amount))+'</td><td>'+esc(p.desc)+'</td><td>'+esc(p.date||'—')+'</td></tr>');
+      while(_fix448_receiptRows.length<5)_fix448_receiptRows.push('<tr class="blank-payment"><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>');
+      const paymentRows=_fix448_receiptRows.join('');"""
+    _fix448_block,_fix448_n=_Fix448Re.subn(_fix448_pattern,lambda m:_fix448_replacement,_fix448_block,count=1,flags=_Fix448Re.S)
+    if _fix448_n!=1 and 'const _fix448_receiptRows=' not in _fix448_block:
+        raise SystemExit(f'FIX448 payment-row generator missing in {_fix448_p}')
+    _fix448_block=_fix448_block.replace('header{height:16mm;background:#19364f;','header{height:25mm;background:#19364f;',1)
+    if 'header{height:25mm;background:#19364f;' not in _fix448_block:
+        raise SystemExit(f'FIX448 header height anchor missing in {_fix448_p}')
+    if '.subbrand{' not in _fix448_block:
+        _fix448_block=_fix448_block.replace('.brand{font-size:17pt;font-weight:bold;margin:0;color:#f5e6b4}',
+          '.brand{font-size:15pt;font-weight:bold;margin:0;color:#f5e6b4}.subbrand{font-size:10pt;font-weight:600;color:#fff;margin-top:2mm;line-height:1.3}',1)
+    _fix448_block=_fix448_block.replace('.blank-payment td{height:6mm}', '.blank-payment td{height:8mm;border-bottom:1px solid #aeb8c1;background:#fff}',1)
+    if '.blank-payment td{height:8mm;border-bottom:1px solid #aeb8c1;background:#fff}' not in _fix448_block:
+        raise SystemExit(f'FIX448 blank payment row style anchor missing in {_fix448_p}')
+    _fix448_block=_fix448_block.replace('.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:1.5mm;text-align:center;min-height:19mm;',
+      '.signature-box{border:1px solid #9aa5ad;border-radius:2mm;padding:2mm;text-align:center;min-height:23mm;',1)
+    _fix448_s=_fix448_s[:_fix448_start]+_fix448_block+_fix448_s[_fix448_end:]
+    _fix448_p.write_text(_fix448_s,encoding='utf-8')
+if len({_Fix448Hash.sha256(p.read_bytes()).hexdigest() for p in _fix448_files})!=1:
+    raise SystemExit('FIX448 Android/web/root runtime mirrors differ')
+print('FIX448 fixed clipped two-line heading and created five ruled payment rows while preserving existing payments.')
