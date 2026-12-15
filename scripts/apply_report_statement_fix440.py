@@ -265,3 +265,37 @@ for _fix446_p in _fix446_files:
 if len({_Fix446Hash.sha256(p.read_bytes()).hexdigest() for p in _fix446_files})!=1:
     raise SystemExit('FIX446 Android/web/root patches.js mirrors differ')
 print('FIX446 final A4 corrections applied and all three runtime copies match.')
+
+
+# FIX447: invalidate the old service-worker cache. Previous APK/web builds kept v442 URLs
+# and a cache key that ignored query strings, so devices could continue printing stale JS.
+from pathlib import Path as _Fix447Path
+import hashlib as _Fix447Hash, re as _Fix447Re
+_fix447_roots=[_Fix447Path('.'),_Fix447Path('WEB_VERSION'),_Fix447Path('app/src/main/assets/www')]
+for _fix447_root in _fix447_roots:
+    _fix447_persist=_fix447_root/'persist.js'
+    _fix447_sw=_fix447_root/'sw.js'
+    _fix447_index=_fix447_root/'index.html'
+    for _p in (_fix447_persist,_fix447_sw,_fix447_index):
+        if not _p.is_file(): raise SystemExit(f'FIX447 missing runtime file: {_p}')
+    _ps=_fix447_persist.read_text(encoding='utf-8')
+    _ps,n=_Fix447Re.subn(r"(add\('app\.js\?v=)\d+('\)\.then\(\(\)=>add\('patches\.js\?v=)\d+('\)\)\.then\(\(\)=>add\('fix429-route\.js\?v=)\d+('\))",r'\g<1>447\g<2>447\g<3>447\g<4>',_ps,count=1)
+    if n!=1:
+        if all(x in _ps for x in ["app.js?v=447","patches.js?v=447","fix429-route.js?v=447"]): pass
+        else: raise SystemExit(f'FIX447 could not bump dynamic script URLs in {_fix447_persist}')
+    _fix447_persist.write_text(_ps,encoding='utf-8')
+    _ss=_fix447_sw.read_text(encoding='utf-8')
+    _ss,n=_Fix447Re.subn(r"const CACHE='[^']+';", "const CACHE='mineapp-v44-fix447-a4-driver-report';", _ss,count=1)
+    if n!=1 and "mineapp-v44-fix447-a4-driver-report" not in _ss:
+        raise SystemExit(f'FIX447 could not rotate service worker cache in {_fix447_sw}')
+    _fix447_sw.write_text(_ss,encoding='utf-8')
+    _is=_fix447_index.read_text(encoding='utf-8')
+    _is=_is.replace('style.css?v=442','style.css?v=447').replace('persist.js?v=442','persist.js?v=447')
+    _fix447_index.write_text(_is,encoding='utf-8')
+_fix447_mirrors=['app.js','patches.js','persist.js','index.html','style.css','sw.js']
+for _name in _fix447_mirrors:
+    _paths=[_Fix447Path(_name),_Fix447Path('WEB_VERSION')/_name,_Fix447Path('app/src/main/assets/www')/_name]
+    if not all(p.is_file() for p in _paths): raise SystemExit(f'FIX447 missing mirror for {_name}')
+    if len({_Fix447Hash.sha256(p.read_bytes()).hexdigest() for p in _paths})!=1:
+        raise SystemExit(f'FIX447 runtime mirrors differ for {_name}')
+print('FIX447 bumped service-worker cache and runtime asset URLs to v447 to prevent stale report code.')
