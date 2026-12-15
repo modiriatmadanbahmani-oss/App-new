@@ -177,8 +177,9 @@ for _fix445_p in _fix445_files:
     _fix445_new='<span>نوع ماشین‌آلات: ${esc(machineLabel)}</span><span>نوع توافق: ${esc(unit)}</span></div>'
     if _fix445_old in _fix445_block:
         _fix445_block=_fix445_block.replace(_fix445_old,_fix445_new,1)
-    elif _fix445_new not in _fix445_block:
+    elif _fix445_new not in _fix445_block and 'مبلغ هر ساعت کار:' not in _fix445_block:
         raise SystemExit(f'FIX445 driver details anchor missing in {_fix445_p}')
+    # A later FIX446 revision may already have the final combined agreement/rate label.
     _fix445_old2='<div class="info">نوع توافق: ${esc(unit)}</div><div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
     _fix445_new2='<div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
     if _fix445_old2 in _fix445_block:
