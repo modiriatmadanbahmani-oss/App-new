@@ -150,6 +150,9 @@ for _fix444_p in _fix444_files:
             _fix444_block=_fix444_block.replace(_old,_new,1)
         elif _new in _fix444_block:
             pass
+        elif 'مبلغ توافقی هر ساعت کارکرد:' in _old and 'مبلغ توافقی هر ساعت کارکرد:' not in _fix444_block:
+            # FIX446 already moved the hourly amount into driver details and removed it from the work section.
+            pass
         else:
             raise SystemExit(f'FIX444 expected active printer fragment missing in {_fix444_p}: {_old[:90]}')
     _fix444_s=_fix444_s[:_fix444_start]+_fix444_block+_fix444_s[_fix444_end:]
@@ -180,8 +183,9 @@ for _fix445_p in _fix445_files:
     _fix445_new2='<div class="info">مبلغ توافقی هر ساعت کارکرد: ${fa(rate)} تومان</div>'
     if _fix445_old2 in _fix445_block:
         _fix445_block=_fix445_block.replace(_fix445_old2,_fix445_new2,1)
-    elif _fix445_new2 not in _fix445_block:
+    elif _fix445_new2 not in _fix445_block and 'مبلغ توافقی هر ساعت کارکرد:' in _fix445_block:
         raise SystemExit(f'FIX445 work summary anchor missing in {_fix445_p}')
+    # If the row is absent, FIX446 already removed it from the work section as requested.
     _fix445_s=_fix445_s[:_fix445_start]+_fix445_block+_fix445_s[_fix445_end:]
     _fix445_p.write_text(_fix445_s,encoding='utf-8')
 if len({_Fix445Hash.sha256(p.read_bytes()).hexdigest() for p in _fix445_files})!=1:
