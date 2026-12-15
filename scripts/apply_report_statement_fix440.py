@@ -262,7 +262,7 @@ for _fix446_p in _fix446_files:
     for _old,_new in _fix446_css:
         if _old in _fix446_block:
             _fix446_block=_fix446_block.replace(_old,_new,1)
-        elif _new not in _fix446_block:
+        elif _new not in _fix446_block and not (_old.startswith('header{height:20mm') and 'header{height:25mm;background:#19364f;' in _fix446_block):
             raise SystemExit(f'FIX446 A4 compact-layout CSS anchor missing in {_fix446_p}: {_old[:70]}')
 
     _fix446_s=_fix446_s[:_fix446_start]+_fix446_block+_fix446_s[_fix446_end:]
