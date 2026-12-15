@@ -340,3 +340,53 @@ for _fix448_p in _fix448_files:
 if len({_Fix448Hash.sha256(p.read_bytes()).hexdigest() for p in _fix448_files})!=1:
     raise SystemExit('FIX448 Android/web/root runtime mirrors differ')
 print('FIX448 fixed clipped two-line heading and created five ruled payment rows while preserving existing payments.')
+
+
+# FIX449: derive meal deductions exclusively from the selected excavator contract.
+from pathlib import Path as _Fix449Path
+import hashlib as _Fix449Hash
+_fix449_js=[_Fix449Path('app.js'),_Fix449Path('WEB_VERSION/app.js'),_Fix449Path('app/src/main/assets/www/app.js')]
+for _fix449_p in _fix449_js:
+    _fix449_s=_fix449_p.read_text(encoding='utf-8')
+    _fix449_s=_fix449_s.replace("'تایم صبحانه','مدت کسر صبحانه (دقیقه)','تایم ناهار','مدت کسر ناهار (دقیقه)'","'تایم صبحانه','تایم ناهار'")
+    _fix449_repls=[
+      ('<label>تایم صبحانه</label><input name="تایم صبحانه" type="time">','<label>ساعت صرف صبحانه</label><input name="تایم صبحانه" type="time">'),
+      ('<label>هزینه صبحانه به عهده</label><select name="هزینه صبحانه به عهده">','<label>ساعت صبحانه به عهده</label><select name="هزینه صبحانه به عهده">'),
+      ('<label>تایم ناهار</label><input name="تایم ناهار" type="time">','<label>ساعت صرف ناهار</label><input name="تایم ناهار" type="time">'),
+      ('<label>هزینه ناهار به عهده</label><select name="هزینه ناهار به عهده">','<label>ساعت ناهار به عهده</label><select name="هزینه ناهار به عهده">')
+    ]
+    for _old,_new in _fix449_repls:
+        if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+        elif _new not in _fix449_s:raise SystemExit('FIX449 contract label missing in '+str(_fix449_p))
+    _old="breakfast:c['مدت کسر صبحانه (دقیقه)']??c['مدت صبحانه (دقیقه)']??c['کسر صبحانه (دقیقه)']??c['صبحانه (دقیقه)']??c['مدت صبحانه']??c['تایم صبحانه']??0,lunch:c['مدت کسر ناهار (دقیقه)']??c['مدت ناهار (دقیقه)']??c['کسر ناهار (دقیقه)']??c['ناهار (دقیقه)']??c['مدت ناهار']??c['تایم ناهار']??0"
+    _new="breakfast:c['تایم صبحانه']||0,lunch:c['تایم ناهار']||0,breakfastPayer:c['هزینه صبحانه به عهده']||'',lunchPayer:c['هزینه ناهار به عهده']||''"
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 contract meal mapping missing in '+str(_fix449_p))
+    _old="fillDriverWorkDetails(o.dataset.unit||'',o.dataset.breakfast||0,o.dataset.lunch||0)"
+    _new="fillDriverWorkDetails(o.dataset.unit||'',o.dataset.breakfast||0,o.dataset.lunch||0,drivers[workDriver.selectedIndex-1]?.breakfastPayer||'',drivers[workDriver.selectedIndex-1]?.lunchPayer||'')"
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 work-form contract call missing in '+str(_fix449_p))
+    _old="function fillDriverWorkDetails(unit,breakfast=0,lunch=0){"
+    _new="function fillDriverWorkDetails(unit,breakfast=0,lunch=0,breakfastPayer='',lunchPayer=''){"
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 work details signature missing in '+str(_fix449_p))
+    _old='<label style="display:flex;align-items:center;gap:8px"><input name="کسر صبحانه اعمال شود" id="applyBreakfastDeduction" type="checkbox" value="بله" checked> کسر ساعت صبحانه از کارکرد امروز اعمال شود</label>'
+    _new='<input type="hidden" name="کسر صبحانه اعمال شود" id="breakfastDeductionValue"><label style="display:flex;align-items:center;gap:8px"><input id="applyBreakfastDeduction" type="checkbox" disabled> کسر صبحانه از کارکرد (طبق قرارداد)</label>'
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 breakfast control missing in '+str(_fix449_p))
+    _old='<label style="display:flex;align-items:center;gap:8px"><input name="کسر ناهار اعمال شود" id="applyLunchDeduction" type="checkbox" value="بله" checked> کسر ساعت ناهار از کارکرد امروز اعمال شود</label>'
+    _new='<input type="hidden" name="کسر ناهار اعمال شود" id="lunchDeductionValue"><label style="display:flex;align-items:center;gap:8px"><input id="applyLunchDeduction" type="checkbox" disabled> کسر ناهار از کارکرد (طبق قرارداد)</label>'
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 lunch control missing in '+str(_fix449_p))
+    _old=";details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
+    _new=";let _fb=breakfastPayer==='راننده',_fl=lunchPayer==='راننده';let _b=document.getElementById('applyBreakfastDeduction'),_l=document.getElementById('applyLunchDeduction');if(_b)_b.checked=_fb;if(_l)_l.checked=_fl;let _bh=document.getElementById('breakfastDeductionValue'),_lh=document.getElementById('lunchDeductionValue');if(_bh)_bh.value=_fb?'بله':'خیر';if(_lh)_lh.value=_fl?'بله':'خیر';details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 contract payer initialization anchor missing in '+str(_fix449_p))
+    _old="(r['کسر صبحانه اعمال شود']?contractMinutes(r['صبحانه']):0)-(r['کسر ناهار اعمال شود']?contractMinutes(r['ناهار']):0)"
+    _new="(r['کسر صبحانه اعمال شود']==='بله'?contractMinutes(r['صبحانه']):0)-(r['کسر ناهار اعمال شود']==='بله'?contractMinutes(r['ناهار']):0)"
+    if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    elif _new not in _fix449_s:raise SystemExit('FIX449 strict meal calculation missing in '+str(_fix449_p))
+    _fix449_p.write_text(_fix449_s,encoding='utf-8')
+if len({_Fix449Hash.sha256(p.read_bytes()).hexdigest() for p in _fix449_js})!=1:
+    raise SystemExit('FIX449 root/web/android app.js copies diverged')
+print('FIX449 verified: contract payer determines whether meal minutes are deducted from work time and hourly pay.')
