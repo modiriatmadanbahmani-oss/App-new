@@ -234,7 +234,7 @@ for _fix446_p in _fix446_files:
       const paymentRows=_fix446_receiptRows.join('');"""
     if _fix446_old in _fix446_block:
         _fix446_block=_fix446_block.replace(_fix446_old,_fix446_new,1)
-    elif 'const _fix446_receiptRows=' not in _fix446_block:
+    elif 'const _fix446_receiptRows=' not in _fix446_block and 'const _fix448_receiptRows=' not in _fix446_block:
         raise SystemExit(f'FIX446 payment rows anchor missing in {_fix446_p}')
 
     # Compress the A4 layout enough to keep receipts, balance and both signature boxes on the same page.
