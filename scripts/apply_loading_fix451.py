@@ -34,10 +34,11 @@ for p in patches:
  new3="const allRows=records();allRows.forEach((r,i)=>Object.defineProperty(r,'__loadingIndex',{value:i,enumerable:false}));const rows=allRows.filter(r=>{const d=dateKey(r['تاریخ']||r._date);return(!dn||driver(r)===dn)&&(!ds||clean(r['مقصد بارگیری'])===ds)&&(!from||(!!d&&d>=from))&&(!to||(!!d&&d<=to))});"
  if old3 in s:s=s.replace(old3,new3,1)
  elif new3 not in s:raise SystemExit(f'FIX451 report filtered rows anchor missing: {p}')
- anchor="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    const style=document.createElement('style');".replace('@@','$').replace('BT',chr(96))
- insert="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    if(role==='مدیریت'||(window.mineCanEditRecords&&window.mineCanEditRecords())){view.querySelectorAll('.f348-sheet').forEach(sheet=>{const idx=Number(sheet.dataset.recordIndex),row=rows.find(r=>r.__loadingIndex===idx);if(!row)return;const b=document.createElement('button');b.type='button';b.className='f348-edit-loading';b.textContent='ویرایش بارگیری';b.addEventListener('click',()=>window.loadingPage(Number(row.__loadingIndex)));sheet.insertBefore(b,sheet.firstChild);});}\n    const style=document.createElement('style');".replace('@@','$').replace('BT',chr(96))
+ anchor="    const style=document.createElement('style');style.id='f348ReportCss';"
+ insert="    if(role==='مدیریت'||(window.mineCanEditRecords&&window.mineCanEditRecords())){view.querySelectorAll('.f348-sheet').forEach(sheet=>{const idx=Number(sheet.dataset.recordIndex),row=rows.find(r=>r.__loadingIndex===idx);if(!row)return;const b=document.createElement('button');b.type='button';b.className='f348-edit-loading';b.textContent='ویرایش بارگیری';b.addEventListener('click',()=>window.loadingPage(idx));sheet.insertBefore(b,sheet.firstChild);});}\n    const style=document.createElement('style');style.id='f348ReportCss';"
  if anchor in s:s=s.replace(anchor,insert,1)
- elif 'f348-edit-loading' not in s:raise SystemExit(f'FIX451 report edit button insertion anchor missing: {p}')
+ else:raise SystemExit(f'FIX451 report edit button insertion anchor missing: {p}')
+
  if 'f348-edit-loading' in s and 'f348-edit-loading{display:block' not in s:s=s.replace(".f348-sheet{width:210mm;height:297mm;",".f348-edit-loading{display:block;margin:8px auto;padding:9px 18px;border:0;border-radius:7px;background:#d9e7df;color:#173329;font: bold 10pt Tahoma}.f348-sheet{width:210mm;height:297mm;",1)
  p.write_text(s,encoding='utf-8')
 for group,label in [(apps,'app.js'),(patches,'patches.js')]:
