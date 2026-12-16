@@ -18,7 +18,7 @@ for p in JS:
  if oldmap in s:s=s.replace(oldmap,newmap,1)
  elif not (("breakfast:c['مدت کسر صبحانه (دقیقه)']" in s and "lunch:c['مدت کسر ناهار (دقیقه)']" in s) or ("breakfast:c['تایم صبحانه']||0,lunch:c['تایم ناهار']||0,breakfastPayer:c['هزینه صبحانه به عهده']||'',lunchPayer:c['هزینه ناهار به عهده']||''" in s)):raise SystemExit('Driver contract meal mapping anchor missing: '+str(p))
  anchor="function fillDriverWorkDetails(unit,breakfast=0,lunch=0){"
- if anchor not in s:raise SystemExit('fillDriverWorkDetails missing: '+str(p))
+ if anchor not in s and "function fillDriverWorkDetails(unit,breakfast=0,lunch=0,breakfastPayer='',lunchPayer=''){" not in s:raise SystemExit('fillDriverWorkDetails missing: '+str(p))
  helper="function driverFaDigits(v){return String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])}function driverFaDate(){return driverFaDigits(new Date().toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}).replace(/-/g,'/'))}"
  if 'function driverFaDigits(v)' not in s:s=s.replace(anchor,helper+anchor,1)
  s=s.replace("""value="\${new Date().toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})}">""","""value="\${driverFaDate()}">""",1)
