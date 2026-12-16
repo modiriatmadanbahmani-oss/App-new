@@ -380,9 +380,11 @@ for _fix449_p in _fix449_js:
     elif _new not in _fix449_s:raise SystemExit('FIX449 lunch control missing in '+str(_fix449_p))
     _old=";details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
     _new=";let _fb=breakfastPayer==='راننده',_fl=lunchPayer==='راننده';let _b=document.getElementById('applyBreakfastDeduction'),_l=document.getElementById('applyLunchDeduction');if(_b)_b.checked=_fb;if(_l)_l.checked=_fl;let _bh=document.getElementById('breakfastDeductionValue'),_lh=document.getElementById('lunchDeductionValue');if(_bh)_bh.value=_fb?'بله':'خیر';if(_lh)_lh.value=_fl?'بله':'خیر';details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
-    if _new not in _fix449_s:
-        if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
-        else:raise SystemExit('FIX449 contract payer initialization anchor missing in '+str(_fix449_p))
+    if _new in _fix449_s:
+        while _fix449_s.count(_new)>1:_fix449_s=_fix449_s.replace(_new,'',1)
+        _fix449_s=_fix449_s.replace(_old,'',1)
+    elif _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
+    else:raise SystemExit('FIX449 contract payer initialization anchor missing in '+str(_fix449_p))
     _old="(r['کسر صبحانه اعمال شود']?contractMinutes(r['صبحانه']):0)-(r['کسر ناهار اعمال شود']?contractMinutes(r['ناهار']):0)"
     _new="(r['کسر صبحانه اعمال شود']==='بله'?contractMinutes(r['صبحانه']):0)-(r['کسر ناهار اعمال شود']==='بله'?contractMinutes(r['ناهار']):0)"
     if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
