@@ -8,7 +8,7 @@ for p in apps:
  s=s.replace('id="loadLat" placeholder="عرض جغرافیایی" readonly','id="loadLat" placeholder="عرض جغرافیایی"')
  s=s.replace('id="loadLon" placeholder="طول جغرافیایی" readonly','id="loadLon" placeholder="طول جغرافیایی"')
  p.write_text(s,encoding='utf-8')
-plate_old='<label>شماره پلاک کامل</label><input name="plate" value="@@{esc337(p?.plate||\'\')}">'
+plate_old='<label>شماره پلاک کامل</label><input name="plate" value="@@{esc337(p?.plate||\'\')}">'.replace('@@','$')
 plate_new='''<label>شماره پلاک</label><div class="fix451DriverPlate" dir="ltr"><img src="images/iran-plate-template.webp" alt="پلاک ایران"><input name="plateLeft" maxlength="2" inputmode="numeric" placeholder="۱۲" value="@@{esc337(p?.plateLeft||'')}"><select name="plateLetter"><option value="">حرف</option>@@{['الف','ب','پ','ت','ث','ج','د','س','ش','ص','ط','ع','ف','ق','ک','گ','ل','م','ن','و','ه','ی'].map(ch=>BT<option value="@@{ch}" @@{p?.plateLetter===ch?'selected':''}>@@{ch}</option>BT).join('')}</select><input name="plateMiddle" maxlength="3" inputmode="numeric" placeholder="۳۴۵" value="@@{esc337(p?.plateMiddle||'')}"><input name="plateRight" maxlength="2" inputmode="numeric" placeholder="۱۱" value="@@{esc337(p?.plateRight||'')}"></div><input type="hidden" name="plate" value="@@{esc337(p?.plate||'')}">'''.replace('@@','$').replace('BT',chr(96))
 for p in patches:
  s=p.read_text(encoding='utf-8')
@@ -29,7 +29,7 @@ for p in patches:
  new3="const allRows=records();allRows.forEach((r,i)=>Object.defineProperty(r,'__loadingIndex',{value:i,enumerable:false}));const rows=allRows.filter(r=>{const d=dateKey(r['تاریخ']||r._date);return(!dn||driver(r)===dn)&&(!ds||clean(r['مقصد بارگیری'])===ds)&&(!from||(!!d&&d>=from))&&(!to||(!!d&&d<=to))});"
  if old3 in s:s=s.replace(old3,new3,1)
  elif new3 not in s:raise SystemExit(f'FIX451 report filtered rows anchor missing: {p}')
- anchor="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    const style=document.createElement('style');"
+ anchor="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    const style=document.createElement('style');".replace('@@','$').replace('BT',chr(96))
  insert="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    if(role==='مدیریت'||(window.mineCanEditRecords&&window.mineCanEditRecords())){view.querySelectorAll('.f348-sheet').forEach((sheet,i)=>{const row=rows[i];if(!row)return;const b=document.createElement('button');b.type='button';b.className='f348-edit-loading';b.textContent='ویرایش بارگیری';b.addEventListener('click',()=>window.loadingPage(Number(row.__loadingIndex)));sheet.appendChild(b);});}\n    const style=document.createElement('style');".replace('@@','$').replace('BT',chr(96))
  if anchor in s:s=s.replace(anchor,insert,1)
  elif 'f348-edit-loading' not in s:raise SystemExit(f'FIX451 report edit button insertion anchor missing: {p}')
