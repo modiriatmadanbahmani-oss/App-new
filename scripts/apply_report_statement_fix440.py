@@ -378,16 +378,22 @@ for _fix449_p in _fix449_js:
     _new='<input type="hidden" name="کسر ناهار اعمال شود" id="lunchDeductionValue"><label style="display:flex;align-items:center;gap:8px"><input id="applyLunchDeduction" type="checkbox" disabled> کسر ناهار از کارکرد (طبق قرارداد)</label>'
     if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
     elif _new not in _fix449_s:raise SystemExit('FIX449 lunch control missing in '+str(_fix449_p))
-    _old=";details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
-    _new=";let _fb=breakfastPayer==='راننده',_fl=lunchPayer==='راننده';let _b=document.getElementById('applyBreakfastDeduction'),_l=document.getElementById('applyLunchDeduction');if(_b)_b.checked=_fb;if(_l)_l.checked=_fl;let _bh=document.getElementById('breakfastDeductionValue'),_lh=document.getElementById('lunchDeductionValue');if(_bh)_bh.value=_fb?'بله':'خیر';if(_lh)_lh.value=_fl?'بله':'خیر';"
-    import re as _Fix449Re
-    _fix449_core=_new.lstrip(';')
-    _fix449_pattern=_Fix449Re.compile(r'(?:;?'+_Fix449Re.escape(_fix449_core)+r')+')
-    if _fix449_pattern.search(_fix449_s):
-        _fix449_s=_fix449_pattern.sub(lambda m:';'+_fix449_core,_fix449_s,count=1)
-        _fix449_s=_fix449_s.replace(_old,'',1)
-    elif _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
-    else:raise SystemExit('FIX449 contract payer initialization anchor missing in '+str(_fix449_p))
+    _fix449_start=_fix449_s.find('function fillDriverWorkDetails(')
+    _fix449_end=_fix449_s.find('function setupDailyDriverSignature',_fix449_start)
+    if _fix449_start<0 or _fix449_end<0:raise SystemExit('FIX449 driver work form function boundaries missing in '+str(_fix449_p))
+    _fix449_function=r'''function fillDriverWorkDetails(unit,breakfast=0,lunch=0,breakfastPayer='',lunchPayer=''){
+  let details=document.getElementById('workDetails');if(!details)return;
+  details.innerHTML=\`<label>تاریخ شمسی</label><input name="تاریخ" value="\${driverFaDate()}"><label>ساعت شروع کار</label><input name="شروع" type="time" required><label>کسر صبحانه (دقیقه، طبق قرارداد)</label><input name="صبحانه" id="workBreakfastMinutes" type="number" min="0" value="\${contractMinutes(breakfast)}" readonly><input type="hidden" name="کسر صبحانه اعمال شود" id="breakfastDeductionValue"><label style="display:flex;align-items:center;gap:8px"><input id="applyBreakfastDeduction" type="checkbox" disabled> کسر صبحانه از کارکرد (طبق قرارداد)</label><label>کسر ناهار (دقیقه، طبق قرارداد)</label><input name="ناهار" id="workLunchMinutes" type="number" min="0" value="\${contractMinutes(lunch)}" readonly><input type="hidden" name="کسر ناهار اعمال شود" id="lunchDeductionValue"><label style="display:flex;align-items:center;gap:8px"><input id="applyLunchDeduction" type="checkbox" disabled> کسر ناهار از کارکرد (طبق قرارداد)</label><label>توقف تعمیرات (دقیقه)</label><input name="تعمیر" type="number" min="0" value="0"><label>کسر تخلف (دقیقه)</label><input name="جریمه" type="number" min="0" value="0"><label>ساعت پایان کار</label><input name="پایان" type="time" required><label>کارکرد خالص روز (ساعت و دقیقه)</label><input name="کارکرد خالص" id="workNet" readonly><input type="hidden" name="کارکرد خالص (دقیقه)" id="workNetMinutes"><label>مبلغ کارکرد برآوردی (تومان)</label><input name="مبلغ کارکرد برآوردی" id="workPayValue" readonly><label>مرخصی / توضیحات</label><textarea name="مرخصی"></textarea><label>امضاء روزانه راننده (با لمس صفحه)</label><canvas id="dailyDriverSignature" width="900" height="240" style="width:100%;height:180px;background:#fff;border:2px solid #777;border-radius:8px;touch-action:none"></canvas><input type="hidden" name="امضاء روزانه راننده" id="dailyDriverSignatureData"><button type="button" onclick="clearDailyDriverSignature()">پاک کردن امضاء</button><label>یادداشت</label><textarea name="توضیحات"></textarea>\`;
+  const deductBreakfast=breakfastPayer==='راننده',deductLunch=lunchPayer==='راننده';
+  const breakfastToggle=document.getElementById('applyBreakfastDeduction'),lunchToggle=document.getElementById('applyLunchDeduction');
+  if(breakfastToggle)breakfastToggle.checked=deductBreakfast;if(lunchToggle)lunchToggle.checked=deductLunch;
+  const breakfastValue=document.getElementById('breakfastDeductionValue'),lunchValue=document.getElementById('lunchDeductionValue');
+  if(breakfastValue)breakfastValue.value=deductBreakfast?'بله':'خیر';if(lunchValue)lunchValue.value=deductLunch?'بله':'خیر';
+  setupDailyDriverSignature();
+  details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));
+}
+'''
+    _fix449_s=_fix449_s[:_fix449_start]+_fix449_function+_fix449_s[_fix449_end:]
     _old="(r['کسر صبحانه اعمال شود']?contractMinutes(r['صبحانه']):0)-(r['کسر ناهار اعمال شود']?contractMinutes(r['ناهار']):0)"
     _new="(r['کسر صبحانه اعمال شود']==='بله'?contractMinutes(r['صبحانه']):0)-(r['کسر ناهار اعمال شود']==='بله'?contractMinutes(r['ناهار']):0)"
     if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
