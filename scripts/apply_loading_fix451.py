@@ -38,6 +38,8 @@ for p in patches:
  insert="    if(role==='مدیریت'||(window.mineCanEditRecords&&window.mineCanEditRecords())){view.querySelectorAll('.f348-sheet').forEach(sheet=>{const idx=Number(sheet.dataset.recordIndex),row=rows.find(r=>r.__loadingIndex===idx);if(!row)return;const b=document.createElement('button');b.type='button';b.className='f348-edit-loading';b.textContent='ویرایش بارگیری';b.addEventListener('click',()=>window.loadingPage(idx));sheet.insertBefore(b,sheet.firstChild);});}\n    const style=document.createElement('style');style.id='f348ReportCss';"
  if anchor in s:s=s.replace(anchor,insert,1)
  else:raise SystemExit(f'FIX451 report edit button insertion anchor missing: {p}')
+ legacy_edit="    if(role==='مدیریت'||(window.mineCanEditRecords&&window.mineCanEditRecords())){view.querySelectorAll('.f348-sheet').forEach((sheet,i)=>{const row=rows[i];if(!row)return;const b=document.createElement('button');b.type='button';b.className='f348-edit-loading';b.textContent='ویرایش بارگیری';b.addEventListener('click',()=>window.loadingPage(Number(row.__loadingIndex)));sheet.appendChild(b);});}\n"
+ if legacy_edit in s:s=s.replace(legacy_edit,'',1)
 
  if 'f348-edit-loading' in s and 'f348-edit-loading{display:block' not in s:s=s.replace(".f348-sheet{width:210mm;height:297mm;",".f348-edit-loading{display:block;margin:8px auto;padding:9px 18px;border:0;border-radius:7px;background:#d9e7df;color:#173329;font: bold 10pt Tahoma}.f348-sheet{width:210mm;height:297mm;",1)
  p.write_text(s,encoding='utf-8')
