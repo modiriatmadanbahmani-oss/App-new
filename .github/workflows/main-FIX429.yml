@@ -21,6 +21,7 @@ on:
       - 'scripts/apply_driver_work_fix438.py'
       - 'scripts/apply_report_statement_fix440.py'
       - 'scripts/apply_loading_fix450.py'
+      - 'scripts/apply_loading_fix451.py'
 
 permissions:
   contents: write
@@ -89,6 +90,9 @@ jobs:
 
       - name: Apply FIX450 optional weighbridge weights and persistent driver lookup
         run: python3 scripts/apply_loading_fix450.py
+
+      - name: Apply FIX451 Iranian plate, loading record edit and editable GPS
+        run: python3 scripts/apply_loading_fix451.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
