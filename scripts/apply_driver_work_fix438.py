@@ -16,7 +16,7 @@ for p in JS:
  oldmap="breakfast:c['صبحانه']||c['تایم صبحانه']||c['صبحانه (دقیقه)']||0,lunch:c['تایم ناهار']||c['ناهار']||0"
  newmap="breakfast:c['مدت کسر صبحانه (دقیقه)']??c['مدت صبحانه (دقیقه)']??c['کسر صبحانه (دقیقه)']??c['صبحانه (دقیقه)']??c['مدت صبحانه']??0,lunch:c['مدت کسر ناهار (دقیقه)']??c['مدت ناهار (دقیقه)']??c['کسر ناهار (دقیقه)']??c['ناهار (دقیقه)']??c['مدت ناهار']??0"
  if oldmap in s:s=s.replace(oldmap,newmap,1)
- elif not ("breakfast:c['مدت کسر صبحانه (دقیقه)']" in s and "lunch:c['مدت کسر ناهار (دقیقه)']" in s):raise SystemExit('Driver contract meal mapping anchor missing: '+str(p))
+ elif not (("breakfast:c['مدت کسر صبحانه (دقیقه)']" in s and "lunch:c['مدت کسر ناهار (دقیقه)']" in s) or ("breakfast:c['تایم صبحانه']||0,lunch:c['تایم ناهار']||0,breakfastPayer:c['هزینه صبحانه به عهده']||'',lunchPayer:c['هزینه ناهار به عهده']||''" in s)):raise SystemExit('Driver contract meal mapping anchor missing: '+str(p))
  anchor="function fillDriverWorkDetails(unit,breakfast=0,lunch=0){"
  if anchor not in s:raise SystemExit('fillDriverWorkDetails missing: '+str(p))
  helper="function driverFaDigits(v){return String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)])}function driverFaDate(){return driverFaDigits(new Date().toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}).replace(/-/g,'/'))}"
