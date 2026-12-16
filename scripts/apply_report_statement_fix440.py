@@ -379,7 +379,7 @@ for _fix449_p in _fix449_js:
     if _old in _fix449_s:_fix449_s=_fix449_s.replace(_old,_new,1)
     elif _new not in _fix449_s:raise SystemExit('FIX449 lunch control missing in '+str(_fix449_p))
     _old=";details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
-    _new=";let _fb=breakfastPayer==='راننده',_fl=lunchPayer==='راننده';let _b=document.getElementById('applyBreakfastDeduction'),_l=document.getElementById('applyLunchDeduction');if(_b)_b.checked=_fb;if(_l)_l.checked=_fl;let _bh=document.getElementById('breakfastDeductionValue'),_lh=document.getElementById('lunchDeductionValue');if(_bh)_bh.value=_fb?'بله':'خیر';if(_lh)_lh.value=_fl?'بله':'خیر';details.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>calcWorkTime()));"
+    _new=";let _fb=breakfastPayer==='راننده',_fl=lunchPayer==='راننده';let _b=document.getElementById('applyBreakfastDeduction'),_l=document.getElementById('applyLunchDeduction');if(_b)_b.checked=_fb;if(_l)_l.checked=_fl;let _bh=document.getElementById('breakfastDeductionValue'),_lh=document.getElementById('lunchDeductionValue');if(_bh)_bh.value=_fb?'بله':'خیر';if(_lh)_lh.value=_fl?'بله':'خیر';"
     import re as _Fix449Re
     _fix449_pattern=_Fix449Re.compile(r'(?:'+_Fix449Re.escape(_new)+r')+')
     if _fix449_pattern.search(_fix449_s):
