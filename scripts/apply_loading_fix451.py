@@ -1,0 +1,41 @@
+from pathlib import Path
+import hashlib
+root=Path('.')
+apps=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
+patches=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
+for p in apps:
+ s=p.read_text(encoding='utf-8')
+ s=s.replace('id="loadLat" placeholder="عرض جغرافیایی" readonly','id="loadLat" placeholder="عرض جغرافیایی"')
+ s=s.replace('id="loadLon" placeholder="طول جغرافیایی" readonly','id="loadLon" placeholder="طول جغرافیایی"')
+ p.write_text(s,encoding='utf-8')
+plate_old='<label>شماره پلاک کامل</label><input name="plate" value="@@{esc337(p?.plate||\'\')}">'
+plate_new='''<label>شماره پلاک</label><div class="fix451DriverPlate" dir="ltr"><img src="images/iran-plate-template.webp" alt="پلاک ایران"><input name="plateLeft" maxlength="2" inputmode="numeric" placeholder="۱۲" value="@@{esc337(p?.plateLeft||'')}"><select name="plateLetter"><option value="">حرف</option>@@{['الف','ب','پ','ت','ث','ج','د','س','ش','ص','ط','ع','ف','ق','ک','گ','ل','م','ن','و','ه','ی'].map(ch=>BT<option value="@@{ch}" @@{p?.plateLetter===ch?'selected':''}>@@{ch}</option>BT).join('')}</select><input name="plateMiddle" maxlength="3" inputmode="numeric" placeholder="۳۴۵" value="@@{esc337(p?.plateMiddle||'')}"><input name="plateRight" maxlength="2" inputmode="numeric" placeholder="۱۱" value="@@{esc337(p?.plateRight||'')}"></div><input type="hidden" name="plate" value="@@{esc337(p?.plate||'')}">'''.replace('@@','$').replace('BT',chr(96))
+for p in patches:
+ s=p.read_text(encoding='utf-8')
+ if plate_old in s:s=s.replace(plate_old,plate_new,1)
+ elif plate_new not in s:raise SystemExit(f'FIX451 driver plate form anchor missing: {p}')
+ old="const f=document.getElementById('fix337DriverForm');if(f){f.addEventListener('submit',e=>{"
+ new="const f=document.getElementById('fix337DriverForm');if(f){const syncPlate=()=>{const v=[f.elements.plateLeft.value.trim(),f.elements.plateLetter.value,f.elements.plateMiddle.value.trim(),f.elements.plateRight.value.trim()].filter(Boolean).join(' ');f.elements.plate.value=v;};['plateLeft','plateLetter','plateMiddle','plateRight'].forEach(n=>{f.elements[n].addEventListener('input',syncPlate);f.elements[n].addEventListener('change',syncPlate)});syncPlate();f.addEventListener('submit',e=>{"
+ if old in s:s=s.replace(old,new,1)
+ elif new not in s:raise SystemExit(f'FIX451 driver plate sync anchor missing: {p}')
+ old2="const plateText=String(d.get('plate')||'').trim(),parts=window.parseIranPlateFix339?window.parseIranPlateFix339(plateText):[];all[key337(name)]={...(all[key337(name)]||{}),name,phone:String(d.get('phone')||'').trim(),vehicle:String(d.get('vehicle')||'').trim(),plate:plateText,plateLeft:parts[0]||'',plateLetter:parts[1]||'',plateMiddle:parts[2]||'',plateRight:parts[3]||''};"
+ new2="const plateText=String(d.get('plate')||'').trim(),parts=[String(d.get('plateLeft')||'').trim(),String(d.get('plateLetter')||''),String(d.get('plateMiddle')||'').trim(),String(d.get('plateRight')||'').trim()];all[key337(name)]={...(all[key337(name)]||{}),name,phone:String(d.get('phone')||'').trim(),vehicle:String(d.get('vehicle')||'').trim(),plate:plateText,plateLeft:parts[0],plateLetter:parts[1],plateMiddle:parts[2],plateRight:parts[3]};"
+ if old2 in s:s=s.replace(old2,new2,1)
+ elif new2 not in s:raise SystemExit(f'FIX451 driver plate save anchor missing: {p}')
+ css_anchor="const css=document.createElement('style');css.id='f348Css';"
+ css_add="const fix451PlateCss=document.createElement('style');fix451PlateCss.id='fix451DriverPlateCss';fix451PlateCss.textContent='.fix451DriverPlate{position:relative;width:min(100%,430px);aspect-ratio:750/221;margin:8px auto}.fix451DriverPlate img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.fix451DriverPlate input,.fix451DriverPlate select{position:absolute;top:24%;height:52%;border:0;background:transparent;text-align:center;font:bold clamp(14px,4vw,25px) Tahoma;color:#111;min-width:0;padding:0}.fix451DriverPlate input[name=plateLeft]{left:17%;width:14%}.fix451DriverPlate select[name=plateLetter]{left:32%;width:18%}.fix451DriverPlate input[name=plateMiddle]{left:53%;width:20%}.fix451DriverPlate input[name=plateRight]{left:80%;width:11%;top:30%;height:42%;font-size:clamp(10px,2.5vw,17px)}.fix451DriverPlate input::placeholder{color:#777}.fix451DriverPlate select{appearance:none}.fix451DriverPlate+input[type=hidden]{display:none}';if(!document.getElementById(fix451PlateCss.id))document.head.appendChild(fix451PlateCss);\n  "
+ if css_anchor in s and 'fix451DriverPlateCss' not in s:s=s.replace(css_anchor,css_add+css_anchor,1)
+ old3="const rows=records().filter(r=>{const d=dateKey(r['تاریخ']||r._date);return(!dn||driver(r)===dn)&&(!ds||clean(r['مقصد بارگیری'])===ds)&&(!from||(!!d&&d>=from))&&(!to||(!!d&&d<=to))});"
+ new3="const allRows=records();allRows.forEach((r,i)=>Object.defineProperty(r,'__loadingIndex',{value:i,enumerable:false}));const rows=allRows.filter(r=>{const d=dateKey(r['تاریخ']||r._date);return(!dn||driver(r)===dn)&&(!ds||clean(r['مقصد بارگیری'])===ds)&&(!from||(!!d&&d>=from))&&(!to||(!!d&&d<=to))});"
+ if old3 in s:s=s.replace(old3,new3,1)
+ elif new3 not in s:raise SystemExit(f'FIX451 report filtered rows anchor missing: {p}')
+ anchor="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    const style=document.createElement('style');"
+ insert="<div id=\"f348ReportContent\">@@{folders||'<p>گزارشی برای فیلترهای انتخاب‌شده پیدا نشد.</p>'}</div></div>BT;\n    if(role==='مدیریت'||(window.mineCanEditRecords&&window.mineCanEditRecords())){view.querySelectorAll('.f348-sheet').forEach((sheet,i)=>{const row=rows[i];if(!row)return;const b=document.createElement('button');b.type='button';b.className='f348-edit-loading';b.textContent='ویرایش بارگیری';b.addEventListener('click',()=>window.loadingPage(Number(row.__loadingIndex)));sheet.appendChild(b);});}\n    const style=document.createElement('style');".replace('@@','$').replace('BT',chr(96))
+ if anchor in s:s=s.replace(anchor,insert,1)
+ elif 'f348-edit-loading' not in s:raise SystemExit(f'FIX451 report edit button insertion anchor missing: {p}')
+ if 'f348-edit-loading' in s and 'f348-edit-loading{display:block' not in s:s=s.replace(".f348-sheet{width:210mm;height:297mm;",".f348-edit-loading{display:block;margin:8px auto;padding:9px 18px;border:0;border-radius:7px;background:#d9e7df;color:#173329;font: bold 10pt Tahoma}.f348-sheet{width:210mm;height:297mm;",1)
+ p.write_text(s,encoding='utf-8')
+for group,label in [(apps,'app.js'),(patches,'patches.js')]:
+ hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in group]
+ if len(set(hashes))!=1:raise SystemExit(f'FIX451 {label} runtime copies are not identical: {hashes}')
+print('FIX451 applied: visual Iranian plate, loading record edit actions, editable GPS.')
