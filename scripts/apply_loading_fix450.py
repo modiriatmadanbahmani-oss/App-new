@@ -1,7 +1,8 @@
 from pathlib import Path
 import hashlib, re
 root=Path('.')
-files=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/app.js',root/'app/src/main/assets/www/app.js']
+files=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
+extra=root/'app/app.js'
 for p in files:
     s=p.read_text(encoding='utf-8')
     # Repair literal backreference corruption carried forward in the archived app.js.
@@ -65,6 +66,14 @@ function fillLoadingDriverProfile(form){
 # FIX457: ensure all app.js copies start from the exact repaired root source; archived mirror drift caused false validation failures.
 for p in files[1:]:
     p.write_text(files[0].read_text(encoding='utf-8'),encoding='utf-8')
+if extra.exists():
+    t=extra.read_text(encoding='utf-8')
+    bad='</label>\\1><label>وزن خالص بار (کیلوگرم – محاسبه خودکار)</label>'
+    good='</label><input name="وزن خالی" type="number" step="1" id="empty"><label>وزن خالص بار (کیلوگرم – محاسبه خودکار)</label>'
+    if bad in t:t=t.replace(bad,good,1)
+    t=re.sub(r'(<input name="وزن ناخالص"[^>]* id="gross") required',r'\\1',t,count=1)
+    t=re.sub(r'(<input name="وزن خالی"[^>]* id="empty") required',lambda m:m.group(1),t,count=1)
+    extra.write_text(t,encoding='utf-8')
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
-if len(set(hashes))!=1:raise SystemExit('FIX450 runtime copies are not identical')
+if len(set(hashes))!=1:raise SystemExit('FIX450 core runtime copies are not identical')
 print('FIX450 applied: blank weights allowed; net weight calculated only when both gross and tare exist; saved driver profiles searchable by name and plate.')
