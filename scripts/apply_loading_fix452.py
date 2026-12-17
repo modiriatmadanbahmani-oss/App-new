@@ -58,7 +58,7 @@ block=r"""
 })();
 """
 if marker in s:
- s=re.sub(re.escape(marker)+r'.*?\\}\\)\\(\\);',block.strip(),s,count=1,flags=re.S)
+ start=s.index(marker);end=s.index('})();',start)+4;s=s[:start]+block.strip()+s[end:]
  if marker not in s or 'همین‌جا روی «انتخاب فایل»' not in s:raise SystemExit('FIX452 photo handler replacement failed')
 else:s+=block
 patch.write_text(s,encoding='utf-8')
