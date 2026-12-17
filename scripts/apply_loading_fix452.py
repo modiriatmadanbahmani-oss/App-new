@@ -1,0 +1,66 @@
+from pathlib import Path
+import re, hashlib
+root=Path('.')
+paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
+for p in paths:
+ s=p.read_text(encoding='utf-8')
+ old="const max=800,scale=Math.min(1,max/im.width,max/im.height)"
+ new="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?720:800,scale=Math.min(1,max/im.width,max/im.height)"
+ if old in s:
+  s=s.replace(old,new,1)
+ elif new not in s:
+  raise SystemExit(f'FIX452 image resize anchor missing in {p}')
+ oldq="resolve(c.toDataURL('image/jpeg',.55))"
+ newq="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.42:.55))"
+ if oldq in s:s=s.replace(oldq,newq,1)
+ elif newq not in s:raise SystemExit(f'FIX452 image quality anchor missing in {p}')
+ p.write_text(s,encoding='utf-8')
+patch=root/'patches.js'
+s=patch.read_text(encoding='utf-8')
+marker='/* FIX452: loading photo reselect/reset and compact image storage. */'
+block=r"""
+/* FIX452: loading photo reselect/reset and compact image storage. */
+(function fix452LoadingPhotoReselect(){
+ if(window.__fix452LoadingPhoto)return;window.__fix452LoadingPhoto=true;
+ const bind=()=>{
+  const f=document.getElementById('loadingForm315')||document.getElementById('loadingForm');if(!f)return;
+  f.querySelectorAll('input[type=file]').forEach(input=>{
+   const row=input.closest('.loadingPhotoRow,[data-loading-photo]');if(!row||input.dataset.fix452)return;input.dataset.fix452='1';
+   const status=row.querySelector('[data-loading-preview],.loadingPhotoStatus');
+   input.addEventListener('change',()=>{
+    if(!input.files||!input.files[0])return;
+    row.dataset.remove='0';row.dataset.photoRemoved='0';
+    const b=row.querySelector('.loadingPhotoDelete');if(b){b.disabled=false;b.textContent='حذف';}
+    if(status){status.textContent='عکس جدید انتخاب شد: '+input.files[0].name;status.style.display='block';}
+   });
+  });
+ };
+ const root=document.getElementById('view');
+ if(root&&window.MutationObserver)new MutationObserver(bind).observe(root,{childList:true,subtree:true});
+ bind();
+ const old=window.clearLoadingPhoto;
+ window.clearLoadingPhoto=function(button){
+  const row=button&&button.closest('.loadingPhotoRow,[data-loading-photo]');if(!row)return;
+  const input=row.querySelector('input[type=file]'),status=row.querySelector('[data-loading-preview],.loadingPhotoStatus');
+  if(input)input.value='';
+  row.dataset.remove='1';row.dataset.photoRemoved='1';
+  if(status){status.textContent='عکس قبلی حذف شد؛ برای انتخاب عکس جدید، دکمه انتخاب فایل را بزنید.';status.style.display='block';}
+  if(button){button.disabled=false;button.textContent='حذف عکس';}
+  if(typeof appToast==='function')appToast('عکس از فرم حذف شد؛ می‌توانید عکس دیگری انتخاب کنید');
+  if(typeof old==='function'&&button===undefined)old(button);
+ };
+ window.fix452ResetLoadingPhoto=function(input){
+  const row=input&&input.closest('.loadingPhotoRow,[data-loading-photo]');if(!row)return;
+  row.dataset.remove='0';row.dataset.photoRemoved='0';
+ };
+})();
+"""
+if marker not in s:s+=block
+else:
+ if block.strip() not in s:raise SystemExit('FIX452 marker exists but block differs')
+patch.write_text(s,encoding='utf-8')
+for p in paths+[patch]:
+ pass
+hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths+[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']]
+if len(set(hashes))!=1:raise SystemExit('FIX452 runtime JS mirrors are not synchronized')
+print('FIX452: loading image dimensions/quality reduced; deleting photos leaves file input available for immediate reselection.')
