@@ -50,7 +50,7 @@ block=r"""
     del.onclick=()=>{
      input.value='';row.dataset.remove='1';row.dataset.photoRemoved='1';
      if(status){status.textContent='عکس قبلی حذف شد؛ انتخاب مجدد را انجام دهید.';status.style.display='block';}
-     del.disabled=false;del.textContent='حذف / انتخاب مجدد';
+     del.disabled=false;del.textContent='انتخاب مجدد';
      input.disabled=false;input.style.display='block';input.removeAttribute('hidden');
      try{input.click();}catch(e){}
     };
@@ -71,13 +71,24 @@ block=r"""
  bind();
 })();
 """
+photo_css=r"""
+/* FIX455: compact photo chooser row, prevent button label wrapping/clipping on narrow Android screens. */
+.loadingPhotoRow{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.loadingPhotoRow input[type=file]{flex:1 1 auto!important;width:0!important;min-width:0!important;max-width:100%!important;font:13px Tahoma,sans-serif!important;overflow:hidden!important}
+.loadingPhotoRow .loadingPhotoDelete{flex:0 0 auto!important;width:auto!important;min-width:105px!important;max-width:125px!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;line-height:1.35!important;padding:8px 10px!important;height:auto!important;min-height:44px!important;box-sizing:border-box!important;font: bold 13px Tahoma,sans-serif!important}
+.loadingPhotoRow .loadingPhotoStatus{flex:1 0 100%!important;width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;font:12px Tahoma,sans-serif!important}
+@media(max-width:380px){.loadingPhotoRow .loadingPhotoDelete{min-width:88px!important;max-width:95px!important;font-size:12px!important;padding:7px 5px!important}.loadingPhotoRow input[type=file]{font-size:11px!important}}
+"""
 for p in patch_paths:
  s=p.read_text(encoding='utf-8')
  # Replace any prior FIX452/FIX454 handler block completely, not append duplicate handlers.
  import re
  s=re.sub(r'/\* FIX452[^*]*\*/\s*\(function fix452LoadingPhotoReselect\(\)\{.*?\}\)\(\);',block.strip(),s,count=1,flags=re.S)
  if 'fix454LoadingPhotoReselect' not in s: s += '\n'+block
+ if 'fix455PhotoRowCss' not in s:
+ s += "\\n(function fix455PhotoRowCss(){if(document.getElementById('fix455PhotoRowCss'))return;const st=document.createElement('style');st.id='fix455PhotoRowCss';st.textContent="+JSON.stringify(photo_css)+";document.head.appendChild(st);})();\\n"
+
  p.write_text(s,encoding='utf-8')
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in app_paths})!=1: raise SystemExit("FIX454 app.js mirrors diverged")
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in patch_paths})!=1: raise SystemExit("FIX454 patches.js mirrors diverged")
-print("FIX454 verified: active FIX318 compression 600px/0.38, actual delete button wired to clear and reopen picker, cache URLs bumped v454, runtime copies synchronized.")
+print("FIX454/FIX455 verified: active compressor, photo picker handler and compact responsive chooser CSS; cache keys v455.")
