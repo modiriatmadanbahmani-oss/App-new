@@ -68,12 +68,12 @@ for p in styles:
 # Force a fresh stylesheet, scripts and service-worker cache in Android WebView.
 for p in index_files:
     s = p.read_text(encoding="utf-8")
-    s = re.sub(r"(style\\.css\\?v=)\\d+", r"\\g<1>462", s)
+    s = re.sub(r"(style\.css\?v=)\d+", r"\g<1>462", s)
     p.write_text(s, encoding="utf-8")
 for p in persist_files:
     s = p.read_text(encoding="utf-8")
     for name in ("app.js", "patches.js", "fix429-route.js"):
-        s = re.sub(r"(" + re.escape(name) + r r"\\?v=)\\d+", r"\\g<1>462", s)
+        s = re.sub(r"(" + re.escape(name) + r"\?v=)\d+", r"\g<1>462", s)
     p.write_text(s, encoding="utf-8")
 for p in sw_files:
     s = p.read_text(encoding="utf-8")
