@@ -1,5 +1,5 @@
 name: Build signed MineManagement APK — stable FIX463 single plate
-# Rebuild after making FIX451 driver-plate matching using a triple-quoted regular expression for the actual template markup.
+# Rebuild after making FIX451 driver-plate matching using a tolerant plate-input matcher that accepts both legacy and current field labels.
 
 on:
   workflow_dispatch:
