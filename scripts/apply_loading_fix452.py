@@ -24,6 +24,31 @@ newq="let result=c.toDataURL('image/jpeg',0.38);"
 if oldq in seg: seg=seg.replace(oldq,newq,1)
 elif newq not in seg: raise SystemExit("FIX454: active JPEG quality setting not recognized")
 s=s[:start]+seg+s[end:]
+# FIX456: require fresh GPS fix and reject poor-accuracy readings instead of accepting recent network/passive last-known coordinates.
+java_path=root/'app/src/main/java/ir/minemanagement/app/MainActivity.java'
+if java_path.exists():
+ j=java_path.read_text(encoding='utf-8')
+ shortcut="""      Location best=null;
+      for(String provider:new String[]{LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER,LocationManager.PASSIVE_PROVIDER}){
+        try{if(lm.isProviderEnabled(provider)){Location l=lm.getLastKnownLocation(provider);if(l!=null&&(best==null||l.getTime()>best.getTime()))best=l;}}catch(Exception ignored){}
+      }
+      if(best!=null && System.currentTimeMillis()-best.getTime()<120000){
+        sendNativeLocation(best);return;
+      }
+"""
+ if shortcut in j:j=j.replace(shortcut,"      // FIX456: don't return stale/coarse last-known location; wait for a fresh provider fix.\n",1)
+ old="""        @Override public void onLocationChanged(Location l){if(finished.compareAndSet(false,true)){try{lm.removeUpdates(this);}catch(Exception ignored){}handler.removeCallbacksAndMessages(null);sendNativeLocation(l);}}
+"""
+ new="""        @Override public void onLocationChanged(Location l){
+          if(l==null||!l.hasAccuracy()||l.getAccuracy()>25f)return;
+          if(finished.compareAndSet(false,true)){try{lm.removeUpdates(this);}catch(Exception ignored){}handler.removeCallbacksAndMessages(null);sendNativeLocation(l);}
+        }
+"""
+ if old in j:j=j.replace(old,new,1)
+ elif new not in j:raise SystemExit("FIX456 native LocationListener anchor missing")
+ if "FIX456: don't return stale/coarse last-known location" not in j:raise SystemExit("FIX456 last-known shortcut did not update")
+ java_path.write_text(j,encoding='utf-8')
+else:raise SystemExit("FIX456 MainActivity.java missing")
 base.write_text(s,encoding='utf-8')
 for p in app_paths[1:]: p.write_text(s,encoding='utf-8')
 # Invalidate the persisted service worker and bundle URLs so WebView doesn't continue loading cached v447 JS.
