@@ -17,12 +17,23 @@ for p in paths[:1]:
   if endq<2:raise SystemExit(f'FIX452 image quality close missing in {p}')
   s=s[:startq]+newq+s[endq:]
  elif newq not in s:raise SystemExit(f'FIX452 image quality anchor missing in {p}')
+ # FIX454: patch the ACTUAL active attachment compressor, which FIX318 replaces fileInputsToData with.
+ active="async function fix318CompressImage(data){"
+ pos=s.find(active)
+ if pos<0:raise SystemExit(f'FIX454 active FIX318 compressor missing in {p}')
+ end=s.find("  fileInputsToData=async function(form){",pos)
+ if end<0:raise SystemExit(f'FIX454 active fileInputsToData wrapper missing in {p}')
+ segment=s[pos:end]
+ segment=segment.replace("const max=1280,scale=Math.min(1,max/im.naturalWidth,max/im.naturalHeight);","const max=600,scale=Math.min(1,max/im.naturalWidth,max/im.naturalHeight);",1)
+ segment=segment.replace("let result=c.toDataURL('image/jpeg',0.72);","let result=c.toDataURL('image/jpeg',0.38);",1)
+ if "const max=600" not in segment or "toDataURL('image/jpeg',0.38)" not in segment:raise SystemExit(f'FIX454 compressor edits failed in {p}')
+ s=s[:pos]+segment+s[end:]
  p.write_text(s,encoding='utf-8')
 for mirror in paths[1:]:mirror.write_text(paths[0].read_text(encoding='utf-8'),encoding='utf-8')
 patches=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 patch=patches[0]
 s=patch.read_text(encoding='utf-8')
-marker='/* FIX452: loading photo reselect/reset and compact image storage. */'
+marker='/* FIX452/FIX454: active FIX318 photo compressor and real delete/reselect handler. */'
 block=r"""
 /* FIX452: loading photo reselect/reset and compact image storage. */
 (function fix452LoadingPhotoReselect(){
@@ -32,6 +43,18 @@ block=r"""
   f.querySelectorAll('input[type=file]').forEach(input=>{
    const row=input.closest('.loadingPhotoRow,[data-loading-photo]');if(!row||input.dataset.fix452)return;input.dataset.fix452='1';
    const status=row.querySelector('[data-loading-preview],.loadingPhotoStatus');
+   const del=row.querySelector('.loadingPhotoDelete');
+   if(del&&!del.dataset.fix454Delete){
+    del.dataset.fix454Delete='1';
+    del.onclick=()=>{
+     input.value='';row.dataset.remove='1';row.dataset.photoRemoved='1';
+     if(status){status.textContent='عکس قبلی حذف شد؛ انتخاب مجدد را انجام دهید.';status.style.display='block';}
+     del.disabled=false;del.textContent='حذف / انتخاب مجدد';
+     input.disabled=false;input.style.display='block';input.removeAttribute('hidden');
+     try{input.click();}catch(e){}
+    };
+   }
+
    input.addEventListener('change',()=>{
     if(!input.files||!input.files[0])return;
     row.dataset.remove='0';row.dataset.photoRemoved='0';
