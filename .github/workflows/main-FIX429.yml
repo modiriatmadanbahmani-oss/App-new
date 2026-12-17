@@ -23,6 +23,7 @@ on:
       - 'scripts/apply_loading_fix450.py'
       - 'scripts/apply_loading_fix451.py'
       - 'scripts/apply_loading_fix452.py'
+      - 'scripts/apply_loading_fix459.py'
 
 permissions:
   contents: write
@@ -97,6 +98,9 @@ jobs:
 
       - name: Repair loading photo reselection and reduce image storage (FIX452)
         run: python3 scripts/apply_loading_fix452.py
+
+      - name: Stack loading form, format GPS as DMS and correct plate-box entry (FIX459)
+        run: python3 scripts/apply_loading_fix459.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
