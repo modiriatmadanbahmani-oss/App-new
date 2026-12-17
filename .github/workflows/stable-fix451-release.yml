@@ -1,5 +1,5 @@
 name: Build signed MineManagement APK — stable FIX463 single plate
-# Rebuild after making FIX451 driver-plate matching using a tolerant plate-input matcher that accepts both legacy and current field labels.
+# Rebuild after making FIX451 driver-plate matching selecting the canonical runtime copy before applying the plate UI patch.
 
 on:
   workflow_dispatch:
