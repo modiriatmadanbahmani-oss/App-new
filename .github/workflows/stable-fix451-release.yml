@@ -1,5 +1,5 @@
 name: Build signed MineManagement APK — stable FIX463 single plate
-# Rebuild after correcting Python quoting in the FIX451 plate patch.
+# Rebuild after making FIX451 driver-plate matching tolerant to the actual template markup.
 
 on:
   workflow_dispatch:
