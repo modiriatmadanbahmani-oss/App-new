@@ -1,0 +1,129 @@
+name: Recovery release 25.307
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/recovery-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract release source
+        run: |
+          set -euo pipefail
+          test -s Modiriat_Madan_FIX430_ReleaseReady.zip
+          unzip -oq Modiriat_Madan_FIX430_ReleaseReady.zip -d .
+          git checkout -- scripts .github
+          test -s app/build.gradle
+          test -s app/src/main/assets/www/app.js
+      - name: Apply source refinements and recovery patch
+        run: |
+          set -uo pipefail
+          failures=0
+          run_patch(){ echo "---- $1"; if python3 "$1"; then echo "PASS $1"; else echo "WARN $1 failed"; failures=$((failures+1)); fi; }
+          run_patch scripts/apply_fix431.py
+          run_patch scripts/apply_driver_work_fix.py
+          run_patch scripts/apply_fix436.py
+          run_patch scripts/apply_employee_module_fix.py
+          run_patch scripts/apply_personnel_refinements.py
+          run_patch scripts/fix_engineer_text_and_document_fields.py
+          run_patch scripts/apply_fuel_module_fix.py
+          if [ -f scripts/apply_sample_vein_module.py.gz.b64 ]; then
+            if base64 --decode scripts/apply_sample_vein_module.py.gz.b64 | gzip -d > scripts/apply_sample_vein_module.py; then run_patch scripts/apply_sample_vein_module.py; fi
+          fi
+          run_patch scripts/fix_sample_preview_print_layout.py
+          run_patch scripts/apply_driver_work_fix438.py
+          run_patch scripts/apply_report_statement_fix440.py
+          run_patch scripts/apply_loading_fix450.py
+          run_patch scripts/apply_loading_fix451.py
+          run_patch scripts/apply_loading_fix452.py
+          run_patch scripts/apply_loading_fix459.py
+          run_patch scripts/apply_loading_fix460.py
+          run_patch scripts/apply_latest_gps_weight_about_version.py
+          run_patch scripts/apply_recovery_fix461.py
+          echo "Patch warnings: $failures"
+      - name: Strict runtime validation
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('.')
+          www=root/'app/src/main/assets/www'
+          for name in ['app.js','patches.js','persist.js','index.html','sw.js']:
+              paths=[root/name,root/'WEB_VERSION'/name,www/name]
+              if any(not p.is_file() for p in paths): raise SystemExit('Missing mirror: '+name)
+              if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})!=1: raise SystemExit('Mirror mismatch: '+name)
+          p=(www/'patches.js').read_text()
+          for token in ['ثبت بارگیری','گزارشات بارگیری','راننده‌های بارگیری','FIX461','onMineBiometricResult']:
+              if token not in p: raise SystemExit('Missing required feature: '+token)
+          if 'app.js?v=461' not in (www/'persist.js').read_text(): raise SystemExit('Cache version not updated')
+          g=(root/'app/build.gradle').read_text()
+          if "applicationId 'modiriat.madan'" not in g: raise SystemExit('Wrong Android application ID')
+          print('All strict runtime checks passed.')
+          PY
+          find app/src/main/assets/www -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Configure Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          test -x "$SDK/cmdline-tools/latest/bin/sdkmanager"
+      - name: Install Android SDK
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/release-keystore.jks
+          test -s app/release-keystore.jks
+          chmod 600 app/release-keystore.jks
+      - name: Build and verify signed APK
+        env:
+          ANDROID_KEYSTORE_PATH: release-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --max-workers=2 :app:assembleRelease
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          mkdir -p release
+          cp "$APK" release/modiriat.madan-25.307.apk
+          sha256sum release/modiriat.madan-25.307.apk
+      - name: Package editable source
+        run: |
+          set -euo pipefail
+          rm -rf release/source
+          mkdir -p release/source
+          cp -a app build.gradle settings.gradle gradle.properties app.js patches.js persist.js index.html style.css sw.js WEB_VERSION scripts release/source/ 2>/dev/null || true
+          cd release/source
+          zip -qr ../MineManagement-25.307-source.zip .
+      - name: Remove signing material
+        if: always()
+        run: rm -f app/release-keystore.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MineManagement-25.307-verified-release
+          path: |
+            release/modiriat.madan-25.307.apk
+            release/MineManagement-25.307-source.zip
+          if-no-files-found: error
+          retention-days: 30
