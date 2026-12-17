@@ -10,9 +10,12 @@ for p in paths[:1]:
  if old in s:s=s.replace(old,new,1)
  elif old720 in s:s=s.replace(old720,new,1)
  elif new not in s:raise SystemExit(f'FIX452 image resize anchor missing in {p}')
- oldq="resolve(c.toDataURL('image/jpeg',.55))"
  newq="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))"
- if oldq in s:s=s.replace(oldq,newq,1)
+ startq=s.find("resolve(c.toDataURL('image/jpeg',")
+ if startq>=0:
+  endq=s.find("))",startq)+2
+  if endq<2:raise SystemExit(f'FIX452 image quality close missing in {p}')
+  s=s[:startq]+newq+s[endq:]
  elif newq not in s:raise SystemExit(f'FIX452 image quality anchor missing in {p}')
  p.write_text(s,encoding='utf-8')
 for mirror in paths[1:]:mirror.write_text(paths[0].read_text(encoding='utf-8'),encoding='utf-8')
