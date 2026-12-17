@@ -51,11 +51,11 @@ for path in FILES:
     text=path.read_text(encoding='utf-8')
     marker='/* FIX463: Iranian plate fields are positioned INSIDE the plate, not below it. */'
     if marker not in text:
-        text += '\n(function fix463IranianPlateOverlay(){\\n'
-        text += ' if(document.getElementById("fix463IranianPlateOverlayCss"))return;\\n'
-        text += ' const st=document.createElement("style");st.id="fix463IranianPlateOverlayCss";\\n'
-        text += ' st.textContent='+repr(CSS)+';document.head.appendChild(st);\\n'
-        text += '})();\\n'
+        text += '\n(function fix463IranianPlateOverlay(){\n'
+        text += ' if(document.getElementById("fix463IranianPlateOverlayCss"))return;\n'
+        text += ' const st=document.createElement("style");st.id="fix463IranianPlateOverlayCss";\n'
+        text += ' st.textContent='+repr(CSS)+';document.head.appendChild(st);\n'
+        text += '})();\n'
     path.write_text(text,encoding='utf-8')
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in FILES]
 if len(set(hashes))!=1:
