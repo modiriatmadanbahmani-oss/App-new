@@ -5,11 +5,11 @@ paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app
 for p in paths[:1]:
  s=p.read_text(encoding='utf-8')
  old="const max=800,scale=Math.min(1,max/im.width,max/im.height)"
- new="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm') )?600:800,scale=Math.min(1,max/im.width,max/im.height)"
- if old in s:
-  s=s.replace(old,new,1)
- elif new not in s:
-  raise SystemExit(f'FIX452 image resize anchor missing in {p}')
+ old720="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?720:800,scale=Math.min(1,max/im.width,max/im.height)"
+ new="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?600:800,scale=Math.min(1,max/im.width,max/im.height)"
+ if old in s:s=s.replace(old,new,1)
+ elif old720 in s:s=s.replace(old720,new,1)
+ elif new not in s:raise SystemExit(f'FIX452 image resize anchor missing in {p}')
  oldq="resolve(c.toDataURL('image/jpeg',.55))"
  newq="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))"
  if oldq in s:s=s.replace(oldq,newq,1)
@@ -57,9 +57,10 @@ block=r"""
  };
 })();
 """
-if marker not in s:s+=block
-else:
- if block.strip() not in s:raise SystemExit('FIX452 marker exists but block differs')
+if marker in s:
+ s=re.sub(re.escape(marker)+r'.*?\\}\\)\\(\\);',block.strip(),s,count=1,flags=re.S)
+ if marker not in s or 'همین‌جا روی «انتخاب فایل»' not in s:raise SystemExit('FIX452 photo handler replacement failed')
+else:s+=block
 patch.write_text(s,encoding='utf-8')
 for mirror in patches[1:]:mirror.write_text(s,encoding='utf-8')
 app_hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
