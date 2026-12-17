@@ -1,6 +1,11 @@
 name: Recovery FIX452 clean baseline APK
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - recovery-fix452-baseline
+    paths:
+      - .github/workflows/recovery-fix452.yml
 permissions:
   contents: read
 jobs:
