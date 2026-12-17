@@ -5,7 +5,7 @@ app_paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www
 base=app_paths[0]
 s=base.read_text(encoding='utf-8')
 # FIX457: FIX450 regex replacement leaked a literal backreference into HTML template, causing JS parse failure and a broken empty-weight input.
-bad_markup=r"\\1><label>وزن خالص بار"
+bad_markup=r"\1><label>وزن خالص بار"
 good_markup=r'<input name="وزن خالی" type="number" step="1" id="empty"><label>وزن خالص بار'
 if bad_markup in s:
  s=s.replace(bad_markup,good_markup,1)
