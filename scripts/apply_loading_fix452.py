@@ -34,7 +34,7 @@ java_path=root/'app/src/main/java/ir/minemanagement/app/MainActivity.java'
 if java_path.exists():
  j=java_path.read_text(encoding='utf-8')
  shortcut="""      Location best=null;
-      for(String provider:new String[]{LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER,LocationManager.PASSIVE_PROVIDER}){
+      for(String provider:new String[]{LocationManager.GPS_PROVIDER}){
         try{if(lm.isProviderEnabled(provider)){Location l=lm.getLastKnownLocation(provider);if(l!=null&&(best==null||l.getTime()>best.getTime()))best=l;}}catch(Exception ignored){}
       }
       if(best!=null && System.currentTimeMillis()-best.getTime()<120000){
