@@ -15,7 +15,8 @@ for p in paths:
  if oldq in s:s=s.replace(oldq,newq,1)
  elif newq not in s:raise SystemExit(f'FIX452 image quality anchor missing in {p}')
  p.write_text(s,encoding='utf-8')
-patch=root/'patches.js'
+patches=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
+patch=patches[0]
 s=patch.read_text(encoding='utf-8')
 marker='/* FIX452: loading photo reselect/reset and compact image storage. */'
 block=r"""
@@ -59,8 +60,7 @@ if marker not in s:s+=block
 else:
  if block.strip() not in s:raise SystemExit('FIX452 marker exists but block differs')
 patch.write_text(s,encoding='utf-8')
-for p in paths+[patch]:
- pass
-hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths+[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']]
+for mirror in patches[1:]:mirror.write_text(s,encoding='utf-8')
+hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths+patches]
 if len(set(hashes))!=1:raise SystemExit('FIX452 runtime JS mirrors are not synchronized')
 print('FIX452: loading image dimensions/quality reduced; deleting photos leaves file input available for immediate reselection.')
