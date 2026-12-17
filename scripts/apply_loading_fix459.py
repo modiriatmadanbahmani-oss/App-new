@@ -33,7 +33,7 @@ css="""#loadingForm>label,#loadingForm>input,#loadingForm>select,#loadingForm>te
 for p in patches:
  s=p.read_text(encoding='utf-8')
  if 'FIX459LoadingStackGpsDms' not in s:
-  s+='\\n/* FIX459LoadingStackGpsDms */\\n(function(){if(document.getElementById("fix459LoadingStackGpsDms"))return;const st=document.createElement("style");st.id="fix459LoadingStackGpsDms";st.textContent='+repr(css)+';document.head.appendChild(st);})();\\n'
+  s+='\n/* FIX459LoadingStackGpsDms */\n(function(){if(document.getElementById("fix459LoadingStackGpsDms"))return;const st=document.createElement("style");st.id="fix459LoadingStackGpsDms";st.textContent='+repr(css)+';document.head.appendChild(st);})();\\n'
  p.write_text(s,encoding='utf-8')
 for group,label in [(paths,'app.js'),(patches,'patches.js')]:
  if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in group})!=1:raise SystemExit(f'FIX459 {label} mirrors diverged')
