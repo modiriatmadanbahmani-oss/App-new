@@ -86,7 +86,7 @@ for p in patch_paths:
  s=re.sub(r'/\* FIX452[^*]*\*/\s*\(function fix452LoadingPhotoReselect\(\)\{.*?\}\)\(\);',block.strip(),s,count=1,flags=re.S)
  if 'fix454LoadingPhotoReselect' not in s: s += '\n'+block
  if 'fix455PhotoRowCss' not in s:
- s += "\\n(function fix455PhotoRowCss(){if(document.getElementById('fix455PhotoRowCss'))return;const st=document.createElement('style');st.id='fix455PhotoRowCss';st.textContent="+JSON.stringify(photo_css)+";document.head.appendChild(st);})();\\n"
+  s += "\\n(function fix455PhotoRowCss(){if(document.getElementById('fix455PhotoRowCss'))return;const st=document.createElement('style');st.id='fix455PhotoRowCss';st.textContent="+JSON.stringify(photo_css)+";document.head.appendChild(st);})();\\n"
 
  p.write_text(s,encoding='utf-8')
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in app_paths})!=1: raise SystemExit("FIX454 app.js mirrors diverged")
