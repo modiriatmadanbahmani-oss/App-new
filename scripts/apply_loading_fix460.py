@@ -5,8 +5,8 @@ apps=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.
 styles=[root/'style.css',root/'WEB_VERSION/style.css',root/'app/src/main/assets/www/style.css']
 for p in apps:
  s=p.read_text(encoding='utf-8')
- s=s.replace('placeholder="35° 50\' 48.105" N"','placeholder="35° 50\' 48.105&amp;quot; N"')
- s=s.replace('placeholder="50° 53\' 46.580" E"','placeholder="50° 53\' 46.580&amp;quot; E"')
+ s=s.replace('placeholder="35° 50\' 48.105" N"','placeholder="35° 50\' 48.105&quot; N"')
+ s=s.replace('placeholder="50° 53\' 46.580" E"','placeholder="50° 53\' 46.580&quot; E"')
  # Ensure one canonical DMS helper, retaining the already-working GPS callback.
  marker='function loadingDms(value,isLat){'
  if marker in s:
