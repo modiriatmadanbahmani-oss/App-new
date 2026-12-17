@@ -27,6 +27,7 @@ on:
       - 'scripts/apply_loading_fix459.py'
       - 'scripts/apply_loading_fix460.py'
       - 'scripts/apply_loading_fix463.py'
+      - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
 permissions:
@@ -56,6 +57,9 @@ jobs:
           test -f settings.gradle
           test -f app/src/main/assets/www/index.html
           echo "Source archive extracted."
+
+      - name: Apply FIX464 higher install version code
+        run: python3 scripts/apply_install_version_fix464.py
 
       - name: Apply FIX431 runtime and credential repairs
         continue-on-error: true
