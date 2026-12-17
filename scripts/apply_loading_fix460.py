@@ -13,6 +13,7 @@ for p in apps:
   a=s.find(marker); b=s.find('function getLoadGPS(){',a)
   if b<0:raise SystemExit('FIX460 GPS callback boundary missing: '+str(p))
   helper=s[a:b]
+  helper='\n'.join(dict.fromkeys(helper.splitlines()))+'\n'
   s=s[:a]+helper+s[b:]
  p.write_text(s,encoding='utf-8')
 css="""/* FIX460: loading form vertical layout, GPS DMS and in-box plate entry */
