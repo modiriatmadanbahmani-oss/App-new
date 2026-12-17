@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/build-latest-requested.yml'
       - 'scripts/apply_latest_gps_weight_about_version.py'
+      - 'scripts/apply_lease_form_layout_fix462.py'
 permissions:
   contents: read
 jobs:
@@ -45,6 +46,7 @@ jobs:
           python3 scripts/apply_loading_fix450.py
           python3 scripts/apply_loading_fix451.py
           python3 scripts/apply_loading_fix452.py
+          python3 scripts/apply_lease_form_layout_fix462.py
       - name: Apply requested GPS, sent weight and About app version
         run: python3 scripts/apply_latest_gps_weight_about_version.py
       - name: Make update APK versionCode higher than base release
