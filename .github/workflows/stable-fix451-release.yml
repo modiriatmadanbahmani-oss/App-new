@@ -1,5 +1,5 @@
 name: Build signed MineManagement APK — stable FIX463 single plate
-# Rebuild after making FIX451 driver-plate matching using the plate matcher that tolerates embedded quotes in template values.
+# Rebuild after making FIX451 driver-plate matching preserving the existing plate persistence handler while replacing only the form UI.
 
 on:
   workflow_dispatch:
