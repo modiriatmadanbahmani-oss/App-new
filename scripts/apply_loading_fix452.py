@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib, json
+import hashlib, json, re
 root=Path('.')
 app_paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
 base=app_paths[0]
