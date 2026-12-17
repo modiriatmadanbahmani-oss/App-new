@@ -50,7 +50,7 @@ if java_path.exists():
         }
 """
  if old in j:j=j.replace(old,new,1)
- elif new not in j:raise SystemExit("FIX456 native LocationListener anchor missing")
+ elif new not in j and "if(l==null||!l.hasAccuracy()||l.getAccuracy()>25f)return;" not in j:raise SystemExit("FIX456 native LocationListener anchor missing and strict accuracy filter absent")
  if "FIX456: don't return stale/coarse last-known location" not in j:raise SystemExit("FIX456 last-known shortcut did not update")
  java_path.write_text(j,encoding='utf-8')
 else:raise SystemExit("FIX456 MainActivity.java missing")
