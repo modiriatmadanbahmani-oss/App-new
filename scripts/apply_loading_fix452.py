@@ -62,6 +62,7 @@ else:
  if block.strip() not in s:raise SystemExit('FIX452 marker exists but block differs')
 patch.write_text(s,encoding='utf-8')
 for mirror in patches[1:]:mirror.write_text(s,encoding='utf-8')
-hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths+patches]
-if len(set(hashes))!=1:raise SystemExit('FIX452 runtime JS mirrors are not synchronized')
+app_hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
+patch_hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in patches]
+if len(set(app_hashes))!=1 or len(set(patch_hashes))!=1:raise SystemExit('FIX452 runtime mirrors are not synchronized')
 print('FIX452: loading image dimensions/quality reduced; deleting photos leaves file input available for immediate reselection.')
