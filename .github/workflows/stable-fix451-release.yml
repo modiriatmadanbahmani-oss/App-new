@@ -1,5 +1,5 @@
 name: Build signed MineManagement APK — stable FIX463 single plate
-# Rebuild after making FIX451 driver-plate matching preserving the existing plate persistence handler while replacing only the form UI.
+# Keep the known stable release pipeline; apply only the requested driver plate overlay at the end.
 
 on:
   workflow_dispatch:
@@ -23,6 +23,7 @@ on:
       - 'scripts/apply_report_statement_fix440.py'
       - 'scripts/apply_loading_fix450.py'
       - 'scripts/apply_loading_fix451.py'
+      - 'scripts/apply_plate_box_only.py'
 
 permissions:
   contents: write
@@ -61,11 +62,11 @@ jobs:
           p=Path("app/build.gradle")
           s=p.read_text(encoding="utf-8")
           s,n1=re.subn(r"versionCode\s+72\s+\+\s+releaseRunNumber", "versionCode 90 + releaseRunNumber", s, count=1)
-          s,n2=re.subn(r'versionName\s+"25\.\$\{38 \+ releaseRunNumber\}"', 'versionName "25.${58 + releaseRunNumber}"', s, count=1)
+          s,n2=re.subn(r'versionName\s+"25\.\$\{38 \+ releaseRunNumber\}"', 'versionName "25.\u0024{58 + releaseRunNumber}"', s, count=1)
           if n1!=1 or n2!=1:
               raise SystemExit(f"FIX465 version anchors mismatch: versionCode={n1}, versionName={n2}")
           p.write_text(s,encoding="utf-8")
-          print("FIX465 version formula updated: code 90 + run number; name 25.(58 + run number)")
+          print("FIX465 version formula updated.")
           PY
 
       - name: Apply FIX431 runtime and credential repairs
@@ -110,6 +111,15 @@ jobs:
 
       - name: Apply FIX451 Iranian plate, loading record edit and editable GPS
         run: python3 scripts/apply_loading_fix451.py
+
+      - name: Apply only the requested driver form plate overlay
+        run: |
+          set -euo pipefail
+          python3 scripts/apply_plate_box_only.py
+          for f in app.js patches.js persist.js index.html style.css sw.js; do
+            cp "app/src/main/assets/www/$f" "$f"
+            cp "app/src/main/assets/www/$f" "WEB_VERSION/$f"
+          done
 
       - name: Preserve exact source archive for audit
         uses: actions/upload-artifact@v4
@@ -194,17 +204,7 @@ jobs:
           gradle --no-daemon --max-workers=2 :app:assembleRelease
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          # Re-sign explicitly with v1, v2 and v3 for broad Android Package Manager compatibility.
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
-            --ks app/release-keystore.jks \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEY_PASSWORD \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            --v4-signing-enabled false \
-            --out app/build/outputs/apk/release/app-release-v3.apk "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks app/release-keystore.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out app/build/outputs/apk/release/app-release-v3.apk "$APK"
           mv app/build/outputs/apk/release/app-release-v3.apk "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           mv "$APK" "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
