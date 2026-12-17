@@ -231,6 +231,8 @@ jobs:
         with:
           name: modiriat.madan.bahmani-APK
           path: ./apk
+      - name: Allow emulator 37+ software CPU fallback on hosted runner
+        run: echo 'ANDROID_I_WANT_MY_TCG=yes' >> "$GITHUB_ENV"
       - name: Install on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
