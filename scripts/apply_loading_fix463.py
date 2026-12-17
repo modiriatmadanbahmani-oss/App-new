@@ -31,12 +31,12 @@ CSS=r"""
 }
 .fix451DriverPlate>input[name="plateLeft"]{left:17%!important;width:14%!important}
 .fix451DriverPlate>select[name="plateLetter"]{
- left:32%!important;width:18%!important;appearance:none!important;
+ left:31%!important;width:14%!important;appearance:none!important;
  -webkit-appearance:none!important;text-align:center!important;
 }
-.fix451DriverPlate>input[name="plateMiddle"]{left:53%!important;width:20%!important}
+.fix451DriverPlate>input[name="plateMiddle"]{left:45%!important;width:26%!important}
 .fix451DriverPlate>input[name="plateRight"]{
- left:80%!important;width:11%!important;top:28%!important;height:44%!important;
+ left:74%!important;width:14%!important;top:28%!important;height:44%!important;
  font-size:clamp(10px,2.7vw,16px)!important;
 }
 .fix451DriverPlate>input::placeholder{color:#555!important;opacity:.8!important}
