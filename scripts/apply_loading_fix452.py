@@ -4,6 +4,11 @@ root=Path('.')
 app_paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
 base=app_paths[0]
 s=base.read_text(encoding='utf-8')
+# FIX454: repair legacy malformed expression persisted by the previous broken patch's repeated suffix.
+bad="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))?.32:.55))"
+good="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))"
+if bad in s:s=s.replace(bad,good)
+
 # FIX318 is the active attachment converter; patching the earlier fileInputsToData declaration alone is ineffective.
 start=s.find("async function fix318CompressImage(data){")
 if start<0: raise SystemExit("FIX454: active fix318CompressImage function missing")
