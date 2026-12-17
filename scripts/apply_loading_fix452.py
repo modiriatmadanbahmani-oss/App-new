@@ -2,7 +2,7 @@ from pathlib import Path
 import re, hashlib
 root=Path('.')
 paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
-for p in paths:
+for p in paths[:1]:
  s=p.read_text(encoding='utf-8')
  old="const max=800,scale=Math.min(1,max/im.width,max/im.height)"
  new="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?720:800,scale=Math.min(1,max/im.width,max/im.height)"
@@ -15,6 +15,7 @@ for p in paths:
  if oldq in s:s=s.replace(oldq,newq,1)
  elif newq not in s:raise SystemExit(f'FIX452 image quality anchor missing in {p}')
  p.write_text(s,encoding='utf-8')
+for mirror in paths[1:]:mirror.write_text(paths[0].read_text(encoding='utf-8'),encoding='utf-8')
 patches=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 patch=patches[0]
 s=patch.read_text(encoding='utf-8')
