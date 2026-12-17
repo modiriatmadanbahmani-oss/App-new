@@ -28,14 +28,34 @@ for p in paths[:1]:
  segment=segment.replace("let result=c.toDataURL('image/jpeg',0.72);","let result=c.toDataURL('image/jpeg',0.38);",1)
  if "const max=600" not in segment or "toDataURL('image/jpeg',0.38)" not in segment:raise SystemExit(f'FIX454 compressor edits failed in {p}')
  s=s[:pos]+segment+s[end:]
+ # FIX454: patch the ACTUAL active attachment compressor, which FIX318 replaces fileInputsToData with.
+ active="async function fix318CompressImage(data){"
+ pos=s.find(active)
+ if pos<0:raise SystemExit(f'FIX454 active FIX318 compressor missing in {p}')
+ end=s.find("  fileInputsToData=async function(form){",pos)
+ if end<0:raise SystemExit(f'FIX454 active fileInputsToData wrapper missing in {p}')
+ segment=s[pos:end]
+ segment=segment.replace("const max=1280,scale=Math.min(1,max/im.naturalWidth,max/im.naturalHeight);","const max=600,scale=Math.min(1,max/im.naturalWidth,max/im.naturalHeight);",1)
+ segment=segment.replace("let result=c.toDataURL('image/jpeg',0.72);","let result=c.toDataURL('image/jpeg',0.38);",1)
+ if "const max=600" not in segment or "toDataURL('image/jpeg',0.38)" not in segment:raise SystemExit(f'FIX454 compressor edits failed in {p}')
+ s=s[:pos]+segment+s[end:]
+ # Bump WebView/service-worker cache keys so the installed app cannot keep serving the previous 447 JS bundle.
  p.write_text(s,encoding='utf-8')
 for mirror in paths[1:]:mirror.write_text(paths[0].read_text(encoding='utf-8'),encoding='utf-8')
+# FIX454: bust persisted WebView service worker caches in every bundled web root.
+for webroot in [root,root/'WEB_VERSION',root/'app/src/main/assets/www']:
+ for name in ['index.html','persist.js','sw.js']:
+  q=webroot/name
+  if q.exists():
+   t=q.read_text(encoding='utf-8').replace('v=447','v=454').replace('v=447','v=454')
+   t=t.replace('mineapp-v44-fix447-a4-driver-report','mineapp-v45-fix454-loading-photo')
+   q.write_text(t,encoding='utf-8')
 patches=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
 patch=patches[0]
 s=patch.read_text(encoding='utf-8')
 marker='/* FIX452/FIX454: active FIX318 photo compressor and real delete/reselect handler. */'
 block=r"""
-/* FIX452: loading photo reselect/reset and compact image storage. */
+/* FIX452/FIX454: active FIX318 image compressor, actual photo delete/reselect handler, and service-worker cache bust. */
 (function fix452LoadingPhotoReselect(){
  if(window.__fix452LoadingPhoto)return;window.__fix452LoadingPhoto=true;
  const bind=()=>{
@@ -43,6 +63,18 @@ block=r"""
   f.querySelectorAll('input[type=file]').forEach(input=>{
    const row=input.closest('.loadingPhotoRow,[data-loading-photo]');if(!row||input.dataset.fix452)return;input.dataset.fix452='1';
    const status=row.querySelector('[data-loading-preview],.loadingPhotoStatus');
+   const del=row.querySelector('.loadingPhotoDelete');
+   if(del&&!del.dataset.fix454Delete){
+    del.dataset.fix454Delete='1';
+    del.onclick=()=>{
+     input.value='';row.dataset.remove='1';row.dataset.photoRemoved='1';
+     if(status){status.textContent='عکس قبلی حذف شد؛ انتخاب مجدد را انجام دهید.';status.style.display='block';}
+     del.disabled=false;del.textContent='حذف / انتخاب مجدد';
+     input.disabled=false;input.style.display='block';input.removeAttribute('hidden');
+     try{input.click();}catch(e){}
+    };
+   }
+
    const del=row.querySelector('.loadingPhotoDelete');
    if(del&&!del.dataset.fix454Delete){
     del.dataset.fix454Delete='1';
