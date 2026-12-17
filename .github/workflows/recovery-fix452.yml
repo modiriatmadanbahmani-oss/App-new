@@ -10,14 +10,36 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: recovery-fix452-baseline
-      - name: Extract archived source without later patches
+      - name: Extract FIX430 base and preserve recovery patch scripts
         run: |
           set -euo pipefail
+          mkdir -p /tmp/recovery-scripts
+          cp scripts/*.py scripts/*.b64 scripts/*.gz /tmp/recovery-scripts/ 2>/dev/null || true
           test -s Modiriat_Madan_FIX430_ReleaseReady.zip
           unzip -oq Modiriat_Madan_FIX430_ReleaseReady.zip -d .
+          mkdir -p scripts
+          cp /tmp/recovery-scripts/* scripts/ 2>/dev/null || true
           test -f app/build.gradle
           test -f settings.gradle
           test -f app/src/main/assets/www/index.html
+      - name: Reapply confirmed FIX431 through FIX452 changes only
+        run: |
+          set -euo pipefail
+          python3 scripts/apply_fix431.py
+          python3 scripts/apply_driver_work_fix.py
+          python3 scripts/apply_fix436.py
+          python3 scripts/apply_employee_module_fix.py
+          python3 scripts/apply_personnel_refinements.py
+          python3 scripts/fix_engineer_text_and_document_fields.py
+          python3 scripts/apply_fuel_module_fix.py
+          base64 --decode scripts/apply_sample_vein_module.py.gz.b64 | gzip -d > scripts/apply_sample_vein_module.py
+          python3 scripts/apply_sample_vein_module.py
+          python3 scripts/fix_sample_preview_print_layout.py
+          python3 scripts/apply_driver_work_fix438.py
+          python3 scripts/apply_report_statement_fix440.py
+          python3 scripts/apply_loading_fix450.py
+          python3 scripts/apply_loading_fix451.py
+          python3 scripts/apply_loading_fix452.py
       - name: Validate source mirrors and JavaScript syntax
         run: |
           set -euo pipefail
