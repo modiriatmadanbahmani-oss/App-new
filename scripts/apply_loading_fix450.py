@@ -62,6 +62,9 @@ function fillLoadingDriverProfile(form){
 '''
     s=s[:start]+block+s[end:]
     p.write_text(s,encoding='utf-8')
+# FIX457: ensure all app.js copies start from the exact repaired root source; archived mirror drift caused false validation failures.
+for p in files[1:]:
+    p.write_text(files[0].read_text(encoding='utf-8'),encoding='utf-8')
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
 if len(set(hashes))!=1:raise SystemExit('FIX450 runtime copies are not identical')
 print('FIX450 applied: blank weights allowed; net weight calculated only when both gross and tare exist; saved driver profiles searchable by name and plate.')
