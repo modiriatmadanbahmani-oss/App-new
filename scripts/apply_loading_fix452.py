@@ -51,6 +51,11 @@ if java_path.exists():
 """
  if old in j:j=j.replace(old,new,1)
  # Existing listener structure may differ; avoid destructive text replacement.
+ # Normalize any older FIX456 listener variants: accuracy guard and GPS-only provider.
+ j=j.replace("l.getAccuracy()>25f","l.getAccuracy()>15f")
+ j=re.sub(r'for\\(String provider:new String\\[\\]\\{[^}]+\\}\\)', 'for(String provider:new String[]{LocationManager.GPS_PROVIDER})', j)
+ if "LocationManager.NETWORK_PROVIDER" in j[j.find("void requestNativeLocation()"):j.find("void sendNativeLocation(")]:raise SystemExit("FIX458 network provider still active in native GPS flow")
+ if "l.getAccuracy()>15f" not in j:raise SystemExit("FIX458 15m native accuracy threshold missing")
  if "FIX456: don't return stale/coarse last-known location" not in j:raise SystemExit("FIX456 last-known shortcut did not update")
  java_path.write_text(j,encoding='utf-8')
 else:raise SystemExit("FIX456 MainActivity.java missing")
