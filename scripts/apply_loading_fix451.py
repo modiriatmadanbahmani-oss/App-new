@@ -11,8 +11,11 @@ for p in apps:
  p.write_text(s,encoding='utf-8')
 plate_pattern = re.compile(r"""<label>شماره پلاک(?: کامل)?</label>\s*<input\b(?=[^>]*\bname=["']plate["'])(?=[^>]*\bvalue=["'][^"']*p\?\.plate[^"']*["'])[^>]*>""")
 plate_new='''<label>شماره پلاک</label><div class="fix451DriverPlate" dir="ltr"><img src="images/iran-plate-template.webp" alt="پلاک ایران"><input class="plateSingleInput" name="plate" type="text" inputmode="text" autocomplete="off" maxlength="24" aria-label="شماره پلاک" value="@@{esc337(p?.plate||[p?.plateLeft,p?.plateLetter,p?.plateMiddle,p?.plateRight].filter(Boolean).join(' '))}"></div>'''.replace('@@','$')
+source_texts=[p.read_text(encoding='utf-8') for p in patches]
+base_s=next((x for x in source_texts if plate_pattern.search(x) or plate_new in x),None)
+if base_s is None:raise SystemExit('FIX451 driver plate form anchor missing in all runtime mirrors')
 for p in patches:
- s=p.read_text(encoding='utf-8')
+ s=base_s
  s,n=re.subn(plate_pattern,lambda _m:plate_new,s,count=1)
  if n==0 and plate_new not in s:raise SystemExit(f'FIX451 driver plate form anchor missing: {p}')
  old2="const plateText=String(d.get('plate')||'').trim(),parts=window.parseIranPlateFix339?window.parseIranPlateFix339(plateText):[];all[key337(name)]={...(all[key337(name)]||{}),name,phone:String(d.get('phone')||'').trim(),vehicle:String(d.get('vehicle')||'').trim(),plate:plateText,plateLeft:parts[0]||'',plateLetter:parts[1]||'',plateMiddle:parts[2]||'',plateRight:parts[3]||''};"
