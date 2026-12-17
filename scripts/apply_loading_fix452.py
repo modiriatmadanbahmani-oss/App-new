@@ -45,7 +45,7 @@ if java_path.exists():
  old="""        @Override public void onLocationChanged(Location l){if(finished.compareAndSet(false,true)){try{lm.removeUpdates(this);}catch(Exception ignored){}handler.removeCallbacksAndMessages(null);sendNativeLocation(l);}}
 """
  new="""        @Override public void onLocationChanged(Location l){
-          if(l==null||!l.hasAccuracy()||l.getAccuracy()>25f)return;
+          if(l==null||!l.hasAccuracy()||l.getAccuracy()>15f)return;
           if(finished.compareAndSet(false,true)){try{lm.removeUpdates(this);}catch(Exception ignored){}handler.removeCallbacksAndMessages(null);sendNativeLocation(l);}
         }
 """
@@ -54,6 +54,11 @@ if java_path.exists():
  if "FIX456: don't return stale/coarse last-known location" not in j:raise SystemExit("FIX456 last-known shortcut did not update")
  java_path.write_text(j,encoding='utf-8')
 else:raise SystemExit("FIX456 MainActivity.java missing")
+# FIX457: browser geolocation may report Wi-Fi/network estimates; accept only declared <=15m accuracy for loading point.
+gps_anchor="window.onMineLocation=function(lat,lon,accuracy){"
+gps_guard="window.onMineLocation=function(lat,lon,accuracy){if(!Number.isFinite(Number(accuracy))||Number(accuracy)>15){const st=document.getElementById('loadGpsStatus');if(st)st.textContent='GPS دقت کافی ندارد ('+Math.round(Number(accuracy)||0)+' متر). فضای باز بروید و دوباره دریافت کنید؛ مختصات ثبت نشد.';return;}"
+if gps_anchor in s and gps_guard not in s:s=s.replace(gps_anchor,gps_guard,1)
+elif gps_guard not in s:raise SystemExit("FIX457 JavaScript GPS callback anchor missing")
 base.write_text(s,encoding='utf-8')
 for p in app_paths[1:]: p.write_text(s,encoding='utf-8')
 # Invalidate the persisted service worker and bundle URLs so WebView doesn't continue loading cached v447 JS.
