@@ -5,11 +5,10 @@ app_paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www
 base=app_paths[0]
 s=base.read_text(encoding='utf-8')
 # FIX457: FIX450 regex replacement leaked a literal backreference into HTML template, causing JS parse failure and a broken empty-weight input.
-if "\\1><label>وزن خالص بار" in s:
- s=s.replace("\\1><label>وزن خالص بار","<input name=\\"وزن خالی\\" type=\\"number\\" step=\\"1\\" id=\\"empty\\"><label>وزن خالص بار",1)
-if "\\\\1><label>وزن خالص بار" in s:
- s=s.replace("\\\\1><label>وزن خالص بار","<input name=\\"وزن خالی\\" type=\\"number\\" step=\\"1\\" id=\\"empty\\"><label>وزن خالص بار",1)
-
+bad_markup=r"\\1><label>وزن خالص بار"
+good_markup=r'<input name="وزن خالی" type="number" step="1" id="empty"><label>وزن خالص بار'
+if bad_markup in s:
+ s=s.replace(bad_markup,good_markup,1)
 # FIX454: repair legacy malformed expression persisted by the previous broken patch's repeated suffix.
 bad="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))?.32:.55))"
 good="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))"
