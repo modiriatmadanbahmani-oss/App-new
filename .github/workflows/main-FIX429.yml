@@ -121,15 +121,7 @@ jobs:
           rm -f /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip
           zip -qr /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip . -x './.git/*' './.github/*' './scripts/*' './Modiriat_Madan_FIX430_ReleaseReady.zip'
           cp /tmp/Modiriat_Madan_FIX430_ReleaseReady.zip Modiriat_Madan_FIX430_ReleaseReady.zip
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add Modiriat_Madan_FIX430_ReleaseReady.zip
-          if ! git diff --cached --quiet; then
-            git commit -m 'Sync personnel, fuel and sample module refinements'
-            git push origin HEAD:main
-          else
-            echo 'Source archive already synchronized.'
-          fi
+          echo "Normalized source archive prepared for the audit artifact; no concurrent push to main."
 
       - name: Preserve exact source archive for audit
         uses: actions/upload-artifact@v4
