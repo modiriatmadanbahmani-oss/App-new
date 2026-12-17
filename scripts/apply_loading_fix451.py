@@ -9,7 +9,7 @@ for p in apps:
  s=s.replace('id="loadLat" placeholder="عرض جغرافیایی" readonly','id="loadLat" placeholder="عرض جغرافیایی"')
  s=s.replace('id="loadLon" placeholder="طول جغرافیایی" readonly','id="loadLon" placeholder="طول جغرافیایی"')
  p.write_text(s,encoding='utf-8')
-plate_pattern = re.compile(r"""<label>شماره پلاک(?: کامل)?</label>\s*<input\b(?=[^>]*\bname=["']plate["'])(?=[^>]*\bvalue=["'][^"']*p\?\.plate[^"']*["'])[^>]*>""")
+plate_pattern = re.compile(r"""<label>شماره پلاک(?: کامل)?</label>\s*<input\b(?=[^>]*\bname=["']plate["'])[^>]*>""")
 plate_new='''<label>شماره پلاک</label><div class="fix451DriverPlate" dir="ltr"><img src="images/iran-plate-template.webp" alt="پلاک ایران"><input class="plateSingleInput" name="plate" type="text" inputmode="text" autocomplete="off" maxlength="24" aria-label="شماره پلاک" value="@@{esc337(p?.plate||[p?.plateLeft,p?.plateLetter,p?.plateMiddle,p?.plateRight].filter(Boolean).join(' '))}"></div>'''.replace('@@','$')
 source_texts=[p.read_text(encoding='utf-8') for p in patches]
 base_s=next((x for x in source_texts if plate_pattern.search(x) or plate_new in x),None)
