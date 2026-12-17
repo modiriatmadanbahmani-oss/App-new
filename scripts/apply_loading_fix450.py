@@ -4,6 +4,11 @@ root=Path('.')
 files=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
 for p in files:
     s=p.read_text(encoding='utf-8')
+    # Repair literal backreference corruption carried forward in the archived app.js.
+    bad='</label>\\1><label>وزن خالص بار (کیلوگرم – محاسبه خودکار)</label>'
+    good='</label><input name="وزن خالی" type="number" step="1" id="empty"><label>وزن خالص بار (کیلوگرم – محاسبه خودکار)</label>'
+    if bad in s:s=s.replace(bad,good,1)
+
     s,n1=re.subn(r'(<input name="وزن خالی" id="empty315" type="number" min="0" step="1") required( style="width:100%">)',r'\1\2',s,count=1)
     s,n2=re.subn(r'(<input name="وزن ناخالص" id="gross315" type="number" min="0" step="1") required( style="width:100%">)',r'\1\2',s,count=1)
     if n1!=1 or n2!=1:
