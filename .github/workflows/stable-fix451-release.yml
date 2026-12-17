@@ -61,7 +61,7 @@ jobs:
           p=Path("app/build.gradle")
           s=p.read_text(encoding="utf-8")
           s,n1=re.subn(r"versionCode\s+72\s+\+\s+releaseRunNumber", "versionCode 90 + releaseRunNumber", s, count=1)
-          s,n2=re.subn(r'versionName\s+"25\.\$\{38 \+ releaseRunNumber\}"', 'versionName "25.\${58 + releaseRunNumber}"', s, count=1)
+          s,n2=re.subn(r'versionName\s+"25\.\$\{38 \+ releaseRunNumber\}"', 'versionName "25.${58 + releaseRunNumber}"', s, count=1)
           if n1!=1 or n2!=1:
               raise SystemExit(f"FIX465 version anchors mismatch: versionCode={n1}, versionName={n2}")
           p.write_text(s,encoding="utf-8")
