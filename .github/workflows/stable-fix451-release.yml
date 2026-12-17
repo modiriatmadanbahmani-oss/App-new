@@ -194,6 +194,18 @@ jobs:
           gradle --no-daemon --max-workers=2 :app:assembleRelease
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
+          # Re-sign explicitly with v1, v2 and v3 for broad Android Package Manager compatibility.
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks app/release-keystore.jks \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --v4-signing-enabled false \
+            --out app/build/outputs/apk/release/app-release-v3.apk "$APK"
+          mv app/build/outputs/apk/release/app-release-v3.apk "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           mv "$APK" "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
           sha256sum "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
@@ -209,3 +221,26 @@ jobs:
           path: app/build/outputs/apk/release/modiriat.madan.bahmani.apk
           if-no-files-found: error
           retention-days: 14
+
+  android13-install-test:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: modiriat.madan.bahmani-APK
+          path: ./apk
+      - name: Install on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            set -euo pipefail
+            APK="$(find ./apk -maxdepth 1 -name '*.apk' -print -quit)"
+            test -n "$APK"
+            adb install -r "$APK"
+            adb shell pm path ir.minemanagement.app
+            adb shell dumpsys package ir.minemanagement.app | grep -E 'versionCode=|versionName='
