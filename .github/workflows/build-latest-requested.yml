@@ -63,7 +63,14 @@ jobs:
           p.write_text(s)
           print(f'Update versionCode: {old} -> {new}')
           appid=re.search(r'\bapplicationId\s+[\"\']([^\"\']+)',s)
-          print('applicationId:', appid.group(1) if appid else 'not explicitly declared')
+          if not appid:
+              raise SystemExit('applicationId missing')
+          s=s[:appid.start(1)]+'modiriat.madan'+s[appid.end(1):]
+          p.write_text(s)
+          print(f'Update versionCode: {old} -> {new}')
+          print('applicationId forced to modiriat.madan')
+          if not re.search(r'\\bapplicationId\\s+[\\"\\']modiriat\\.madan[\\"\\']',s):
+              raise SystemExit('wrong package ID')
           PY
       - name: Validate source mirrors and JavaScript syntax
         run: |
