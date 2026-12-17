@@ -9,6 +9,11 @@ for p in files:
     if n1!=1 or n2!=1:
         if 'id="empty315" type="number" min="0" step="1" style="width:100%"' not in s or 'id="gross315" type="number" min="0" step="1" style="width:100%"' not in s:
             raise SystemExit(f'FIX450 weight required-field anchors missing in {p}: empty={n1}, gross={n2}')
+    # FIX456: legacy active loadingPage uses unnumbered field IDs; allow first-stage loading save without weighbridge numbers.
+    s,n3=re.subn(r'(<input name="وزن ناخالص"[^>]* id="gross") required',r'\\1',s,count=1)
+    s,n4=re.subn(r'(<input name="وزن خالی"[^>]* id="empty") required',r'\\1',s,count=1)
+    if n3==0 and 'name="وزن ناخالص"' in s and 'id="gross" required' in s: raise SystemExit(f'FIX456 gross required anchor did not match {p}')
+    if n4==0 and 'name="وزن خالی"' in s and 'id="empty" required' in s: raise SystemExit(f'FIX456 empty required anchor did not match {p}')
     old="const calc=()=>{const g=Number(form.elements.namedItem('وزن ناخالص').value||0),e=Number(form.elements.namedItem('وزن خالی').value||0);form.elements.namedItem('وزن بار').value=(g>=e&&g>0?g-e:'')};"
     new="const calc=()=>{const gv=String(form.elements.namedItem('وزن ناخالص').value||'').trim(),ev=String(form.elements.namedItem('وزن خالی').value||'').trim(),g=Number(gv),e=Number(ev);form.elements.namedItem('وزن بار').value=(gv!==''&&ev!==''&&Number.isFinite(g)&&Number.isFinite(e)&&g>=e&&g>0?g-e:'')};"
     if old in s:s=s.replace(old,new,1)
