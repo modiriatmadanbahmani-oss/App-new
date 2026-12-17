@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/main-FIX429.yml'
       - 'Modiriat_Madan_FIX430_ReleaseReady.zip'
+      - 'Modiriat_Madan_FIX431_APK451_RECONCILED.zip'
       - 'scripts/apply_fix431.py'
       - 'scripts/apply_fix436.py'
       - 'scripts/apply_employee_module_fix.py'
@@ -45,8 +46,8 @@ jobs:
         run: |
           set -euo pipefail
           cp scripts/apply_fix431.py /tmp/apply_fix431.py
-          test -s Modiriat_Madan_FIX430_ReleaseReady.zip
-          unzip -oq Modiriat_Madan_FIX430_ReleaseReady.zip -d .
+          test -s Modiriat_Madan_FIX431_APK451_RECONCILED.zip
+          unzip -oq Modiriat_Madan_FIX431_APK451_RECONCILED.zip -d .
           mkdir -p scripts
           cp /tmp/apply_fix431.py scripts/apply_fix431.py
           git checkout -- .github scripts
