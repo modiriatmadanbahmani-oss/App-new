@@ -72,6 +72,7 @@ function fuelReportJPG(){
  payload=payload.replace('\\`','`').replace(chr(92)+'${','${')
  src += '\n'+payload+'\n/* '+marker+' */\n'
  APP.write_text(src,encoding='utf-8')
+src=src.replace(chr(92)+'${','${')
 APP.write_text(src,encoding='utf-8')
 mirrors=[APP,ROOT/'app'/'app.js',ROOT/'WEB_VERSION'/'app.js',ROOT/'app/src/main/assets/www/app.js']
 for p in mirrors[1:]:
