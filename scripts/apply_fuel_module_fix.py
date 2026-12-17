@@ -69,7 +69,7 @@ function fuelReportJPG(){
  let a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.92);a.download='گزارش-سوخت.jpg';a.click();appToast('تصویر گزارش سوخت آماده شد')
 }
 """
- payload=payload.replace('\\\\`','`').replace(chr(92)+'${','${')
+ payload=payload.replace('\\`','`').replace(chr(92)+'${','${')
  src += '\n'+payload+'\n/* '+marker+' */\n'
  APP.write_text(src,encoding='utf-8')
 APP.write_text(src,encoding='utf-8')
