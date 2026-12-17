@@ -5,13 +5,13 @@ paths=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app
 for p in paths[:1]:
  s=p.read_text(encoding='utf-8')
  old="const max=800,scale=Math.min(1,max/im.width,max/im.height)"
- new="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?720:800,scale=Math.min(1,max/im.width,max/im.height)"
+ new="const max=(form&&(form.id==='loadingForm315'||form.id==='loadingForm') )?600:800,scale=Math.min(1,max/im.width,max/im.height)"
  if old in s:
   s=s.replace(old,new,1)
  elif new not in s:
   raise SystemExit(f'FIX452 image resize anchor missing in {p}')
  oldq="resolve(c.toDataURL('image/jpeg',.55))"
- newq="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.42:.55))"
+ newq="resolve(c.toDataURL('image/jpeg',(form&&(form.id==='loadingForm315'||form.id==='loadingForm'))?.32:.55))"
  if oldq in s:s=s.replace(oldq,newq,1)
  elif newq not in s:raise SystemExit(f'FIX452 image quality anchor missing in {p}')
  p.write_text(s,encoding='utf-8')
@@ -46,7 +46,7 @@ block=r"""
   const input=row.querySelector('input[type=file]'),status=row.querySelector('[data-loading-preview],.loadingPhotoStatus');
   if(input)input.value='';
   row.dataset.remove='1';row.dataset.photoRemoved='1';
-  if(status){status.textContent='عکس قبلی حذف شد؛ برای انتخاب عکس جدید، دکمه انتخاب فایل را بزنید.';status.style.display='block';}
+  if(status){status.textContent='عکس قبلی حذف شد؛ همین‌جا روی «انتخاب فایل» بزنید و عکس جدید را انتخاب کنید.';status.style.display='block';}if(input){input.disabled=false;input.style.display='block';input.removeAttribute('hidden');}
   if(button){button.disabled=false;button.textContent='حذف عکس';}
   if(typeof appToast==='function')appToast('عکس از فرم حذف شد؛ می‌توانید عکس دیگری انتخاب کنید');
   if(typeof old==='function'&&button===undefined)old(button);
