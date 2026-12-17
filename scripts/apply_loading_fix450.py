@@ -1,7 +1,7 @@
 from pathlib import Path
 import hashlib, re
 root=Path('.')
-files=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
+files=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/app.js',root/'app/src/main/assets/www/app.js']
 for p in files:
     s=p.read_text(encoding='utf-8')
     # Repair literal backreference corruption carried forward in the archived app.js.
