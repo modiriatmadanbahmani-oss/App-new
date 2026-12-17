@@ -1,5 +1,6 @@
 from pathlib import Path
 import hashlib
+import re
 root=Path('.')
 apps=[root/'app.js',root/'WEB_VERSION/app.js',root/'app/src/main/assets/www/app.js']
 patches=[root/'patches.js',root/'WEB_VERSION/patches.js',root/'app/src/main/assets/www/patches.js']
@@ -8,12 +9,12 @@ for p in apps:
  s=s.replace('id="loadLat" placeholder="عرض جغرافیایی" readonly','id="loadLat" placeholder="عرض جغرافیایی"')
  s=s.replace('id="loadLon" placeholder="طول جغرافیایی" readonly','id="loadLon" placeholder="طول جغرافیایی"')
  p.write_text(s,encoding='utf-8')
-plate_old = """<label>شماره پلاک کامل</label><input name="plate" value="@@{esc337(p?.plate||'')}">""".replace('@@','$')
+plate_pattern = re.compile(r'<label>شماره پلاک کامل</label>\\s*<input name="plate" value="\\$\\{esc337\\(p\\?\\.plate\\|\\|\\'\\'\\)\\}">')
 plate_new='''<label>شماره پلاک</label><div class="fix451DriverPlate" dir="ltr"><img src="images/iran-plate-template.webp" alt="پلاک ایران"><input class="plateSingleInput" name="plate" type="text" inputmode="text" autocomplete="off" maxlength="24" aria-label="شماره پلاک" value="@@{esc337(p?.plate||[p?.plateLeft,p?.plateLetter,p?.plateMiddle,p?.plateRight].filter(Boolean).join(' '))}"></div>'''.replace('@@','$')
 for p in patches:
  s=p.read_text(encoding='utf-8')
- if plate_old in s:s=s.replace(plate_old,plate_new,1)
- elif plate_new not in s:raise SystemExit(f'FIX451 driver plate form anchor missing: {p}')
+ s,n=re.subn(plate_pattern,lambda _m:plate_new,s,count=1)
+ if n==0 and plate_new not in s:raise SystemExit(f'FIX451 driver plate form anchor missing: {p}')
  old2="const plateText=String(d.get('plate')||'').trim(),parts=window.parseIranPlateFix339?window.parseIranPlateFix339(plateText):[];all[key337(name)]={...(all[key337(name)]||{}),name,phone:String(d.get('phone')||'').trim(),vehicle:String(d.get('vehicle')||'').trim(),plate:plateText,plateLeft:parts[0]||'',plateLetter:parts[1]||'',plateMiddle:parts[2]||'',plateRight:parts[3]||''};"
  new2="const plateText=String(d.get('plate')||'').trim(),parts=window.parseIranPlateFix339?window.parseIranPlateFix339(plateText):[];all[key337(name)]={...(all[key337(name)]||{}),name,phone:String(d.get('phone')||'').trim(),vehicle:String(d.get('vehicle')||'').trim(),plate:plateText,plateLeft:parts[0]||'',plateLetter:parts[1]||'',plateMiddle:parts[2]||'',plateRight:parts[3]||''};"
  if old2 in s:s=s.replace(old2,new2,1)
