@@ -47,6 +47,24 @@ jobs:
           python3 scripts/apply_loading_fix452.py
       - name: Apply requested GPS, sent weight and About app version
         run: python3 scripts/apply_latest_gps_weight_about_version.py
+      - name: Make update APK versionCode higher than base release
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/build.gradle')
+          s=p.read_text()
+          m=re.search(r'\\bversionCode\\s+(\\d+)',s)
+          if not m:
+              raise SystemExit('Could not locate Android versionCode in app/build.gradle; refusing to build an un-upgradable APK')
+          old=int(m.group(1)); new=old+1
+          s=s[:m.start(1)]+str(new)+s[m.end(1):]
+          p.write_text(s)
+          print(f'Update versionCode: {old} -> {new}')
+          appid=re.search(r'\\bapplicationId\\s+[\\\"\\\']([^\\\"\\\']+)',s)
+          print('applicationId:', appid.group(1) if appid else 'not explicitly declared')
+          PY
       - name: Validate source mirrors and JavaScript syntax
         run: |
           set -euo pipefail
