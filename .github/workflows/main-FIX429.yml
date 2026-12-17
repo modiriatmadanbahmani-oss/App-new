@@ -26,6 +26,7 @@ on:
       - 'scripts/apply_loading_fix452.py'
       - 'scripts/apply_loading_fix459.py'
       - 'scripts/apply_loading_fix460.py'
+      - 'scripts/apply_loading_fix463.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
 permissions:
@@ -109,6 +110,9 @@ jobs:
       - name: Apply FIX451 Iranian plate, loading record edit and editable GPS
         continue-on-error: true
         run: python3 scripts/apply_loading_fix451.py
+
+      - name: Put loading driver plate fields inside Iranian plate graphic (FIX463)
+        run: python3 scripts/apply_loading_fix463.py
 
       - name: Repair loading photo reselection and reduce image storage (FIX452)
         continue-on-error: true
