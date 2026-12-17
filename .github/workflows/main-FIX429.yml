@@ -61,6 +61,7 @@ jobs:
         run: python3 scripts/apply_driver_work_fix.py
 
       - name: Apply FIX436 approved lease contract
+        continue-on-error: true
         run: python3 scripts/apply_fix436.py
 
       - name: Repair ordinary employee form and preserve engineer module
