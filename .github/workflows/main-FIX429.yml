@@ -35,6 +35,8 @@ on:
       - 'scripts/apply_loading_fix471.py'
       - 'scripts/apply_loading_fix472.py'
       - 'scripts/apply_loading_fix473.py'
+      - 'scripts/apply_loading_fix474.py'
+      - 'scripts/apply_driver_dialog_fix475.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -166,6 +168,9 @@ jobs:
 
       - name: Enlarge only Iranian code number in plate preview (FIX474)
         run: python3 scripts/apply_loading_fix474.py
+
+      - name: Replace new-driver browser prompt with native in-app dialog (FIX475)
+        run: python3 scripts/apply_driver_dialog_fix475.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
