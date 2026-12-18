@@ -40,6 +40,7 @@ on:
       - 'scripts/apply_loading_fix476.py'
       - 'scripts/apply_loading_fix477.py'
       - 'scripts/apply_loading_fix479.py'
+      - 'scripts/apply_loading_fix480.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -183,6 +184,9 @@ jobs:
 
       - name: Apply FIX479 Android photo picker and attachment compression
         run: python3 scripts/apply_loading_fix479.py
+
+      - name: Save loading record independently from gallery export (FIX480)
+        run: python3 scripts/apply_loading_fix480.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
