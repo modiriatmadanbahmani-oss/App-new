@@ -138,11 +138,12 @@ jobs:
       - name: Fix loading plate digits, GPS accuracy display, vertical layout and preview weight (FIX466)
         run: python3 scripts/apply_loading_fix466.py
 
+      - name: Apply FIX462 one-field-per-line rental excavator contract form
+        run: python3 scripts/apply_lease_form_layout_fix462.py
+
       - name: Ensure Persian digits are entered in the actual loading plate form (FIX467)
         run: python3 scripts/apply_loading_fix467.py
 
-      - name: Apply FIX462 one-field-per-line rental excavator contract form
-        run: python3 scripts/apply_lease_form_layout_fix462.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
