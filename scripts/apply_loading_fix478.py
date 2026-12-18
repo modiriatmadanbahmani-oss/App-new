@@ -17,10 +17,10 @@ window.onMineNativeImageReady=function(name,dataUrl,size,error){
   if(waiters.length){const cb=waiters.shift();if(!waiters.length)delete window._mineNativeImageWaiters[key];cb(item);}
   else window._mineNativeImageQueue.push(item);
 };
-async function mineTakeNativeImage(file){
+async function mineTakeNativeImage(file,selectedCount){
   const q=window._mineNativeImageQueue||[],name=String(file&&file.name||''),key=name.toLocaleLowerCase();
   let idx=q.findIndex(x=>String(x.name||'').toLocaleLowerCase()===key);
-  if(idx<0&&q.length===1)idx=0;
+  if(idx<0&&q.length===selectedCount&&q.length>0)idx=0;
   if(idx>=0)return q.splice(idx,1)[0];
   return await new Promise(resolve=>{
     let done=false;
@@ -45,6 +45,7 @@ for p in MIRRORS:
 """ + JS_HELPER + r"""
 async function fileInputsToData(form){
  const out=Object.fromEntries(new FormData(form));
+ const selectedImageCount=[...form.querySelectorAll('input[type=file]')].filter(el=>el.files&&el.files[0]).length;
  for(const el of form.querySelectorAll('input[type=file]')){
   if(!el.files||!el.files[0])continue;
   const f=el.files[0];
@@ -52,7 +53,7 @@ async function fileInputsToData(form){
    let nativeItem=null,data='';
    const looksImage=(String(f.type||'').startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(String(f.name||'')));
    if(looksImage){
-     nativeItem=await mineTakeNativeImage(f);
+     nativeItem=await mineTakeNativeImage(f,selectedImageCount);
      if(nativeItem&&nativeItem.dataUrl)data=nativeItem.dataUrl;
    }
    if(!data){
