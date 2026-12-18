@@ -51,11 +51,9 @@ for p in APPS:
  }else window.onMineLocationError('مکان‌یابی در این دستگاه در دسترس نیست');
  };"""
  s=s[:gstart]+gpsfn+s[gend:]
- s=s.replace("['مختصات GPS',[val('عرض جغرافیایی GPS'),val('طول جغرافیایی GPS')].filter(Boolean).join(' ، ')]","['مختصات GPS (عرض، طول)',[val('عرض جغرافیایی GPS'),val('طول جغرافیایی GPS')].filter(Boolean).join(', ')]")
+ s=s.replace("['مختصات GPS',[val('عرض جغرافیایی GPS'),val('طول جغرافیایی GPS')].filter(Boolean).join(' ، ')]","['مختصات GPS (عرض، طول)',[val('عرض جغرافیایی GPS'),val('طول جغرافیایی GPS')].filter(Boolean).join('\\u200E, \\u200E')]")
  bt=chr(96); dollar=chr(36)
- old_map='const detailHtml=details.map(([k,v])=>'+bt+'<div class="lp-field"><b>'+dollar+'{escP(k)}</b><span>'+dollar+'{escP(v)}</span></div>'+bt+').join(\\'\\');'
- new_map='const detailHtml=details.map(([k,v])=>'+bt+'<div class="lp-field"><b>'+dollar+'{escP(k)}</b><span'+dollar+'{String(k).includes(\\'مختصات GPS\\')?\\' dir="ltr" style="direction:ltr;unicode-bidi:isolate;text-align:left"\\':\\'\\'}>'+dollar+'{escP(v)}</span></div>'+bt+').join(\\'\\');'
- if old_map in s: s=once(s,old_map,new_map,'preview GPS direction',p)
+ # GPS digits are joined with LRM markers above to preserve their order in RTL layouts.
  s=s.replace("document.body.appendChild(overlay);\n    overlay.querySelector('.lp-back')","document.body.appendChild(overlay);overlay.style.display='flex';overlay.style.visibility='visible';overlay.scrollTop=0;\n    overlay.querySelector('.lp-back')",1)
  s=s.replace('در حافظه داخلی و داخل پوشه modiriat.madan.bahmani ذخیره می‌شود.','در پوشه modiriat.madan در حافظه گوشی یا فضای ابری انتخاب‌شده ذخیره می‌شود.')
  s=s.replace('ذخیره پشتیبان در پوشه modiriat.madan.bahmani','ذخیره پشتیبان در پوشه modiriat.madan')
