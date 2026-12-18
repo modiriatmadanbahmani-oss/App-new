@@ -15,7 +15,7 @@ INJECT=r"""
     let lon=String(r['طول جغرافیایی GPS']||'').trim();
     const combined=String(r['GPS محل بارگیری']||'').trim();
     if((!lat||!lon)&&combined){
-      const pair=combined.split(/[,،؛\\s]+/).filter(Boolean);
+      const pair=combined.split(/[,،؛\s]+/).filter(Boolean);
       if(!lat&&pair[0])lat=pair[0];
       if(!lon&&pair[1])lon=pair[1];
     }
