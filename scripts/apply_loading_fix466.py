@@ -10,7 +10,7 @@ def once(s,a,b,label,p):
 for p in APPS:
  s=p.read_text(encoding='utf-8')
  s=once(s,"const plate=[record?.plateLeft,record?.plateLetter,record?.plateMiddle,record?.plateRight];",
- """const rawPlate=String(record?.['شماره پلاک']||'').trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ایران|IRAN/gi,' ').replace(/-/g,' ').split(/\\s+/).filter(Boolean);
+ """const rawPlate=String(record?.['شماره پلاک']||'').trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ایران|IRAN/gi,' ').split(/\\s+/).filter(Boolean);if(rawPlate[1]==='-')rawPlate[1]='';
     const plate=[record?.plateLeft||rawPlate[0]||'',record?.plateLetter||rawPlate[1]||'',record?.plateMiddle||rawPlate[2]||'',record?.plateRight||rawPlate[3]||''];
     const faPlate=s=>String(s||'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);""",'plate source',p)
  s=once(s,"const plateHtml=`<div class=\"lp-plate\" dir=\"ltr\"><img src=\"${escP(plateUrl)}\"><span class=\"lp-p1\">${escP(plate[0]||'')}</span><span class=\"lp-p2\">${escP(plate[1]||'')}</span><span class=\"lp-p3\">${escP(plate[2]||'')}</span><span class=\"lp-p4\">${escP(String(plate[3]||'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]))}</span></div>`;",
