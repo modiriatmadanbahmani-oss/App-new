@@ -11,7 +11,7 @@ JS_HELPER = r"""
 window._mineNativeImageQueue=window._mineNativeImageQueue||[];
 window._mineNativeImageWaiters=window._mineNativeImageWaiters||Object.create(null);
 window.onMineNativeImageReady=function(name,dataUrl,size,error){
-  const item={name:String(name||''),dataUrl:dataUrl||'',size:Number(size)||0,error:error||''};
+  const item={name:String(name||''),dataUrl:dataUrl||'',size:Number(size)||0,error:error||'',receivedAt:Date.now()};
   const key=item.name.toLocaleLowerCase();
   const waiters=window._mineNativeImageWaiters[key]||[];
   if(waiters.length){const cb=waiters.shift();if(!waiters.length)delete window._mineNativeImageWaiters[key];cb(item);}
@@ -19,8 +19,9 @@ window.onMineNativeImageReady=function(name,dataUrl,size,error){
 };
 async function mineTakeNativeImage(file,selectedCount){
   const q=window._mineNativeImageQueue||[],name=String(file&&file.name||''),key=name.toLocaleLowerCase();
+  for(let i=q.length-1;i>=0;i--)if(Date.now()-Number(q[i].receivedAt||0)>120000)q.splice(i,1);
   let idx=q.findIndex(x=>String(x.name||'').toLocaleLowerCase()===key);
-  if(idx<0&&q.length===selectedCount&&q.length>0)idx=0;
+  if(idx<0&&q.length>0)idx=0;
   if(idx>=0)return q.splice(idx,1)[0];
   return await new Promise(resolve=>{
     let done=false;
