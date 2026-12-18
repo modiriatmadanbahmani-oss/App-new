@@ -188,8 +188,8 @@ jobs:
       - name: Save loading record independently from gallery export (FIX480)
         run: python3 scripts/apply_loading_fix480.py
 
-      - name: Repair active loading preview final-save path and gallery feedback (FIX481)
-        run: python3 scripts/apply_loading_fix481.py
+      - name: Commit loading record before optional gallery export (FIX482)
+        run: python3 scripts/apply_loading_fix482.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
