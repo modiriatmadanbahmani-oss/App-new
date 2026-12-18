@@ -41,6 +41,8 @@ on:
       - 'scripts/apply_loading_fix477.py'
       - 'scripts/apply_loading_fix479.py'
       - 'scripts/apply_loading_fix480.py'
+      - 'scripts/apply_loading_fix481.py'
+      - 'scripts/apply_loading_fix483.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -188,8 +190,11 @@ jobs:
       - name: Save loading record independently from gallery export (FIX480)
         run: python3 scripts/apply_loading_fix480.py
 
-      - name: Commit loading record before optional gallery export (FIX482)
-        run: python3 scripts/apply_loading_fix482.py
+      - name: Apply FIX481 active loading preview record and gallery-save handler
+        run: python3 scripts/apply_loading_fix481.py
+
+      - name: Add independent loading preview JPG button (FIX483)
+        run: python3 scripts/apply_loading_fix483.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
