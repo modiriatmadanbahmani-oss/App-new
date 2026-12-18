@@ -22,7 +22,6 @@ for p in APPS:
  "const dms=(v,isLat)=>{const n=Number(v);if(!Number.isFinite(n))return '';const dir=isLat?(n<0?'S':'N'):(n<0?'W':'E');const q=Math.abs(n),d=Math.floor(q),m=Math.floor((q-d)*60),sec=((q-d)*60-m)*60;return d+'° '+m+'′ '+sec.toFixed(2)+'″ '+dir};if(a)a.value=dms(lat,true);if(b)b.value=dms(lon,false);if(c)c.value=Number(lat).toFixed(7)+', '+Number(lon).toFixed(7);",'GPS DMS display',p)
  s=s.replace("r['GPS محل بارگیری']=[r['عرض جغرافیایی GPS'],r['طول جغرافیایی GPS']].filter(Boolean).join(', ');","r['GPS محل بارگیری']=String(r['GPS محل بارگیری']||'').trim();")
  s=s.replace("['مختصات محل بارگیری',[val(r,'عرض جغرافیایی GPS'),val(r,'طول جغرافیایی GPS')].filter(Boolean).join(' ، ')]];","['مختصات GPS',[val(r,'عرض جغرافیایی GPS'),val(r,'طول جغرافیایی GPS')].filter(Boolean).join(' ، ')],['وزن بار ارسالی',val(r,'وزن بار','وزن خالص')]];",1)
- s=s.replace(".replace(/ایران|IRAN/gi,' ').replace(/\\s+/g,' ').trim().split(' ');",".replace(/ایران|IRAN/gi,' ').replace(/-/g,' ').replace(/\\s+/g,' ').trim().split(' ').filter(Boolean);")
  p.write_text(s,encoding='utf-8')
 CSS="""/* FIX466 loading form vertical layout */
 #loadingForm{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:100%!important;grid-template-columns:none!important;gap:0!important;box-sizing:border-box!important}
