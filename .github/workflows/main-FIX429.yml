@@ -27,6 +27,7 @@ on:
       - 'scripts/apply_loading_fix459.py'
       - 'scripts/apply_loading_fix460.py'
       - 'scripts/apply_loading_fix463.py'
+      - 'scripts/apply_loading_fix465.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -128,6 +129,9 @@ jobs:
 
       - name: Finalize loading form layout, GPS placeholders and plate alignment (FIX460)
         run: python3 scripts/apply_loading_fix460.py
+
+      - name: Enlarge only numeric digits inside Iranian plate (FIX465)
+        run: python3 scripts/apply_loading_fix465.py
 
       - name: Apply FIX462 one-field-per-line rental excavator contract form
         run: python3 scripts/apply_lease_form_layout_fix462.py
