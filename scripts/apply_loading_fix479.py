@@ -82,6 +82,16 @@ new='''    if(requestCode==FILE_CHOOSER && uploadCallback!=null){
 if old not in p: raise SystemExit("FIX479: activity result anchor missing")
 java.write_text(p.replace(old,new,1),encoding="utf-8")
 
+# Connect the native gallery-save result to the exact waiter used by the final preview.
+p=java.read_text(encoding="utf-8")
+old_notify='''    final String js="if(window.onMineJpgSaveResult){window.onMineJpgSaveResult("+id+","+success+","+msg+");}";'''
+new_notify='''    final String js="if(window.onLoadingPreviewJpgSaved){window.onLoadingPreviewJpgSaved("+id+","+success+","+msg+");}if(window.onMineJpgSaveResult){window.onMineJpgSaveResult("+id+","+success+","+msg+");}";'''
+if old_notify not in p:
+  if "onLoadingPreviewJpgSaved" not in p: raise SystemExit("FIX479: native JPG callback anchor missing")
+else:
+  p=p.replace(old_notify,new_notify,1)
+  java.write_text(p,encoding="utf-8")
+
 # Use safe multi-pass compression for the two loading photos before localStorage.
 patches=root/"app/src/main/assets/www/patches.js"
 p=patches.read_text(encoding="utf-8")
@@ -135,6 +145,24 @@ reader=r'''  const oldReader=window.fileInputsToData;
   };
 '''
 p=p[:a]+reader+p[b:]
+patches.write_text(p,encoding="utf-8")
+
+# Resolve the promise used by the final-preview JPG save when Android confirms MediaStore.
+handler=r"""
+(function fix479PreviewGalleryCallback(){
+  if(window.__fix479PreviewGalleryCallback)return;
+  window.__fix479PreviewGalleryCallback=true;
+  window.onLoadingPreviewJpgSaved=function(id,ok,message){
+    const waiters=window._mineJpgSaveWaiters;
+    const resolve=waiters&&waiters[id];
+    if(typeof resolve==="function"){
+      delete waiters[id];
+      resolve(!!ok);
+    }
+  };
+})();
+"""
+if(!p.includes("window.onLoadingPreviewJpgSaved=function"))p+="\\n"+handler;
 patches.write_text(p,encoding="utf-8")
 for base in [root,root/"WEB_VERSION",root/"app/src/main/assets/www"]:
   q=base/"patches.js"
