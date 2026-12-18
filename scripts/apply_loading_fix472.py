@@ -25,7 +25,7 @@ for p in APPS:
       'preview image source compatibility',p)
     s=once(s,
       "const plate=[record?.plateLeft||rawPlate[0]||'',record?.plateLetter||rawPlate[1]||'',record?.plateMiddle||rawPlate[2]||'',record?.plateRight||rawPlate[3]||''];",
-      "const plateLetterRaw=String(record?.plateLetter||rawPlate[1]||'').trim();const validPlateLetter=/^[\\u0621-\\u064A\\u066E-\\u06D3]$/.test(plateLetterRaw)?plateLetterRaw:'';const plate=[record?.plateLeft||rawPlate[0]||'',validPlateLetter,record?.plateMiddle||rawPlate[2]||'',record?.plateRight||rawPlate[3]||''];",
+      "const plateLetterRaw=String(record?.plateLetter||rawPlate[1]||'').trim();const validPlateLetter=(plateLetterRaw==='الف'||/^[\\u0621-\\u064A\\u066E-\\u06D3]$/.test(plateLetterRaw))?plateLetterRaw:'';const plate=[record?.plateLeft||rawPlate[0]||'',validPlateLetter,record?.plateMiddle||rawPlate[2]||'',record?.plateRight||rawPlate[3]||''];",
       'plate field validation',p)
     s=once(s,
       "#loadingA4Confirm .lp-line{height:42px;border-bottom:1px dotted #777}",
@@ -67,7 +67,7 @@ for p in PATCHES:
     t=p.read_text(encoding='utf-8')
     if 'FIX471: target the actual loadingForm315' not in t:
         raise SystemExit(f'FIX472 cannot find FIX471 reader in {p}')
-    t=once(t,'Math.min(1,1400/im.naturalWidth,1400/im.naturalHeight)','Math.min(1,2000/im.naturalWidth,2000/im.naturalHeight)','photo resolution',p)
+    t=once(t,'Math.min(1,1400/im.naturalWidth,1400/im.naturalHeight)','Math.min(1,1800/im.naturalWidth,1800/im.naturalHeight)','photo resolution',p)
     t=once(t,'c.toDataURL(\'image/jpeg\',0.72)','c.toDataURL(\'image/jpeg\',0.86)','photo quality',p)
     p.write_text(t,encoding='utf-8')
 
