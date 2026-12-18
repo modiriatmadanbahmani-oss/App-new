@@ -87,7 +87,7 @@ for p in APPS:
  window.loadingPage=wrapped;
 })();
 """
- if 'FIX468: make the loading preview button' not in s: s+='\\n'+preview_js+'\\n'
+ if 'FIX468: make the loading preview button' not in s: s+='\n'+preview_js+'\n'
  p.write_text(s,encoding='utf-8')
 if not JAVA.is_file(): raise SystemExit('FIX468 MainActivity.java missing')
 JAVA.write_text(JAVA.read_text(encoding='utf-8').replace('modiriat.madan.bahmani','modiriat.madan'),encoding='utf-8')
