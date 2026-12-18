@@ -38,6 +38,7 @@ on:
       - 'scripts/apply_loading_fix474.py'
       - 'scripts/apply_driver_dialog_fix475.py'
       - 'scripts/apply_loading_fix476.py'
+      - 'scripts/apply_loading_fix477.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -175,6 +176,9 @@ jobs:
 
       - name: Save loading A4 preview to gallery before final record save (FIX476)
         run: python3 scripts/apply_loading_fix476.py
+
+      - name: Fix loading GPS capture and save JPG through Android gallery bridge (FIX477)
+        run: python3 scripts/apply_loading_fix477.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
