@@ -162,7 +162,8 @@ handler=r"""
   };
 })();
 """
-if(!p.includes("window.onLoadingPreviewJpgSaved=function"))p+="\n"+handler;
+if "window.onLoadingPreviewJpgSaved=function" not in p:
+  p+="\n"+handler
 patches.write_text(p,encoding="utf-8")
 for base in [root,root/"WEB_VERSION",root/"app/src/main/assets/www"]:
   q=base/"patches.js"
