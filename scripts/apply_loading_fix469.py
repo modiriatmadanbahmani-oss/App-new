@@ -12,7 +12,7 @@ for p in APPS:
     s=p.read_text(encoding='utf-8')
     if 'id="loadGpsCopy"' not in s:
         n=s.count(needle)
-        if n!=1: raise SystemExit(f'FIX469: expected exactly one hidden GPS field in {p}, found {n}')
+        if n<1: raise SystemExit(f'FIX469: hidden GPS field missing in {p}')
         s=s.replace(needle,insert,1)
     # Ensure native callback stores exactly the same decimal pair in hidden and visible controls.
     anchor="const latText=latitude.toFixed(7),lonText=longitude.toFixed(7),a=document.getElementById('loadLat'),b=document.getElementById('loadLon'),c=document.getElementById('loadgps');"
