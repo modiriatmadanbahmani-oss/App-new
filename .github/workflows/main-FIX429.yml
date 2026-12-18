@@ -164,6 +164,9 @@ jobs:
       - name: Compact loading preview A4, correct plate text and remove driver picker box (FIX473)
         run: python3 scripts/apply_loading_fix473.py
 
+      - name: Enlarge only Iranian code number in plate preview (FIX474)
+        run: python3 scripts/apply_loading_fix474.py
+
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
