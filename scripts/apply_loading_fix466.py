@@ -26,7 +26,7 @@ for p in APPS:
  p.write_text(s,encoding='utf-8')
 CSS="""/* FIX466 loading form vertical layout */
 #loadingForm{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:100%!important;grid-template-columns:none!important;gap:0!important;box-sizing:border-box!important}
-#loadingForm>*{display:block!important;grid-column:1/-1!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#loadingForm>*:not(input[type=hidden]){display:block!important;grid-column:1/-1!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 #loadingForm>label{margin:10px 0 5px!important;text-align:right!important}
 #loadingForm input,#loadingForm select,#loadingForm textarea{max-width:100%!important;box-sizing:border-box!important}
 #loadingForm .iranPlateBox{width:min(100%,430px)!important;margin:10px auto!important}
