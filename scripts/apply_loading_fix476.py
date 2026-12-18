@@ -22,7 +22,7 @@ js_new="""    overlay.querySelector('.lp-back').onclick=()=>overlay.remove();
       const sheet=copy.querySelector('.lp-sheet');if(sheet)sheet.style.cssText+='width:794px!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important';
       const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=1240,initial-scale=1"><title>گزارش بارگیری</title></head><body style="margin:0;padding:0;background:#fff">'+copy.outerHTML+'</body></html>';
       const clean=s=>String(s||'').replace(/[\\\\/:*?"<>|]/g,'-').replace(/\\s+/g,'-').slice(0,70);
-      const filename='بارگیری-'+clean(record?.['نام راننده'])+'-'+clean(record?.['تاریخ'])+'.jpg';
+      const filename='بارگیری-پیش‌نمایش-'+new Date().toISOString().replace(/[:.]/g,'-')+'.jpg';
       const requestId='loading-preview-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
       window._loadingPreviewSaveRequests=window._loadingPreviewSaveRequests||{};window._loadingPreviewSaveRequests[requestId]={overlay,onSave,button};
       try{window.MinePrint.saveHtmlAsJpg(html,filename,requestId)}catch(e){delete window._loadingPreviewSaveRequests[requestId];button.disabled=false;button.textContent='بله، ذخیره نهایی';appToast('ارسال تصویر برای ذخیره ناموفق بود');console.error(e)}
