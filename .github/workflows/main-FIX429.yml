@@ -31,6 +31,7 @@ on:
       - 'scripts/apply_loading_fix466.py'
       - 'scripts/apply_loading_fix467.py'
       - 'scripts/apply_loading_fix468.py'
+      - 'scripts/apply_loading_fix469.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -147,6 +148,9 @@ jobs:
 
       - name: Correct loading GPS display, weight order, preview and backup folder (FIX468)
         run: python3 scripts/apply_loading_fix468.py
+
+      - name: Apply FIX469 copyable GPS coordinates and repair photo preview submission
+        run: python3 scripts/apply_loading_fix469.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
