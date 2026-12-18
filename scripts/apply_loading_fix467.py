@@ -70,7 +70,7 @@ for p in PATCHES:
 for p in PERSIST:
     if not p.is_file(): raise SystemExit(f'Missing runtime file: {p}')
     s=p.read_text(encoding='utf-8')
-    s=re.sub(r"(patches\\.js\\?v=)\\d+",r"\\g<1>467",s)
+    s=re.sub(r"(patches\.js\?v=)\d+",r"\g<1>467",s)
     p.write_text(s,encoding='utf-8')
 for p in SW:
     if not p.is_file(): raise SystemExit(f'Missing runtime file: {p}')
