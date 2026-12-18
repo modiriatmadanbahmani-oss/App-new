@@ -58,6 +58,36 @@ for p in APPS:
  s=s.replace('در حافظه داخلی و داخل پوشه modiriat.madan.bahmani ذخیره می‌شود.','در پوشه modiriat.madan در حافظه گوشی یا فضای ابری انتخاب‌شده ذخیره می‌شود.')
  s=s.replace('ذخیره پشتیبان در پوشه modiriat.madan.bahmani','ذخیره پشتیبان در پوشه modiriat.madan')
  s=s.replace('پوشه modiriat.madan.bahmani','پوشه modiriat.madan')
+ preview_js = """
+/* FIX468: make the loading preview button invoke the form handler explicitly in Android WebView. */
+(function(){
+ const previous=window.loadingPage;
+ if(typeof previous!=='function'||previous.__fix468Preview)return;
+ const wrapped=function(){
+  const result=previous.apply(this,arguments);
+  const form=document.getElementById('loadingForm315');
+  const button=form&&form.querySelector('button.save[type="submit"]');
+  if(button&&!button.dataset.fix468Preview){
+   button.dataset.fix468Preview='1';
+   button.type='button';
+   button.addEventListener('click',function(event){
+    event.preventDefault();
+    if(typeof form.reportValidity==='function'&&!form.reportValidity())return;
+    if(typeof form.onsubmit==='function'){
+     Promise.resolve(form.onsubmit.call(form,{preventDefault:function(){}})).catch(function(error){
+      console.error('FIX468 preview click failed',error);
+      if(typeof appToast==='function')appToast('ساخت پیش‌نمایش ناموفق بود؛ اطلاعات فرم را بررسی کنید');
+     });
+    }
+   });
+  }
+  return result;
+ };
+ wrapped.__fix468Preview=true;
+ window.loadingPage=wrapped;
+})();
+"""
+ if 'FIX468: make the loading preview button' not in s: s+='\\n'+preview_js+'\\n'
  p.write_text(s,encoding='utf-8')
 if not JAVA.is_file(): raise SystemExit('FIX468 MainActivity.java missing')
 JAVA.write_text(JAVA.read_text(encoding='utf-8').replace('modiriat.madan.bahmani','modiriat.madan'),encoding='utf-8')
