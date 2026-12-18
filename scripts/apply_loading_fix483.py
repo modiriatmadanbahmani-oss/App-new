@@ -7,6 +7,26 @@ PERSIST=[ROOT/"persist.js",ROOT/"WEB_VERSION/persist.js",ROOT/"app/src/main/asse
 SW=[ROOT/"sw.js",ROOT/"WEB_VERSION/sw.js",ROOT/"app/src/main/assets/www/sw.js"]
 
 INJECT=r"""
+  // FIX483: ensure coordinates are visible in the on-screen confirmation preview too.
+  (function(){
+    const details=o.querySelector('.lp-details');
+    if(!details||details.querySelector('.fix483-gps-field'))return;
+    let lat=String(r['عرض جغرافیایی GPS']||'').trim();
+    let lon=String(r['طول جغرافیایی GPS']||'').trim();
+    const combined=String(r['GPS محل بارگیری']||'').trim();
+    if((!lat||!lon)&&combined){
+      const pair=combined.split(/[,،؛\\s]+/).filter(Boolean);
+      if(!lat&&pair[0])lat=pair[0];
+      if(!lon&&pair[1])lon=pair[1];
+    }
+    const field=document.createElement('div');field.className='lp-field fix483-gps-field';
+    const label=document.createElement('b');label.textContent='مختصات جغرافیایی محل بارگیری (عرض، طول)';
+    const value=document.createElement('span');value.textContent=lat&&lon?(lat+' ، '+lon):(combined||'ثبت نشده');
+    value.setAttribute('dir','ltr');value.style.cssText='direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important;font-family:Arial,Tahoma,sans-serif!important;overflow-wrap:anywhere';
+    field.append(label,value);field.style.cssText='grid-column:1/-1!important;display:flex!important;justify-content:space-between!important;gap:8px!important;align-items:center!important';
+    details.appendChild(field);
+  })();
+
   // FIX483: standalone JPG export button; it never saves or changes the loading record.
   (function(){
     const toolbar=o.querySelector('.lp-toolbar');
