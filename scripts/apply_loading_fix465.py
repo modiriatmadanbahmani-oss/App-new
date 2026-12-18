@@ -25,13 +25,13 @@ for path in FILES:
     content=path.read_text(encoding='utf-8')
     if MARKER not in content:
         content += (
-            '\\n(function fix465PlateDigitsOnly(){'
+            '\n(function fix465PlateDigitsOnly(){'
             'if(document.getElementById("fix465PlateDigitsOnly"))return;'
             'const st=document.createElement("style");'
             'st.id="fix465PlateDigitsOnly";'
             'st.textContent='+repr(CSS)+';'
             'document.head.appendChild(st);'
-            '})();\\n'
+            '})();\n'
         )
         path.write_text(content,encoding='utf-8')
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in FILES]
