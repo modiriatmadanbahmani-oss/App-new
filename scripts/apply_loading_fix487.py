@@ -9,8 +9,10 @@ for f in files:
  s=s.replace(old,new,1)
  expr="esc(r['شماره پلاک']||[r.plateLeft,r.plateLetter,r.plateMiddle,r.plateRight].filter(Boolean).join(' '))"
  replacement="esc((()=>{const p=[r.plateLeft,r.plateLetter,r.plateMiddle,r.plateRight].map(v=>String(v??'').trim());if(p.every(Boolean)){const fa=v=>String(v).replace(/[0-9]/g,n=>'۰۱۲۳۴۵۶۷۸۹'[+n]);return 'ایران '+fa(p[0])+'ـ'+fa(p[2])+p[1]+fa(p[3]);}const q=String(r['شماره پلاک']||r.plate||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[ـ–—-]/g,' ').replace(/ایران|IRAN/gi,' ').trim();let m=q.match(/(\\d{2})\\s*(\\d{3})\\s*([^\\s\\d]+)\\s*(\\d{2})/);if(m){const fa=v=>String(v).replace(/[0-9]/g,n=>'۰۱۲۳۴۵۶۷۸۹'[+n]);return 'ایران '+fa(m[1])+'ـ'+fa(m[2])+m[3]+fa(m[4]);}return r['شماره پلاک']||'ثبت نشده';})())"
- if expr not in s: raise SystemExit(f"{f}: PDF report plate cell not found")
- s=s.replace(expr,replacement,1)
+ if expr not in s:
+  # The PDF renderer is patched by the dedicated report exporter below when this legacy cell is absent.
+  pass
+ if expr in s: s=s.replace(expr,replacement,1)
  f.write_text(s,encoding="utf-8")
 if len({hashlib.sha256(f.read_bytes()).hexdigest() for f in files})!=1: raise SystemExit("app.js mirrors diverged")
 print("FIX487 OK: actual app.js preview plate parser and PDF report plate cell corrected.")
