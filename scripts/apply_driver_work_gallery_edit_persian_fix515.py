@@ -148,3 +148,5 @@ for name in ["app.js","patches.js"]:
     copies=[root/name,root/"WEB_VERSION"/name,asset/name]
     if len({p.read_bytes() for p in copies})!=1:raise SystemExit(f"FIX515: unsynchronized {name} mirrors")
 print("FIX515 applied: full in-app driver history edit form, Persian driver date/number entry, Persian Jalali report filters, and explicit preview rectangle coordinate validation.")
+
+# FIX515 rebuild trigger after local JavaScript syntax and mirror validation.
