@@ -69,6 +69,7 @@ on:
       - 'scripts/apply_driver_period_report_fix508.py'
       - 'scripts/apply_driver_work_preview_fix509.py'
       - 'scripts/apply_driver_work_preview_fix512.py'
+      - 'scripts/apply_driver_preview_gallery_fix513.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -292,6 +293,9 @@ jobs:
 
       - name: Apply FIX512 exact driver preview JPG and driver folders
         run: python3 scripts/apply_driver_work_preview_fix512.py
+
+      - name: Apply FIX513 full-height exact preview gallery capture
+        run: python3 scripts/apply_driver_preview_gallery_fix513.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
