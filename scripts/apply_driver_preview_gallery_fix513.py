@@ -1,4 +1,5 @@
 from pathlib import Path
+# Trigger release build after adding the FIX513 workflow step.
 import re
 
 p=Path("app/src/main/java/ir/minemanagement/app/MainActivity.java")
