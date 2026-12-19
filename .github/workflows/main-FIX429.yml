@@ -285,6 +285,9 @@ jobs:
       - name: Override the active driver periodic PDF renderer after patches.js (FIX508)
         run: python3 scripts/apply_driver_period_report_fix508.py
 
+      - name: Open driver work preview as a separate page and save JPG before final record (FIX509)
+        run: python3 scripts/apply_driver_work_preview_fix509.py
+
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
           set -euo pipefail
