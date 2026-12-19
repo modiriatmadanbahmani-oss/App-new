@@ -354,3 +354,5 @@ jobs:
 # FIX487 retry after correcting PDF renderer anchor compatibility.
 
 # FIX496 final rebuild trigger
+
+# FIX496 corrected renderer anchor rebuild
