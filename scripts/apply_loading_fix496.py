@@ -23,8 +23,8 @@ for p in [root/"app.js",root/"WEB_VERSION/app.js",root/"app/src/main/assets/www/
 for p in [root/"persist.js",root/"WEB_VERSION/persist.js",root/"app/src/main/assets/www/persist.js"]:
     if not p.is_file(): raise SystemExit("FIX496 persist.js mirror missing: "+str(p))
     t=p.read_text(encoding="utf-8")
-    t=re.sub(r"(app\\.js\\?v=)\\d+",r"\\g<1>496",t)
-    t=re.sub(r"(patches\\.js\\?v=)\\d+",r"\\g<1>496",t)
+    t=re.sub(r"(app\.js\?v=)\d+",r"\g<1>496",t)
+    t=re.sub(r"(patches\.js\?v=)\d+",r"\g<1>496",t)
     p.write_text(t,encoding="utf-8")
 for name in ["app.js","persist.js"]:
     paths=[root/name,root/"WEB_VERSION"/name,root/"app/src/main/assets/www"/name]
