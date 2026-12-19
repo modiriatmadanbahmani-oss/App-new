@@ -315,3 +315,5 @@ jobs:
           path: app/build/outputs/apk/release/modiriat.madan.bahmani.apk
           if-no-files-found: error
           retention-days: 14
+
+# FIX487 retry after correcting PDF renderer anchor compatibility.
