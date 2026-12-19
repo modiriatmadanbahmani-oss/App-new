@@ -1,7 +1,7 @@
 from pathlib import Path
 ROOT=Path('.')
 PATCH=r"""
-/* FIX510: isolated driver-work preview; resolve view root explicitly; cache bust. */
+/* FIX511: capture the real active workForm submit before legacy handlers. */
 (function(){
  if(window.__FIX510_DRIVER_WORK_PREVIEW__)return;
  window.__FIX510_DRIVER_WORK_PREVIEW__=true;
@@ -72,18 +72,51 @@ PATCH=r"""
   catch(e){console.error('FIX510 final save',e);toast('ذخیره نهایی ناموفق بود: '+(e.message||'خطای ذخیره‌سازی'))}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+ // FIX511: capture the actual form submission before any legacy DOM0 onsubmit handler.
+ // This is intentionally independent of refreshWorkForm wrapping, which was not reliable.
+ document.addEventListener('submit',function(e){
+  const form=e.target;
+  if(!form||form.id!=='workForm')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const btn=form.querySelector('button.save');
+  if(btn){btn.disabled=true;btn.textContent='در حال آماده‌سازی پیش‌نمایش...'}
+  (async()=>{
+   try{
+    const r=typeof window.fileInputsToData==='function'?await window.fileInputsToData(form):Object.fromEntries(new FormData(form));
+    r['امضاء روزانه راننده']=document.getElementById('dailyDriverSignatureData')?.value||r['امضاء روزانه راننده']||'';
+    const unit=String(r['نوع توافق']||'');
+    const mins=typeof window.driverWorkMinutes==='function'?window.driverWorkMinutes(r):0;
+    const rate=typeof window.driverNumeric==='function'?window.driverNumeric(r['مبلغ قرارداد']):Number(r['مبلغ قرارداد']||0);
+    if(!r['نام راننده'])throw Error('ابتدا راننده را انتخاب کنید');
+    if(unit.includes('ساعتی')&&rate<=0)throw Error('مبلغ قرارداد معتبر نیست');
+    if(unit.includes('ساعتی')&&mins<=0&&!String(r['مرخصی']||'').trim())throw Error('ساعت شروع و پایان را بررسی کنید');
+    r['کارکرد خالص (دقیقه)']=mins;
+    r['کارکرد خالص']=Math.floor(mins/60)+' ساعت و '+mins%60+' دقیقه';
+    r['مبلغ کارکرد برآوردی']=unit.includes('ساعتی')?Math.round(mins/60*rate):(typeof window.driverNumeric==='function'?window.driverNumeric(r['مبلغ کارکرد برآوردی']):Number(r['مبلغ کارکرد برآوردی']||0));
+    r['کسر صبحانه اعمال شود']=document.getElementById('breakfastDeductionValue')?.value||'خیر';
+    r['کسر ناهار اعمال شود']=document.getElementById('lunchDeductionValue')?.value||'خیر';
+    const root=document.getElementById('view');if(!root)throw Error('صفحه اصلی نمایش برنامه پیدا نشد');
+    pending=r;formHtml=root.innerHTML;showPreview();
+   }catch(err){console.error('FIX511 submit interception',err);toast(err.message||'آماده‌سازی پیش‌نمایش ناموفق بود')}
+   finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent='ذخیره کارکرد'}}
+  })();
+ },true);
 })();
 """
 for p in [ROOT/'patches.js',ROOT/'WEB_VERSION/patches.js',ROOT/'app/src/main/assets/www/patches.js']:
     if not p.exists(): raise SystemExit(f'missing runtime: {p}')
     s=p.read_text(encoding='utf-8')
     marker='/* FIX509: dedicated driver-work preview; JPG export; explicit final save. */'
+    marker510='/* FIX510: isolated driver-work preview; resolve view root explicitly; cache bust. */'
+    marker511='/* FIX511: capture the real active workForm submit before legacy handlers. */'
+    for old in (marker,marker510,marker511):
+        if old in s:s=s.split(old,1)[0].rstrip()
     if marker in s:s=s.split(marker,1)[0].rstrip()
     if '/* FIX510: isolated driver-work preview' not in s:p.write_text(s+'\n'+PATCH+'\n',encoding='utf-8')
 # Force Android WebView to fetch the changed runtime instead of a cached patches.js?v=496.
 for p in [ROOT/'persist.js',ROOT/'WEB_VERSION/persist.js',ROOT/'app/src/main/assets/www/persist.js']:
     if p.exists():
         s=p.read_text(encoding='utf-8')
-        s=s.replace('app.js?v=496','app.js?v=510').replace('patches.js?v=496','patches.js?v=510')
+        s=s.replace('app.js?v=496','app.js?v=511').replace('patches.js?v=496','patches.js?v=511')
         p.write_text(s,encoding='utf-8')
-print('FIX510 applied: explicit #view reference, signature-aware JPG export, and runtime cache bust.')
+print('FIX511 applied: capture-phase submit interception on the active work form, independent preview, and cache bust.')
