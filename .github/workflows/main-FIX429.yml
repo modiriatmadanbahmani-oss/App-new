@@ -67,6 +67,7 @@ on:
       - 'scripts/apply_driver_period_report_fix506.py'
       - 'scripts/apply_driver_period_report_fix507.py'
       - 'scripts/apply_driver_period_report_fix508.py'
+      - 'scripts/apply_driver_work_preview_fix509.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
