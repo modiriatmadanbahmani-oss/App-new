@@ -1,4 +1,5 @@
 # FIX485 rebuild request: regenerate and verify the signed release APK.
+# FIX486: mobile loading preview action row wraps so the JPG export button stays visible.
 name: Build signed MineManagement APK — employee module + FIX436 + fuel FIX431 + sample preview repair
 
 on:
