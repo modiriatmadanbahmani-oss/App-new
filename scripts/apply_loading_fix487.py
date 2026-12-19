@@ -38,3 +38,5 @@ for f in ps:
 for group in (js,ps):
  if len({hashlib.sha256(f.read_bytes()).hexdigest() for f in group})!=1: raise SystemExit("runtime mirrors diverged")
 print("FIX487 verified: plate parsing, PDF plate label, JPG callback")
+
+# FIX487 trigger: rebuild the signed Android release with the corrected runtime mirrors.
