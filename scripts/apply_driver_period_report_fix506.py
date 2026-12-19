@@ -25,7 +25,7 @@ PATCH=r"""
    for(const x of load('records:امور مالی')){
      if(x['منبع']==='ثبت پرداخت قرارداد')continue;
      const parties=[x['طرف حساب'],x['دریافت کننده'],x['نام شخص'],x['راننده'],x['شخص']].filter(Boolean).map(_fix506Name);
-     if(!parties.includes(key)||(!mine||!x['معدن']||x['معدن']===mine)||!inRange(x))continue;
+     if(!parties.includes(key)||(mine&&x['معدن']&&x['معدن']!==mine)||!inRange(x))continue;
      const kind=String(x['نوع']||'پرداخت'),desc=String(x['بابت']||x['توضیحات']||kind);
      rows.push({date:x['تاریخ']||x._date||'',kind,desc,amount:_fix506Money(x['مبلغ']),source:'امور مالی'});
    }
