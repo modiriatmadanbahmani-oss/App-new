@@ -38,7 +38,7 @@ for f in app_files:
 for f in patch_files:
  s=f.read_text(encoding="utf-8")
  # PDF/HTML table row plate cell: use canonical Iran 87ـ679ع14 form.
- pattern=r"esc\(\(\(\)=>\{const d=v=>String\(v\?\?''\).*?\\}\)\(\)\)"
+ pattern=r"esc\(\(\(\)=>\{const d=v=>String\(v\?\?''\).*?\}\)\(\)\)"
  s,n=re.subn(pattern,"esc(fix487LoadingPlateText(r))",s,count=1,flags=re.S)
  if n!=1: raise SystemExit(f"{f}: report PDF plate text formatter not patched")
  # callback resolves and surfaces native error
