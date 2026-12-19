@@ -49,6 +49,7 @@ on:
       - 'scripts/apply_loading_fix483.py'
       - 'scripts/apply_loading_fix484.py'
       - 'scripts/apply_loading_fix487.py'
+      - 'scripts/apply_loading_fix488.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -207,6 +208,9 @@ jobs:
 
       - name: Correct Iranian plate rendering in JPG and PDF and harden gallery callback (FIX487)
         run: python3 scripts/apply_loading_fix487.py
+
+      - name: Repair preview JPG gallery callback and A4 portrait PDF export (FIX488)
+        run: python3 scripts/apply_loading_fix488.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
