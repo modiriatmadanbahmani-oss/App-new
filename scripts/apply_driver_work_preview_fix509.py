@@ -70,5 +70,5 @@ PATCH=r"""
 for p in [ROOT/'patches.js',ROOT/'WEB_VERSION/patches.js',ROOT/'app/src/main/assets/www/patches.js']:
     if not p.exists(): raise SystemExit(f'missing runtime: {p}')
     s=p.read_text(encoding='utf-8')
-    if 'FIX509: dedicated driver-work preview' not in s:p.write_text(s+'\\n'+PATCH+'\\n',encoding='utf-8')
+    if 'FIX509: dedicated driver-work preview' not in s:p.write_text(s+'\n'+PATCH+'\n',encoding='utf-8')
 print('FIX509 appended to active runtime mirrors')
