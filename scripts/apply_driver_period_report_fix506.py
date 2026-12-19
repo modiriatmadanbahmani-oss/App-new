@@ -61,10 +61,37 @@ PATCH=r"""
  };
 })();
 """
-targets=[ROOT/'app.js',ROOT/'WEB_VERSION/app.js',ROOT/'app/src/main/assets/www/app.js']
-for path in targets:
-    if not path.is_file(): raise SystemExit(f'missing runtime file: {path}')
-    data=path.read_text(encoding='utf-8')
-    if 'FIX506: complete driver periodic work statement' not in data:
-        path.write_text(data+'\\n'+PATCH+'\\n',encoding='utf-8')
-print('FIX506 patched',len(targets),'runtime files')
+def patch_runtime(data):
+    text=data.decode('utf-8')
+    if 'FIX506: complete driver periodic work statement' not in text:
+        text += '\\n'+PATCH+'\\n'
+    return text.encode('utf-8')
+
+# The workflow may expose either unpacked runtime files or a nested source archive.
+runtime_candidates=[
+    ROOT/'app.js',
+    ROOT/'app/app.js',
+    ROOT/'WEB_VERSION/app.js',
+    ROOT/'app/src/main/assets/www/app.js'
+]
+present=[p for p in runtime_candidates if p.is_file()]
+if len(present)>=3:
+    for path in present: path.write_bytes(patch_runtime(path.read_bytes()))
+    print('FIX506 patched runtime files:', ', '.join(str(p) for p in present))
+else:
+    archives=[p for p in [ROOT/'Modiriat_Madan_FIX430_ReleaseReady.zip',ROOT/'Modiriat_Madan_FIX431_APK451_RECONCILED.zip'] if p.is_file()]
+    if not archives: archives=list(ROOT.glob('*.zip'))
+    if not archives: raise SystemExit('No unpacked runtime files or source archive found')
+    archive=archives[0]
+    with zipfile.ZipFile(archive,'r') as z: files={n:z.read(n) for n in z.namelist()}
+    targets=['app.js','app/app.js','WEB_VERSION/app.js','app/src/main/assets/www/app.js']
+    changed=[]
+    for name in targets:
+        if name in files:
+            files[name]=patch_runtime(files[name]); changed.append(name)
+    if len(changed)<3: raise SystemExit(f'Expected at least 3 runtime mirrors in {archive}, found {changed}')
+    tmp=archive.with_suffix('.fix506.tmp')
+    with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as z:
+        for name,data in files.items(): z.writestr(name,data)
+    tmp.replace(archive)
+    print('FIX506 patched archive',archive,'runtime mirrors:',', '.join(changed))
