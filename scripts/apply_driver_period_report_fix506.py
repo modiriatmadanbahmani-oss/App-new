@@ -61,7 +61,7 @@ PATCH=r"""
 def patch_runtime(data):
     text=data.decode('utf-8')
     if 'FIX506: complete driver periodic work statement' not in text:
-        text += '\\n'+PATCH+'\\n'
+        text += '\n'+PATCH+'\n'
     return text.encode('utf-8')
 
 # The workflow may expose either unpacked runtime files or a nested source archive.
