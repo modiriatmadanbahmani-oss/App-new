@@ -65,6 +65,7 @@ on:
       - 'scripts/apply_driver_meal_toggle_fix504.py'
       - 'scripts/apply_driver_work_save_fix505.py'
       - 'scripts/apply_driver_period_report_fix506.py'
+      - 'scripts/apply_driver_period_report_fix507.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -276,6 +277,9 @@ jobs:
 
       - name: Add driver periodic report identity and finance ledger (FIX506)
         run: python3 scripts/apply_driver_period_report_fix506.py
+
+      - name: Route driver periodic PDF to dedicated A4 renderer (FIX507)
+        run: python3 scripts/apply_driver_period_report_fix507.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
