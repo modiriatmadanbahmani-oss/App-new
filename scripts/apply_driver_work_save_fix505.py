@@ -1,7 +1,7 @@
 from pathlib import Path
 import hashlib,re
 files=[Path("app.js"),Path("WEB_VERSION/app.js"),Path("app/src/main/assets/www/app.js")]
-pattern=re.compile(r"workForm\\.onsubmit=async e=>\\{.*?driverWorkPage\\(\\)\\}\\}",re.S)
+pattern=re.compile(r"workForm\.onsubmit=async e=>\{.*?driverWorkPage\(\)\}\}",re.S)
 replacement="""workForm.onsubmit=async e=>{
   e.preventDefault();
   const form=e.currentTarget;
