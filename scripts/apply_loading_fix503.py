@@ -3,45 +3,40 @@ import re
 
 p = Path("app/src/main/java/ir/minemanagement/app/MainActivity.java")
 s = p.read_text(encoding="utf-8")
+
+# FIX502 may already have installed the final gallery-only picker. In that case
+# this step must validate it, not try to replace an obsolete SAF block.
+gallery_ready = (
+    "android.provider.action.PICK_IMAGES" in s
+    and "Intent.ACTION_PICK" in s
+    and "MediaStore.Images.Media.EXTERNAL_CONTENT_URI" in s
+)
+if gallery_ready:
+    print("FIX503 verified: Android photo picker/gallery is already active; no second patch needed.")
+    raise SystemExit(0)
+
 start = s.find("          // FIX502: prefer the Storage Access Framework")
 end = s.find("        return true;\n      }\n      @Override public void onGeolocationPermissionsShowPrompt", start)
 if start < 0 or end < 0:
-    raise SystemExit("FIX503: expected FIX502 file chooser block not found")
-replacement = """          // FIX503: image attachments must open the phone Gallery, not the
-          // generic Documents/file-manager screen. Keep SAF for non-image files
-          // and multi-select, with GET_CONTENT as a compatibility fallback.
+    raise SystemExit("FIX503: neither the gallery picker nor the expected legacy file chooser block was found")
+
+replacement = """          // FIX503: open the phone Gallery for image attachments.
           Intent pick;
-          boolean multi=params!=null&&params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE;
-          if(imageOnly&&!multi){
-            pick=new Intent(Intent.ACTION_PICK);
-            pick.setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,"image/*");
-            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+          if(android.os.Build.VERSION.SDK_INT>=33){
+            pick=new Intent("android.provider.action.PICK_IMAGES");
           }else{
-            pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            pick.addCategory(Intent.CATEGORY_OPENABLE);
-            pick.setType(mime);
-            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-            if(multi)pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+            pick=new Intent(Intent.ACTION_PICK,android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
           }
+          pick.setType(mime!=null&&mime.startsWith("image/")?mime:"image/*");
+          if(params!=null&&params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE){
+            pick.putExtra("android.intent.extra.ALLOW_MULTIPLE",true);
+            if(android.os.Build.VERSION.SDK_INT>=33)pick.putExtra("android.provider.extra.PICK_IMAGES_MAX",10);
+          }
+          pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
           startActivityForResult(pick,FILE_CHOOSER);
-        }catch(Exception first){
-          try{
-            Intent fallback=new Intent(Intent.ACTION_GET_CONTENT);
-            fallback.addCategory(Intent.CATEGORY_OPENABLE);
-            fallback.setType(mime);
-            fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            if(params!=null&&params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
-            startActivityForResult(fallback,FILE_CHOOSER);
-          }catch(Exception second){
-            ValueCallback<Uri[]> failed=uploadCallback;uploadCallback=null;
-            if(failed!=null)try{failed.onReceiveValue(null);}catch(Exception ignored){}
-            android.util.Log.e("MineFiles","gallery and document pickers failed",second);
-            android.widget.Toast.makeText(MainActivity.this,"باز کردن گالری عکس ممکن نشد؛ دوباره تلاش کنید",android.widget.Toast.LENGTH_LONG).show();
-          }
-        }
 """
 s = s[:start] + replacement + s[end:]
-if 'new Intent(Intent.ACTION_PICK)' not in s or 'MediaStore.Images.Media.EXTERNAL_CONTENT_URI' not in s:
-    raise SystemExit("FIX503: Gallery ACTION_PICK verification failed")
+if "android.provider.action.PICK_IMAGES" not in s or "Intent.ACTION_PICK" not in s:
+    raise SystemExit("FIX503: Gallery picker verification failed")
 p.write_text(s, encoding="utf-8")
-print("FIX503: single-image attachments open the device Gallery; other file types retain document picker.")
+print("FIX503 applied: image attachments open Android Gallery/photo picker.")
