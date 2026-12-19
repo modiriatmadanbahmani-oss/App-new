@@ -128,8 +128,17 @@ runtime=[
 ]
 present=[p for p in runtime if p.is_file()]
 if present:
-    for p in present:p.write_bytes(patch(p.read_bytes()))
-    print('FIX508 patched active runtime:',*[str(p) for p in present])
+    patched=None
+    for p in present:
+        data=patch(p.read_bytes())
+        p.write_bytes(data)
+        if p.name=='patches.js':patched=data
+    # The release audit requires the root, web and Android runtime mirrors to be byte-identical.
+    if patched is None:patched=patch(present[0].read_bytes())
+    for p in [ROOT/'patches.js',ROOT/'WEB_VERSION/patches.js',ROOT/'app/src/main/assets/www/patches.js']:
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_bytes(patched)
+    print('FIX508 patched and synchronized runtime mirrors:',*[str(p) for p in [ROOT/'patches.js',ROOT/'WEB_VERSION/patches.js',ROOT/'app/src/main/assets/www/patches.js]])
 else:
     archives=list(ROOT.glob('*.zip'))
     if not archives:raise SystemExit('No source archive found')
