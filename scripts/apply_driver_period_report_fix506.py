@@ -73,3 +73,5 @@ with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as z:
     for n,b in files.items(): z.writestr(n,b)
 tmp.replace(zip_path)
 print('FIX506 patched',len(targets),'files')
+
+# FIX506 rebuild trigger: periodic report and finance ledger update.
