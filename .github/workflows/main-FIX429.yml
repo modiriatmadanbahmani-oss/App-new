@@ -53,6 +53,7 @@ on:
       - 'scripts/apply_loading_fix490.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
+      - 'scripts/apply_install_version_fix491.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
 permissions:
@@ -88,6 +89,9 @@ jobs:
 
       - name: Ensure update version code exceeds all earlier release workflows (FIX489)
         run: python3 scripts/apply_install_version_fix489.py
+
+      - name: Use repository-wide monotonic APK version code (FIX491)
+        run: python3 scripts/apply_install_version_fix491.py
 
       - name: Apply FIX431 runtime and credential repairs
         continue-on-error: true
@@ -313,6 +317,10 @@ jobs:
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
+          BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -F "package: name='ir.minemanagement.app'" || { echo "::error::Unexpected APK application ID"; exit 1; }
+          printf '%s\n' "$BADGING" | grep -F "sdkVersion:'23'" || { echo "::error::Unexpected APK minimum SDK"; exit 1; }
           mv "$APK" "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
           sha256sum "app/build/outputs/apk/release/modiriat.madan.bahmani.apk"
 
