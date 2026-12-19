@@ -50,6 +50,7 @@ on:
       - 'scripts/apply_loading_fix484.py'
       - 'scripts/apply_loading_fix487.py'
       - 'scripts/apply_loading_fix488.py'
+      - 'scripts/apply_loading_fix490.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
@@ -215,6 +216,9 @@ jobs:
 
       - name: Repair preview JPG gallery callback and A4 portrait PDF export (FIX488)
         run: python3 scripts/apply_loading_fix488.py
+
+      - name: Restore active loading preview submit routing and add A4 PDF action (FIX490)
+        run: python3 scripts/apply_loading_fix490.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
