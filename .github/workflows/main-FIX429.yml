@@ -397,3 +397,5 @@ jobs:
 # FIX496 retry: hardened Android-compatible JPG preview renderer validation
 
 # FIX506 rebuild: driver periodic report now patches synchronized runtime sources before archive creation.
+
+# FIX506 rebuild trigger: handle nested or unpacked release source archive.
