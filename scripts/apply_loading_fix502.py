@@ -35,7 +35,7 @@ replacement="""        try{
 s2,n=pattern.subn(replacement,s,count=1)
 if n!=1:
     raise SystemExit(f"FIX502: expected one file chooser block, replaced {n}")
-if "FIX502: prefer the Storage Access Framework" not in s2:
+if "FIX503: open Android's photo picker/gallery only" not in s2:
     raise SystemExit("FIX502 marker missing")
 p.write_text(s2,encoding="utf-8")
-print("FIX502: Android gallery picker now prefers ACTION_OPEN_DOCUMENT with persistable read permission; GET_CONTENT remains fallback.")
+print("FIX503: Android gallery picker is used directly for loading attachments.")
