@@ -8,15 +8,24 @@ s=app.read_text(encoding="utf-8")
 marker="// FIX495: export the exact visible FIX372 A4 preview DOM"
 if marker in s:
     marker_pos=s.index(marker)
-    start=s.find("  window.makeLoadingPreviewImage = async function(record){",marker_pos)
-    if start < 0: raise SystemExit("FIX496 cannot locate FIX495 override after its marker")
-    end=s.index("  function showPreview(data,onSave,record){",start)
-    s=s[:start]+s[end:]
-if s.count("window.makeLoadingPreviewImage = async function") != 1:
-    raise SystemExit("FIX496 expected exactly one original Canvas preview renderer")
-renderer=s[s.index("window.makeLoadingPreviewImage = async function"):s.index("window.makeLoadingPreviewImage = async function")+300]
-if "document.createElement('canvas')" not in renderer:
-    raise SystemExit("FIX496 original Canvas renderer was not restored")
+    # The source ZIP may already contain an older FIX495 marker. Locate the
+    # actual override by its assignment, regardless of parameter spelling.
+    start=s.find("window.makeLoadingPreviewImage",marker_pos)
+    if start >= 0:
+        end=s.find("function showPreview(data,onSave,record)",start)
+        if end < 0: raise SystemExit("FIX496 cannot locate end of FIX495 preview override")
+        line_start=s.rfind("\\n",marker_pos,start)+1
+        s=s[:line_start]+s[end-2:]
+# There must be exactly one renderer, and its complete body must use Canvas.
+assignments=[m.start() for m in re.finditer(r"window\\.makeLoadingPreviewImage\\s*=\\s*async\\s+function",s)]
+if len(assignments) != 1:
+    raise SystemExit("FIX496 expected exactly one Canvas preview renderer; found "+str(len(assignments)))
+body_start=assignments[0]
+body_end=s.find("function showPreview(data,onSave,record)",body_start)
+if body_end < 0: raise SystemExit("FIX496 could not verify preview renderer boundary")
+renderer=s[body_start:body_end]
+if "document.createElement('canvas')" not in renderer or "foreignObject" in renderer:
+    raise SystemExit("FIX496 original Android-compatible Canvas renderer was not restored")
 # Keep the preview DOM present while the renderer captures it, and close only after native save callback.
 for p in [root/"app.js",root/"WEB_VERSION/app.js",root/"app/src/main/assets/www/app.js"]:
     if not p.is_file(): raise SystemExit("FIX496 app.js mirror missing: "+str(p))
