@@ -51,6 +51,7 @@ on:
       - 'scripts/apply_loading_fix487.py'
       - 'scripts/apply_loading_fix488.py'
       - 'scripts/apply_loading_fix490.py'
+      - 'scripts/apply_loading_fix493.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -223,6 +224,9 @@ jobs:
 
       - name: Restore active loading preview submit routing and add A4 PDF action (FIX490)
         run: python3 scripts/apply_loading_fix490.py
+
+      - name: Repair loading preview JPG save to Android gallery (FIX493)
+        run: python3 scripts/apply_loading_fix493.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
