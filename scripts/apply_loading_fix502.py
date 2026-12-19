@@ -9,28 +9,25 @@ pattern=re.compile(r"""        try\{
       \}
       @Override public void onGeolocationPermissionsShowPrompt""", re.S)
 replacement="""        try{
-          // FIX502: prefer the Storage Access Framework so Android grants a
-          // stable read permission to the selected gallery image.
-          Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-          pick.addCategory(Intent.CATEGORY_OPENABLE);
-          pick.setType(mime);
-          pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-          if(params!=null&&params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
-          startActivityForResult(pick,FILE_CHOOSER);
-        }catch(Exception first){
-          try{
-            Intent fallback=new Intent(Intent.ACTION_GET_CONTENT);
-            fallback.addCategory(Intent.CATEGORY_OPENABLE);
-            fallback.setType(mime);
-            fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            if(params!=null&&params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
-            startActivityForResult(fallback,FILE_CHOOSER);
-          }catch(Exception second){
-            ValueCallback<Uri[]> failed=uploadCallback;uploadCallback=null;
-            if(failed!=null)try{failed.onReceiveValue(null);}catch(Exception ignored){}
-            android.util.Log.e("MineFiles","both document and gallery pickers failed",second);
-            android.widget.Toast.makeText(MainActivity.this,"باز کردن گالری یا انتخاب فایل ممکن نشد؛ دوباره تلاش کنید",android.widget.Toast.LENGTH_LONG).show();
+          // FIX503: open Android's photo picker/gallery only, never the Files app.
+          Intent pick;
+          if(android.os.Build.VERSION.SDK_INT>=33){
+            pick=new Intent("android.provider.action.PICK_IMAGES");
+          }else{
+            pick=new Intent(Intent.ACTION_PICK,android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
           }
+          pick.setType(mime!=null&&mime.startsWith("image/")?mime:"image/*");
+          if(params!=null&&params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE){
+            pick.putExtra("android.intent.extra.ALLOW_MULTIPLE",true);
+            if(android.os.Build.VERSION.SDK_INT>=33)pick.putExtra("android.provider.extra.PICK_IMAGES_MAX",10);
+          }
+          pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+          startActivityForResult(pick,FILE_CHOOSER);
+        }catch(Exception galleryError){
+          ValueCallback<Uri[]> failed=uploadCallback;uploadCallback=null;
+          if(failed!=null)try{failed.onReceiveValue(null);}catch(Exception ignored){}
+          android.util.Log.e("MineFiles","Android photo picker/gallery could not be opened",galleryError);
+          android.widget.Toast.makeText(MainActivity.this,"باز کردن گالری موبایل ممکن نشد؛ برنامه گالری گوشی را بررسی کنید",android.widget.Toast.LENGTH_LONG).show();
         }
         return true;
       }
