@@ -43,6 +43,7 @@ on:
       - 'scripts/apply_loading_fix480.py'
       - 'scripts/apply_loading_fix481.py'
       - 'scripts/apply_loading_fix483.py'
+      - 'scripts/apply_loading_fix484.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
@@ -195,6 +196,9 @@ jobs:
 
       - name: Add independent loading preview JPG button (FIX483)
         run: python3 scripts/apply_loading_fix483.py
+
+      - name: Attach JPG export button to active FIX372 loading preview (FIX484)
+        run: python3 scripts/apply_loading_fix484.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
