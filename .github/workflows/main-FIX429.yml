@@ -401,3 +401,5 @@ jobs:
 # FIX506 rebuild trigger: handle nested or unpacked release source archive.
 
 # FIX506 rebuild trigger after removing obsolete source ZIP guard.
+
+# FIX506 rebuild trigger: append actual newlines, not escaped literal characters.
