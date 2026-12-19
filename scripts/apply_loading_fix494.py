@@ -15,7 +15,7 @@ helper=r'''
   private Uri writeCommonMediaFile(byte[] bytes,String filename,String mime) throws Exception {
     if(bytes==null||bytes.length==0)throw new Exception("محتوای فایل خالی است");
     String safe=(filename==null||filename.trim().isEmpty())?"گزارش":filename.trim();
-    safe=safe.replaceAll("[\\\\/:*?\\"<>|]","_");
+    safe=safe.replaceAll("[\\\\/:*?\"<>|]","_");
     ContentValues values=new ContentValues();
     values.put(MediaStore.Downloads.DISPLAY_NAME,safe);
     values.put(MediaStore.Downloads.MIME_TYPE,mime==null||mime.trim().isEmpty()?"application/octet-stream":mime);
