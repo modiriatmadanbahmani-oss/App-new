@@ -50,6 +50,10 @@ for path in MIRRORS:
     # Verify the button is inserted into the real action row before final save.
     if "const toolbar=o.querySelector('.f372-actions');" not in source:
         raise SystemExit(f"{path}: FIX484 action-row selector missing")
+    # FIX486: wrap all three preview actions on narrow phones; the old nowrap row clipped JPG off-screen.
+    source = source.replace("const toolbar=o.querySelector('.f372-actions');", "const toolbar=o.querySelector('.f372-actions');\\n    if(toolbar){toolbar.style.setProperty('display','flex','important');toolbar.style.setProperty('flex-wrap','wrap','important');toolbar.style.setProperty('justify-content','center','important');toolbar.style.setProperty('width','100%','important');toolbar.style.setProperty('box-sizing','border-box','important');Array.from(toolbar.querySelectorAll('button')).forEach(b=>{b.style.setProperty('flex','1 1 105px','important');b.style.setProperty('min-width','0','important');b.style.setProperty('max-width','100%','important');b.style.setProperty('white-space','normal','important');});}")
+    if "flex-wrap" not in source:
+        raise SystemExit(f"{path}: FIX486 responsive action row patch failed")
     if "toolbar.insertBefore(jpg,finalButton||null);" not in source:
         raise SystemExit(f"{path}: independent JPG insertion missing")
     path.write_text(source, encoding="utf-8")
