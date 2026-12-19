@@ -395,3 +395,5 @@ jobs:
 # FIX496 corrected renderer anchor rebuild
 
 # FIX496 retry: hardened Android-compatible JPG preview renderer validation
+
+# FIX506 rebuild: driver periodic report now patches synchronized runtime sources before archive creation.
