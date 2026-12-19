@@ -166,7 +166,7 @@ plate_js=r'''  const plateParts=r=>{
     const fa=s=>String(s||'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
     return [fa(p[0]),p[1],fa(p[2]),fa(p[3])];
   };'''
-plate_pattern=r"  const plateParts=r=>\\{.*?\\n  \\};"
+plate_pattern=r"  const plateParts=r=>\{.*?\n  \};"
 p,n=re.subn(plate_pattern,lambda _m:plate_js,p,count=1,flags=re.S)
 if n!=1: raise SystemExit("FIX494 JPG plate renderer anchor missing")
 # Both PDF and JPG export rows must use the exact same formatter.
