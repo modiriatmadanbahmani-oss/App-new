@@ -52,6 +52,7 @@ on:
       - 'scripts/apply_loading_fix488.py'
       - 'scripts/apply_loading_fix490.py'
       - 'scripts/apply_loading_fix493.py'
+      - 'scripts/apply_loading_fix494.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -227,6 +228,9 @@ jobs:
 
       - name: Repair loading preview JPG save to Android gallery (FIX493)
         run: python3 scripts/apply_loading_fix493.py
+
+      - name: Unify all exports in modiriat.madan and correct loading report plate (FIX494)
+        run: python3 scripts/apply_loading_fix494.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
