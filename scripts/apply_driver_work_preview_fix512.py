@@ -1,4 +1,5 @@
 from pathlib import Path
+# FIX512 workflow-trigger revision: run after the FIX512 step was added to the release workflow.
 import re
 
 ROOT = Path(".")
