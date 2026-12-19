@@ -57,6 +57,7 @@ on:
       - 'scripts/apply_loading_fix496.py'
       - 'scripts/apply_loading_fix497.py'
       - 'scripts/apply_loading_fix498.py'
+      - 'scripts/apply_loading_fix499.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -245,6 +246,8 @@ jobs:
         run: python3 scripts/apply_loading_fix497.py
       - name: Show delete action inside loading driver folders (FIX498)
         run: python3 scripts/apply_loading_fix498.py
+      - name: Add delete button inside loading report driver folders (FIX499)
+        run: python3 scripts/apply_loading_fix499.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
