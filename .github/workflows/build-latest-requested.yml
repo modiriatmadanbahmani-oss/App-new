@@ -1,4 +1,5 @@
 name: Build latest MineManagement APK from the main release source
+# FIX487: rebuild corrected loading image export and plate renderer.
 # FIX487: rebuild corrected loading JPG and Iranian plate output.
 
 on:
