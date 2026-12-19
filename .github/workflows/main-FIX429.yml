@@ -51,6 +51,7 @@ on:
       - 'scripts/apply_loading_fix487.py'
       - 'scripts/apply_loading_fix488.py'
       - 'scripts/apply_install_version_fix464.py'
+      - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
 permissions:
@@ -83,6 +84,9 @@ jobs:
 
       - name: Apply FIX464 higher install version code
         run: python3 scripts/apply_install_version_fix464.py
+
+      - name: Ensure update version code exceeds all earlier release workflows (FIX489)
+        run: python3 scripts/apply_install_version_fix489.py
 
       - name: Apply FIX431 runtime and credential repairs
         continue-on-error: true
