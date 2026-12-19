@@ -47,10 +47,10 @@ patch=r"""
 if "FIX495: export the exact visible FIX372 A4 preview DOM" not in s:
  s=s.replace(anchor,patch+"\n"+anchor,1)
 # FIX495 correction: keep the visible overlay alive until its exact sheet is rasterized.
-s=s.replace("      overlay.remove();\\n      appToast('اطلاعات بارگیری با موفقیت در برنامه ثبت شد');","      appToast('اطلاعات بارگیری با موفقیت در برنامه ثبت شد');",1)
-s=s.replace("      if(typeof window.openNewLoadingForm337==='function')window.openNewLoadingForm337();","      overlay.remove();\\n      if(typeof window.openNewLoadingForm337==='function')window.openNewLoadingForm337();",1)
+s=s.replace("      overlay.remove();\n      appToast('اطلاعات بارگیری با موفقیت در برنامه ثبت شد');","      appToast('اطلاعات بارگیری با موفقیت در برنامه ثبت شد');",1)
+s=s.replace("      if(typeof window.openNewLoadingForm337==='function')window.openNewLoadingForm337();","      overlay.remove();\n      if(typeof window.openNewLoadingForm337==='function')window.openNewLoadingForm337();",1)
 if "overlay.querySelector('.lp-sheet')" not in s: raise SystemExit("FIX495 exact .lp-sheet selector not applied")
-if "overlay.remove();\\n      if(typeof window.openNewLoadingForm337" not in s: raise SystemExit("FIX495 overlay close relocation not applied")
+if "overlay.remove();\n      if(typeof window.openNewLoadingForm337" not in s: raise SystemExit("FIX495 overlay close relocation not applied")
 app.write_text(s,encoding="utf-8")
 # Sync packaged and web copies from the authoritative runtime.
 for p in [root/"app.js",root/"WEB_VERSION/app.js",root/"app/src/main/assets/www/app.js"]:
