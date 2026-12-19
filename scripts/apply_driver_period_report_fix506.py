@@ -2,9 +2,6 @@ from pathlib import Path
 import zipfile, tempfile, shutil, re, hashlib
 
 ROOT=Path('.')
-zip_path=ROOT/'Modiriat_Madan_FIX430_ReleaseReady.zip'
-if not zip_path.exists():
-    raise SystemExit('source ZIP not found')
 PATCH=r"""
 /* FIX506: complete driver periodic work statement with identity and finance ledger */
 (function(){
