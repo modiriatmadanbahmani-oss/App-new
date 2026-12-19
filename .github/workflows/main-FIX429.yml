@@ -63,6 +63,7 @@ on:
       - 'scripts/apply_loading_fix502.py'
       - 'scripts/apply_loading_fix503.py'
       - 'scripts/apply_driver_meal_toggle_fix504.py'
+      - 'scripts/apply_driver_work_save_fix505.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -268,6 +269,9 @@ jobs:
 
       - name: Enable contract-based breakfast and lunch deduction overrides (FIX504)
         run: python3 scripts/apply_driver_meal_toggle_fix504.py
+
+      - name: Repair driver work save flow (FIX505)
+        run: python3 scripts/apply_driver_work_save_fix505.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
