@@ -14,10 +14,10 @@ if marker in s:
     if start >= 0:
         end=s.find("function showPreview(data,onSave,record)",start)
         if end < 0: raise SystemExit("FIX496 cannot locate end of FIX495 preview override")
-        line_start=s.rfind("\\n",marker_pos,start)+1
+        line_start=s.rfind("\n",marker_pos,start)+1
         s=s[:line_start]+s[end-2:]
 # There must be exactly one renderer, and its complete body must use Canvas.
-assignments=[m.start() for m in re.finditer(r"window\\.makeLoadingPreviewImage\\s*=\\s*async\\s+function",s)]
+assignments=[m.start() for m in re.finditer(r"window\.makeLoadingPreviewImage\s*=\s*async\s+function",s)]
 if len(assignments) != 1:
     raise SystemExit("FIX496 expected exactly one Canvas preview renderer; found "+str(len(assignments)))
 body_start=assignments[0]
