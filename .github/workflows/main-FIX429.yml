@@ -282,6 +282,9 @@ jobs:
       - name: Route driver periodic PDF to dedicated A4 renderer (FIX507)
         run: python3 scripts/apply_driver_period_report_fix507.py
 
+      - name: Override the active driver periodic PDF renderer after patches.js (FIX508)
+        run: python3 scripts/apply_driver_period_report_fix508.py
+
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
           set -euo pipefail
