@@ -59,6 +59,7 @@ on:
       - 'scripts/apply_loading_fix498.py'
       - 'scripts/apply_loading_fix499.py'
       - 'scripts/apply_loading_fix500.py'
+      - 'scripts/apply_loading_fix501.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -251,6 +252,9 @@ jobs:
         run: python3 scripts/apply_loading_fix499.py
       - name: Save exact visible loading preview from Android WebView (FIX500)
         run: python3 scripts/apply_loading_fix500.py
+
+      - name: Apply FIX501 WebView JPG capture scale and report action placement
+        run: python3 scripts/apply_loading_fix501.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
