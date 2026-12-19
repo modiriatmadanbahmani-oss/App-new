@@ -151,6 +151,24 @@ if "function fix494IranPlateText(" not in p:
     if p.count(anchor)!=1: raise SystemExit("FIX494 singlePdf insertion anchor missing")
     p=p.replace(anchor,helper_js+"\n"+anchor,1)
 p=p.replace("const plate=r['شماره پلاک']||[r.plateLeft,r.plateLetter,r.plateMiddle,r.plateRight].filter(Boolean).join(' '),v=[i+1", "const plate=fix494IranPlateText(r),v=[i+1")
+# Correct the same four plate segments used by the report JPG renderer.
+plate_js=r'''  const plateParts=r=>{
+    const digits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    let p=[r.plateLeft,r.plateLetter,r.plateMiddle,r.plateRight].map(clean);
+    if(!p.some(Boolean)){
+      const s=digits(r['شماره پلاک']||r.plate||'').replace(/ایران|IRAN/gi,' ').replace(/[ـ–—]/g,'-').replace(/\\s+/g,' ').trim();
+      let m=s.match(/(?:^|\\s)(\\d{2})\\s*-\\s*(\\d{3})\\s+([^\\s\\d]+)\\s+(\\d{2})(?:$|\\s)/);
+      if(m)p=[m[4],m[3],m[2],m[1]];
+      else if((m=s.match(/(\\d{2})\\s+([^\\s\\d]+)\\s+(\\d{3})\\s+(\\d{2})/)))p=[m[1],m[2],m[3],m[4]];
+      else if((m=s.match(/(\\d{2})\\s+(\\d{3})\\s+([^\\s\\d]+)\\s+(\\d{2})/)))p=[m[1],m[3],m[2],m[4]];
+      else {const a=s.split(/\\s+/).filter(Boolean);if(a.length>=4)p=[a[0],a[1],a[2],a[3]];}
+    }
+    const fa=s=>String(s||'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
+    return [fa(p[0]),p[1],fa(p[2]),fa(p[3])];
+  };'''
+plate_pattern=r"  const plateParts=r=>\\{.*?\\n  \\};"
+p,n=re.subn(plate_pattern,lambda _m:plate_js,p,count=1,flags=re.S)
+if n!=1: raise SystemExit("FIX494 JPG plate renderer anchor missing")
 # Both PDF and JPG export rows must use the exact same formatter.
 if "const plate=fix494IranPlateText(r)" not in p: raise SystemExit("FIX494 report plate formatter was not connected")
 # The preview PDF action must save a real PDF to the shared folder, then offer print/share.
