@@ -56,6 +56,7 @@ on:
       - 'scripts/apply_loading_fix495.py'
       - 'scripts/apply_loading_fix496.py'
       - 'scripts/apply_loading_fix497.py'
+      - 'scripts/apply_loading_fix498.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -242,6 +243,8 @@ jobs:
 
       - name: Publish loading preview JPGs in Android gallery Pictures folder (FIX497)
         run: python3 scripts/apply_loading_fix497.py
+      - name: Show delete action inside loading driver folders (FIX498)
+        run: python3 scripts/apply_loading_fix498.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
