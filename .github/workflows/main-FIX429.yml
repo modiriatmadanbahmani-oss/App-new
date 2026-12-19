@@ -62,6 +62,7 @@ on:
       - 'scripts/apply_loading_fix501.py'
       - 'scripts/apply_loading_fix502.py'
       - 'scripts/apply_loading_fix503.py'
+      - 'scripts/apply_driver_meal_toggle_fix504.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -264,6 +265,9 @@ jobs:
 
       - name: Open loading attachment images in the phone Gallery (FIX503)
         run: python3 scripts/apply_loading_fix503.py
+
+      - name: Enable contract-based breakfast and lunch deduction overrides (FIX504)
+        run: python3 scripts/apply_driver_meal_toggle_fix504.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
