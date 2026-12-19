@@ -41,8 +41,10 @@ for p in files:
  if not p.is_file(): raise SystemExit(f"missing {p}")
  s=p.read_text(encoding="utf-8")
  matches=list(pattern.finditer(s))
- if len(matches)!=1: raise SystemExit(f"{p}: expected one active save handler, found {len(matches)}")
- s=pattern.sub(lambda m:replacement,s,count=1)
+ if not matches: raise SystemExit(f"{p}: no driver work save handler found")
+ # Older historical override remains earlier in the file; replace only the last, active handler.
+ active=matches[-1]
+ s=s[:active.start()]+replacement+s[active.end():]
  p.write_text(s,encoding="utf-8")
 hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
 if len(set(hashes))!=1: raise SystemExit("runtime mirror mismatch after FIX505")
