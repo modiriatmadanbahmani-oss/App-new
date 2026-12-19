@@ -54,6 +54,7 @@ on:
       - 'scripts/apply_loading_fix493.py'
       - 'scripts/apply_loading_fix494.py'
       - 'scripts/apply_loading_fix495.py'
+      - 'scripts/apply_loading_fix496.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -234,6 +235,9 @@ jobs:
         run: python3 scripts/apply_loading_fix494.py
       - name: Save the exact active loading preview DOM as JPG (FIX495)
         run: python3 scripts/apply_loading_fix495.py
+
+      - name: Restore Android-compatible Canvas preview JPG rendering (FIX496)
+        run: python3 scripts/apply_loading_fix496.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
