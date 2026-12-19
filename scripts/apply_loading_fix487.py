@@ -41,21 +41,8 @@ for f in patch_files:
  pattern=r"esc\(\(\(\)=>\{const d=v=>String\(v\?\?''\).*?\}\)\(\)\)"
  s,n=re.subn(pattern,"esc(fix487LoadingPlateText(r))",s,count=1,flags=re.S)
  if n!=1: raise SystemExit(f"{f}: report PDF plate text formatter not patched")
- # callback resolves and surfaces native error
- marker="""window.onLoadingPreviewJpgSaved=function(id,ok,message){
-    const waiters=window._mineJpgSaveWaiters;
-    const resolve=waiters&&waiters[id];
-    if(typeof resolve==="function"){delete waiters[id];resolve(!!ok,message||"");}
-    if(!ok&&message&&typeof window.appToast==="function")window.appToast(message);
-  };"""
- if marker not in s: raise SystemExit(f"{f}: gallery callback anchor missing")
- repl="""window.onLoadingPreviewJpgSaved=function(id,ok,message){
-    const waiters=window._mineJpgSaveWaiters;
-    const resolve=waiters&&waiters[id];
-    if(typeof resolve==="function"){delete waiters[id];resolve(!!ok,message||"");}
-    if(!ok&&message&&typeof window.appToast==="function")window.appToast(message);
-  };"""
- s=s.replace(marker,repl,1)
+ # Existing Android bridge callback must remain present in the runtime.
+ if "window.onLoadingPreviewJpgSaved" not in s: raise SystemExit(f"{f}: gallery callback missing")
  f.write_text(s,encoding="utf-8")
 for group in (app_files,patch_files):
  hashes={hashlib.sha256(f.read_bytes()).hexdigest() for f in group}
