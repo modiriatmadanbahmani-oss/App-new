@@ -61,17 +61,10 @@ PATCH=r"""
  };
 })();
 """
-with zipfile.ZipFile(zip_path,'r') as z: files={n:z.read(n) for n in z.namelist()}
-targets=['app.js','WEB_VERSION/app.js','app/src/main/assets/www/app.js']
-for name in targets:
-    if name not in files: raise SystemExit(f'missing {name}')
-    data=files[name].decode('utf-8')
-    if 'FIX506: complete driver periodic work statement' not in data: data+='\n'+PATCH+'\n'
-    files[name]=data.encode('utf-8')
-tmp=zip_path.with_suffix('.tmp')
-with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as z:
-    for n,b in files.items(): z.writestr(n,b)
-tmp.replace(zip_path)
-print('FIX506 patched',len(targets),'files')
-
-# FIX506 rebuild trigger: periodic report and finance ledger update.
+targets=[ROOT/'app.js',ROOT/'WEB_VERSION/app.js',ROOT/'app/src/main/assets/www/app.js']
+for path in targets:
+    if not path.is_file(): raise SystemExit(f'missing runtime file: {path}')
+    data=path.read_text(encoding='utf-8')
+    if 'FIX506: complete driver periodic work statement' not in data:
+        path.write_text(data+'\\n'+PATCH+'\\n',encoding='utf-8')
+print('FIX506 patched',len(targets),'runtime files')
