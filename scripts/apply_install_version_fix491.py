@@ -19,7 +19,7 @@ if "GITHUB_RUN_ID" not in source:
 
 source, count = re.subn(
     r"versionCode\s+[^\n]+",
-    "versionCode 1000000000 + (releaseRunId % 1000000000L)",
+    "versionCode = (1000000000L + (releaseRunId % 1000000000L)).intValue()",
     source,
     count=1,
 )
