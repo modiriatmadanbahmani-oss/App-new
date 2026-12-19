@@ -109,8 +109,8 @@ save_text=r'''    @JavascriptInterface public void saveText(String text,String f
 '''
 s=s[:start]+save_text+s[end:]
 start=s.find("    @JavascriptInterface public void saveFile(String base64,String filename,String mime){")
-end=s.find("\n  }\n  private Uri writeCommonMediaFile",start)
-if start<0 or end<0: raise SystemExit("FIX494 saveFile method anchors missing")
+end=s.find("\n  }\n  private Uri ensureBackupFolder",start)
+if start<0 or end<0: raise SystemExit("FIX494 saveFile method/class boundary missing")
 save_file=r'''    @JavascriptInterface public void saveFile(String base64,String filename,String mime){activity.runOnUiThread(()->{
       try{
         if(base64==null||base64.trim().isEmpty())throw new Exception("محتوای فایل خالی است");
