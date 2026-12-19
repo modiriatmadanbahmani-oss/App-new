@@ -112,7 +112,7 @@ for p in [ROOT/'patches.js',ROOT/'WEB_VERSION/patches.js',ROOT/'app/src/main/ass
     for old in (marker,marker510,marker511):
         if old in s:s=s.split(old,1)[0].rstrip()
     if marker in s:s=s.split(marker,1)[0].rstrip()
-    if '/* FIX510: isolated driver-work preview' not in s:p.write_text(s+'\n'+PATCH+'\n',encoding='utf-8')
+    if '/* FIX511: capture the real active workForm submit before legacy handlers. */' not in s:p.write_text(s+'\n'+PATCH+'\n',encoding='utf-8')
 # Force Android WebView to fetch the changed runtime instead of a cached patches.js?v=496.
 for p in [ROOT/'persist.js',ROOT/'WEB_VERSION/persist.js',ROOT/'app/src/main/assets/www/persist.js']:
     if p.exists():
