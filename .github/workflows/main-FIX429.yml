@@ -1,3 +1,4 @@
+# FIX485 rebuild request: regenerate and verify the signed release APK.
 name: Build signed MineManagement APK — employee module + FIX436 + fuel FIX431 + sample preview repair
 
 on:
