@@ -7,8 +7,9 @@ if not app.is_file(): raise SystemExit("FIX496 app.js missing")
 s=app.read_text(encoding="utf-8")
 marker="// FIX495: export the exact visible FIX372 A4 preview DOM"
 if marker in s:
-    start=s.rfind("  window.makeLoadingPreviewImage = async function(record){",0,s.index(marker))
-    if start < 0: raise SystemExit("FIX496 cannot locate FIX495 override")
+    marker_pos=s.index(marker)
+    start=s.find("  window.makeLoadingPreviewImage = async function(record){",marker_pos)
+    if start < 0: raise SystemExit("FIX496 cannot locate FIX495 override after its marker")
     end=s.index("  function showPreview(data,onSave,record){",start)
     s=s[:start]+s[end:]
 if s.count("window.makeLoadingPreviewImage = async function") != 1:
