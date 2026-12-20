@@ -74,6 +74,7 @@ on:
       - 'scripts/apply_driver_work_gallery_edit_persian_fix515.py'
       - 'scripts/apply_driver_history_print_fix516.py'
       - 'scripts/apply_driver_work_preview_detail_fix517.py'
+      - 'scripts/apply_driver_work_end_to_end_fix518.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -312,6 +313,9 @@ jobs:
 
       - name: Apply FIX517 driver preview capture, Persian hourly amount and detail navigation
         run: python3 scripts/apply_driver_work_preview_detail_fix517.py
+
+      - name: Apply FIX518 driver work end-to-end repairs and complete menu audit
+        run: python3 scripts/apply_driver_work_end_to_end_fix518.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
