@@ -32,7 +32,7 @@ for name in ('app.js', 'patches.js', 'persist.js', 'index.html', 'style.css', 's
         dest.write_bytes(source.read_bytes())
 
 for name in ('app.js', 'patches.js', 'persist.js', 'index.html', 'style.css', 'sw.js'):
-    paths = [ROOT / name, ROOT / 'WEB_VERSION' / name, ROOT / 'app' / 'src' / 'main' / 'assets' / www / name]
+    paths = [ROOT / name, ROOT / 'WEB_VERSION' / name, ROOT / 'app' / 'src' / 'main' / 'assets' / 'www' / name]
     if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}) != 1:
         raise SystemExit(f'Runtime mirrors differ for {name}')
 print('FIX528 applied: paginated history/folders, stable detail/edit/delete, recalculated amounts, reports and accounts.')
