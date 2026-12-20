@@ -76,6 +76,7 @@ on:
       - 'scripts/apply_driver_work_preview_detail_fix517.py'
       - 'scripts/apply_driver_work_end_to_end_fix518.py'
       - 'scripts/apply_driver_work_correction_fix519.py'
+      - 'scripts/apply_driver_period_selector_menu_fix520.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -320,6 +321,9 @@ jobs:
 
       - name: Apply FIX519 driver work calculation, detail actions and repeatable Android Back
         run: python3 scripts/apply_driver_work_correction_fix519.py
+
+      - name: Apply FIX520 registered driver selector and remove obsolete daily/monthly menu option
+        run: python3 scripts/apply_driver_period_selector_menu_fix520.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
