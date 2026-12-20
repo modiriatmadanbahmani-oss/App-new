@@ -73,6 +73,7 @@ on:
       - 'scripts/apply_driver_preview_gallery_fix514.py'
       - 'scripts/apply_driver_work_gallery_edit_persian_fix515.py'
       - 'scripts/apply_driver_history_print_fix516.py'
+      - 'scripts/apply_driver_work_preview_detail_fix517.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -308,6 +309,9 @@ jobs:
 
       - name: Apply FIX516 selected driver history report and single-page print layout
         run: python3 scripts/apply_driver_history_print_fix516.py
+
+      - name: Apply FIX517 driver preview capture, Persian hourly amount and detail navigation
+        run: python3 scripts/apply_driver_work_preview_detail_fix517.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
