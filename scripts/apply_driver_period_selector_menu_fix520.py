@@ -53,7 +53,10 @@ PATCH=r"""
   const previous=clean(select.value);
   const drivers=registeredDrivers();
   const options=['<option value="">همه رانندگان</option>',...drivers.map(d=>'<option value="'+String(d.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'">'+String(d.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</option>')];
-  select.innerHTML=options.join('');
+  const html=options.join('');
+  if(select.dataset.fix520Options===html)return;
+  select.dataset.fix520Options=html;
+  select.innerHTML=html;
   if(previous&&drivers.some(d=>d.name===previous))select.value=previous;
   select.dataset.fix520Count=String(drivers.length);
   const label=select.closest('.page')?.querySelector('label[for="'+select.id+'"]');
