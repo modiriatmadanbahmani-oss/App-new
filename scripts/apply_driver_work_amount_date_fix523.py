@@ -8,8 +8,8 @@ PATCH=r"""
  if(window.__FIX523__)return;window.__FIX523__=true;
  const fa=v=>String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
  const en=v=>String(v??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
- const num=v=>{const n=Number(en(v).replace(/[٬,،\\s]/g,'').replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:0};
- const clean=v=>String(v??'').replace(/\\s+/g,' ').trim();
+ const num=v=>{const n=Number(en(v).replace(/[٬,،\s]/g,'').replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:0};
+ const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
  const rateKeys=['مبلغ توافقی هر ساعت (تومان)','مبلغ توافق ساعت کار','مبلغ توافقی ساعت کار','مبلغ توافقی ساعتی','مبلغ توافقی ساعتی (تومان)','مبلغ توافقی ساعت','مبلغ توافقی','مبلغ توافق','مبلغ قرارداد'];
  const nameKeys=['نام و نام خانوادگی راننده','نام و نام خانوادگی','نام راننده','راننده'];
  function contractFor(r){
@@ -72,12 +72,12 @@ PATCH=r"""
     el.type='text';el.inputMode='none';el.dir='rtl';el.style.textAlign='right';
     const raw=clean(el.value);
     const digits=en(raw);
-    if(/^\\d{4}-\\d{2}-\\d{2}$/.test(digits)){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(digits)){
      const d=new Date(digits+'T12:00:00');
      const parts=new Intl.DateTimeFormat('en-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
      const o={};parts.forEach(p=>o[p.type]=p.value);
      el.value=fa(o.year+'/'+o.month+'/'+o.day);
-    }else if(/^\\d{4}\\/\\d{1,2}\\/\\d{1,2}$/.test(digits)){
+    }else if(/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(digits)){
      const [y,m,d]=digits.split('/');el.value=fa(y+'/'+m.padStart(2,'0')+'/'+d.padStart(2,'0'));
     }
     if(typeof window.fix163Calendar==='function')window.fix163Calendar(el);
