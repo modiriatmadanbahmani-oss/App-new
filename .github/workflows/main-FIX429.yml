@@ -78,6 +78,7 @@ on:
       - 'scripts/apply_driver_work_correction_fix519.py'
       - 'scripts/apply_driver_period_selector_menu_fix520.py'
       - 'scripts/apply_driver_periodic_report_freeze_fix521.py'
+      - 'scripts/apply_driver_work_actual_runtime_fix524.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -334,6 +335,9 @@ jobs:
 
       - name: Apply FIX523 driver work amount and Jalali date repair
         run: python3 scripts/apply_driver_work_amount_date_fix523.py
+
+      - name: Apply FIX524 actual driver work runtime repair
+        run: python3 scripts/apply_driver_work_actual_runtime_fix524.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
