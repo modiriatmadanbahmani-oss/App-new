@@ -93,7 +93,7 @@ PATCH=r"""
 """
 for p in files:
  s=p.read_text(encoding="utf-8")
- if "FIX523: recover hourly work amount" not in s:s+="\\n"+PATCH+"\\n"
+ if "FIX523: recover hourly work amount" not in s:s+="\n"+PATCH+"\n"
  p.write_text(s,encoding="utf-8")
 for p in files:
  if len({hashlib.sha256(x.read_bytes()).hexdigest() for x in files})!=1:raise SystemExit("FIX523 runtime mirrors differ")
