@@ -347,8 +347,6 @@ jobs:
       - name: Apply FIX526 final driver work runtime repair after all previous patches
         run: python3 scripts/apply_driver_work_runtime_final_fix526.py
 
-      - name: Apply FIX527 driver history freeze and observer optimization
-        run: python3 scripts/apply_driver_work_freeze_fix527.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
