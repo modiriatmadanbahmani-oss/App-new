@@ -15,8 +15,18 @@ for marker in ("function driverWorkDetail(","function driverWorkRecordExport(","
     if marker not in a+p: raise SystemExit("FIX518 audit failed: missing "+marker)
 if "captureElementJpg(double left" not in j or "saveJpgWithCallback" not in j or "notifyJpgSaveResult" not in j:
     raise SystemExit("FIX518 audit failed: Android JPG bridge incomplete")
-if "density*target.getScale()" not in j:
-    raise SystemExit("FIX518 audit failed: expected density-aware native coordinate conversion missing")
+# FIX501 already established that WebView.getScale() converts CSS pixels to native
+# view pixels. Multiplying display density again double-scales the crop and makes
+# the requested preview rectangle exceed the WebView bitmap on high-density phones.
+old_scale="float scale=activity.getResources().getDisplayMetrics().density*target.getScale();"
+new_scale="float scale=target.getScale();"
+if old_scale in j:
+    j=j.replace(old_scale,new_scale,1)
+elif new_scale not in j:
+    raise SystemExit("FIX518: native capture scale expression is unexpected")
+java.write_text(j,encoding="utf-8")
+if new_scale not in j or old_scale in j:
+    raise SystemExit("FIX518 audit failed: WebView capture scale is not FIX501-compatible")
 
 PATCH=r"""
 /* FIX518: repair driver JPG exports, amount formatting, detail-page cleanup and Android Back routing. */
