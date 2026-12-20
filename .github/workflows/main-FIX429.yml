@@ -332,6 +332,9 @@ jobs:
       - name: Apply FIX522 driver work detail edit and layout repair
         run: python3 scripts/apply_driver_work_detail_layout_fix522.py
 
+      - name: Apply FIX523 driver work amount and Jalali date repair
+        run: python3 scripts/apply_driver_work_amount_date_fix523.py
+
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
           set -euo pipefail
