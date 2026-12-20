@@ -56,6 +56,7 @@ PATCH=r"""
   const page=root.querySelector('.page');if(!page)return;
   const heading=clean(page.querySelector('h2')?.textContent||'');
   const driverScreen=!!page.querySelector('#workForm,#fix512FolderList,.driverWorkFoldersPage') ||
+    /^📁/.test(heading) || /سوابق کارکرد/.test(page.innerText||'') ||
     /کارکرد راننده|جزئیات کارکرد|ریز کارکرد/.test(heading) ||
     page.classList.contains('driverWorkFoldersPage');
   if(!driverScreen)return;
@@ -225,7 +226,7 @@ for name in ("app.js","patches.js","persist.js","index.html","style.css","sw.js"
     if len({hashlib.sha256(x.read_bytes()).hexdigest() for x in copies})!=1:
         raise SystemExit("FIX518 runtime mirrors differ: "+name)
 # Static audit of all driver menu destinations and Android bridge calls.
-required=("driverWorkMenuPage","driverWorkRegistrationPage","driverWorkRecordsPage","driverWorkReportsPage","driverAccountsPage","driverWorkRecordExport")
+required=("driverWorkMenuPage","driverWorkRegistrationPage","driverWorkRecordsPage","driverWorkReportsMenuPage","driverWorkReportsPage","driverAccountsPage","driverAccountDetail","driverWorkRecordExport","openDriverWorkFolder")
 for symbol in required:
     if symbol not in a+p: raise SystemExit("FIX518 driver menu audit missing: "+symbol)
 if "MinePrint.saveJpgWithCallback(base64,filename,requestId)" not in p:
