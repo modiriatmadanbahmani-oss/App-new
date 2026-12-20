@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, hashlib
+import re, hashlib, shutil
 
 ROOT=Path(".")
 asset=ROOT/"app/src/main/assets/www"
@@ -213,6 +213,9 @@ PATCH=r"""
 if "FIX518: repair driver JPG exports" not in p:
     p += "\n"+PATCH+"\n"
 patch.write_text(p,encoding="utf-8")
+# The release packages three byte-identical runtime copies; publish the patched canonical file to both mirrors.
+shutil.copyfile(patch,ROOT/"patches.js")
+shutil.copyfile(patch,ROOT/"WEB_VERSION/patches.js")
 # Persist cache bust so the Android WebView cannot keep the FIX517 patches.js.
 for base in (ROOT/"persist.js",ROOT/"WEB_VERSION/persist.js",asset/"persist.js"):
     if not base.is_file(): raise SystemExit("FIX518 missing persist.js: "+str(base))
