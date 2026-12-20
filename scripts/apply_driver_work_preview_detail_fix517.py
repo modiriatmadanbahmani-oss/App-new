@@ -60,7 +60,7 @@ patch=r"""
  }
  function apply(root){
   if(!root)return;
-  root.querySelectorAll('input,textarea,output,span,div').forEach(formatAmount);
+  root.querySelectorAll('input,textarea,output').forEach(formatAmount);
   // Remove only the two unwanted controls from driver record-detail screens.
   root.querySelectorAll('button,a,[role=button]').forEach(el=>{
    const t=(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
