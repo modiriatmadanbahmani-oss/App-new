@@ -318,6 +318,9 @@ jobs:
       - name: Apply FIX518 driver work end-to-end repairs and complete menu audit
         run: python3 scripts/apply_driver_work_end_to_end_fix518.py
 
+      - name: Apply FIX519 driver work calculation, detail actions and repeatable Android Back
+        run: python3 scripts/apply_driver_work_correction_fix519.py
+
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
           set -euo pipefail
