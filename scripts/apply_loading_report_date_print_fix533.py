@@ -63,7 +63,7 @@ JS=r"""
    const m=a||b;
    if(m){left=m[1];ch=m[3]&&a?m[3]:m[2];mid=a?m[2]:m[3];right=a?m[4]:m[4]}
   }
-  if(left&&mid&&right&&ch)return 'ایران '+fa(left.padStart(2,'0'))+' - '+fa(mid.padStart(3,'0'))+ch+fa(right.padStart(2,'0'));
+  if(left&&mid&&right&&ch)return 'ایران '+fa(right.padStart(2,'0'))+' - '+fa(mid.padStart(3,'0'))+ch+fa(left.padStart(2,'0'));
   return fa(String(r['شماره پلاک']||r.plate||'—').replace(/ایران/gi,'').trim())||'—';
  }
  function plateHtml(r){const value=plate(r);const m=value.match(/^ایران\s+([۰-۹]{2})\s*-\s*([۰-۹]{3})([^\d۰-۹\s])([۰-۹]{2})$/);if(!m)return esc(value);return '<span class="f533-plate-html"><span dir="rtl">ایران</span><span dir="ltr">'+m[1]+'</span><span dir="ltr">-</span><span dir="ltr">'+m[2]+'</span><span dir="rtl">'+m[3]+'</span><span dir="ltr">'+m[4]+'</span></span>';} 
