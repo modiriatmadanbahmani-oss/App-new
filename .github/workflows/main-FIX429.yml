@@ -487,3 +487,5 @@ jobs:
 # FIX506 rebuild trigger: append actual newlines, not escaped literal characters.
 
 # FIX509 rebuild trigger after correcting newline insertion in runtime patch.
+
+# FIX530 retry: correct newline insertion and driver work defaults.
