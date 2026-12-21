@@ -84,6 +84,7 @@ on:
       - 'scripts/apply_driver_work_comprehensive_fix528.py'
       - 'scripts/apply_driver_work_no_freeze_fix529.py'
       - 'scripts/apply_loading_report_folders_plate_fix532.py'
+      - 'scripts/apply_loading_report_date_print_fix533.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -364,6 +365,9 @@ jobs:
 
       - name: Apply FIX532 loading report driver folders and Persian plate format
         run: python3 scripts/apply_loading_report_folders_plate_fix532.py
+
+      - name: Apply FIX533 Jalali report date and approved A4 print repair
+        run: python3 scripts/apply_loading_report_date_print_fix533.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
