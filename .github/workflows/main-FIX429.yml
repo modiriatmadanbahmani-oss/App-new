@@ -358,6 +358,9 @@ jobs:
       - name: Apply FIX530 correct default Jalali date for driver work
         run: python3 scripts/apply_driver_work_today_date_fix530.py
 
+      - name: Apply FIX531 A4 loading report layout
+        run: python3 scripts/apply_loading_report_a4_fix531.py
+
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
