@@ -355,6 +355,9 @@ jobs:
       - name: Apply FIX529 isolated driver detail and folder rendering (prevent freeze)
         run: python3 scripts/apply_driver_work_no_freeze_fix529.py
 
+      - name: Apply FIX530 correct default Jalali date for driver work
+        run: python3 scripts/apply_driver_work_today_date_fix530.py
+
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
