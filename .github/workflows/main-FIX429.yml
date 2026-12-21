@@ -82,6 +82,7 @@ on:
       - 'scripts/apply_driver_work_detail_final_fix525.py'
       - 'scripts/apply_driver_work_runtime_final_fix526.py'
       - 'scripts/apply_driver_work_comprehensive_fix528.py'
+      - 'scripts/apply_driver_work_no_freeze_fix529.py'
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
@@ -350,6 +351,9 @@ jobs:
 
       - name: Apply FIX528 comprehensive driver work audit and runtime repair
         run: python3 scripts/apply_driver_work_comprehensive_fix528.py
+
+      - name: Apply FIX529 isolated driver detail and folder rendering (prevent freeze)
+        run: python3 scripts/apply_driver_work_no_freeze_fix529.py
 
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
