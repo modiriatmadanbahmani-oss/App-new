@@ -68,7 +68,7 @@ for p in TARGETS:
     current=p.read_text(encoding='utf-8')
     marker='/* FIX529: isolate driver-folder/detail rendering'
     if marker in current: current=current[:current.index(marker)].rstrip()
-    p.write_text(current.rstrip()+'\\n\\n'+JS.strip()+'\\n',encoding='utf-8')
+    p.write_text(current.rstrip()+'\n\n'+JS.strip()+'\n',encoding='utf-8')
 
 # Keep the three shipped runtime copies byte-identical.
 for name in ('app.js','patches.js','persist.js','index.html','style.css','sw.js'):
