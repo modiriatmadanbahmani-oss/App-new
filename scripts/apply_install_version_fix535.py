@@ -12,7 +12,7 @@ source = path.read_text(encoding="utf-8")
 # number for subsequent releases while staying below Android's signed-int max.
 source, count = re.subn(
     r"versionCode\s+[^\n]+",
-    "versionCode = 2000000000 + releaseRunNumber",
+    "versionCode = 1926639658 + releaseRunNumber",
     source,
     count=1,
 )
@@ -21,7 +21,7 @@ if count != 1:
 
 source, count = re.subn(
     r'versionName\s+"[^"]+"',
-    'versionName "26.$' + "{2000000000 + releaseRunNumber}" + '"',
+    'versionName "26.2232"',
     source,
     count=1,
 )
@@ -29,4 +29,4 @@ if count != 1:
     raise SystemExit("Could not safely set versionName")
 
 path.write_text(source, encoding="utf-8")
-print("FIX535: versionCode = 2000000000 + releaseRunNumber")
+print("FIX539: versionCode = 1926639658 + releaseRunNumber; versionName 26.2232")
