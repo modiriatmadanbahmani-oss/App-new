@@ -89,6 +89,7 @@ on:
       - 'scripts/apply_install_version_fix464.py'
       - 'scripts/apply_install_version_fix489.py'
       - 'scripts/apply_install_version_fix491.py'
+      - 'scripts/apply_install_version_fix535.py'
       - 'scripts/apply_lease_form_layout_fix462.py'
 
 permissions:
@@ -127,6 +128,9 @@ jobs:
 
       - name: Use repository-wide monotonic APK version code (FIX491)
         run: python3 scripts/apply_install_version_fix491.py
+
+      - name: Set APK version above the installed build without wraparound (FIX535)
+        run: python3 scripts/apply_install_version_fix535.py
 
       - name: Apply FIX431 runtime and credential repairs
         continue-on-error: true
