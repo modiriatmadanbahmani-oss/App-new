@@ -58,7 +58,7 @@ PATCH=r"""
  }
  function summaryCard(g,from,to){
   const card=document.createElement('section');card.className='fix536DriverSummary';
-  card.innerHTML='<h3>خلاصه کارکرد راننده</h3><div class="fix536SummaryGrid">'+
+  card.innerHTML='<div class="fix536FolderHead"><span class="fix536FolderIcon">📁</span><h3>پوشه سوابق راننده</h3></div><div class="fix536SummaryGrid">'+
    '<div><span>تعداد ثبت‌ها</span><strong>'+fa(g.works.length)+'</strong></div>'+
    '<div><span>مجموع ساعات کاری</span><strong>'+duration(g.minutes)+'</strong></div>'+
    '<div><span>جمع مبلغ کارکرد ساعتی</span><strong>'+money(g.total)+' تومان</strong></div>'+
@@ -213,7 +213,7 @@ PATCH=r"""
   Storage.prototype.__fix536=true;
  }
  const style=document.createElement('style');
- style.textContent='.fix536DriverSummary{margin:12px 0;padding:14px;border:1px solid #cbd5cf;border-radius:12px;background:#fff}.fix536DriverSummary h3{margin:0 0 10px;font-size:16px}.fix536SummaryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fix536SummaryGrid>div{border:1px solid #e0e6e2;border-radius:8px;padding:9px;min-width:0}.fix536SummaryGrid span{display:block;color:#53645a;font-size:12px}.fix536SummaryGrid strong{display:block;margin-top:4px;font-size:14px;overflow-wrap:anywhere}';
+ style.textContent='#view .page.fix528Reports{box-sizing:border-box!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:calc(120px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}#dwReportRows{box-sizing:border-box!important;max-height:none!important;height:auto!important;overflow:visible!important;padding-bottom:20px!important}.fix536DriverSummary{display:block;position:relative;clear:both;width:100%;margin:16px 0 28px;padding:16px;border:1px solid #b9c9bf;border-radius:14px;background:#fff;box-sizing:border-box;overflow:visible}.fix536FolderHead{display:flex;align-items:center;gap:9px;margin:0 0 12px}.fix536FolderIcon{font-size:23px}.fix536DriverSummary h3{margin:0;font-size:16px}.fix536SummaryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fix536SummaryGrid>div{border:1px solid #e0e6e2;border-radius:8px;padding:10px;min-width:0}.fix536SummaryGrid span{display:block;color:#53645a;font-size:12px}.fix536SummaryGrid strong{display:block;margin-top:5px;font-size:14px;line-height:1.8;overflow-wrap:anywhere}';
  document.head.appendChild(style);
 })();
 """
