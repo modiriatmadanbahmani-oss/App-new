@@ -19,12 +19,12 @@ PATCH=r"""
  const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const todayGregorian=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),o={};p.forEach(x=>o[x.type]=x.value);return o.year+'-'+o.month+'-'+o.day};
  const jalaliDate=v=>{
-  const raw=en(v).replace(/[\/\-]/g,'.').trim();
+  const raw=en(v).replace(/[\/\-٫]/g,'.').trim();
   const m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
   if(m)return fa(m[1])+'٫'+fa(m[2].padStart(2,'0'))+'٫'+fa(m[3].padStart(2,'0'));
   const g=raw.match(/(19\d{2}|20\d{2})[.](\d{1,2})[.](\d{1,2})/);
   if(g){const d=new Date(+g[1],+g[2]-1,+g[3],12);return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/\//g,'.').replace(/\s/g,'');}
-  return fa(raw.replace(/[\/\-]/g,'.'));
+  return fa(raw.replace(/[\/\-\.]/g,'٫'));
  };
  const dateKey=v=>en(jalaliDate(v)).replace(/[.\/\-]/g,'');
  const totalMinutes=rows=>rows.reduce((s,r)=>s+Math.max(0,num(r['کارکرد خالص (دقیقه)'])||num(r['کارکرد خالص دقیقه'])),0);
