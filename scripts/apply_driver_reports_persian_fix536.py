@@ -17,7 +17,7 @@ PATCH=r"""
  const num=v=>{const n=Number(en(v).replace(/[٬,،\s]/g,'').replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:0};
  const money=v=>fa(Math.round(num(v)).toLocaleString('en-US'));
  const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const todayGregorian=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),o={};p.forEach(x=>o[x.type]=x.value);return o.year+'-'+o.month+'-'+o.day};
+ const todayJalali=()=>{const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),o={};p.forEach(x=>o[x.type]=x.value);return fa(o.year+'٫'+o.month+'٫'+o.day)};
  const jalaliDate=v=>{
   const raw=en(v).replace(/[\/\-٫]/g,'.').trim();
   const m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
@@ -31,14 +31,29 @@ PATCH=r"""
  const totalMoney=rows=>rows.reduce((s,r)=>s+num(r['مبلغ کارکرد برآوردی']),0);
  const duration=m=>fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه';
  function reportDefaults(){
+  const page=document.querySelector('#view .page.fix528Reports');
+  if(page){page.scrollTop=0;page.style.paddingTop='30px';page.style.scrollPaddingTop='30px';}
+  const root=document.getElementById('view');if(root)root.scrollTop=0;
   const a=document.getElementById('dwReportFrom'),b=document.getElementById('dwReportTo');
   if(!a||!b)return;
-  const today=todayGregorian();
-  [a,b].forEach(el=>{el.type='date';el.value=today;el.setAttribute('value',today);el.dir='rtl';el.style.textAlign='right';});
+  const today=todayJalali();
+  [a,b].forEach(el=>{
+   el.type='text';el.placeholder='۱۴۰۵٫۰۱٫۰۱';el.dir='rtl';el.style.direction='rtl';el.style.textAlign='right';
+   const raw=en(el.value||'').trim();
+   if(!raw||/^(19|20)\d{2}\D+\d{1,2}\D+\d{1,2}$/.test(raw)||!/^1[34]\d{2}\D+\d{1,2}\D+\d{1,2}$/.test(raw))el.value=today;
+   el.value=String(el.value).replace(/[\/.-]/g,'٫');
+   el.setAttribute('value',el.value);
+   if(!el.dataset.fix537DateFormat){
+    el.dataset.fix537DateFormat='1';
+    ['input','change'].forEach(evt=>el.addEventListener(evt,()=>{el.value=String(el.value).replace(/[\/.-]/g,'٫');el.setAttribute('value',el.value)}));
+   }
+   if(typeof window.fix163Calendar==='function')window.fix163Calendar(el);
+  });
+  window.scrollTo(0,0);
  }
  const originalPage=window.driverWorkReportsPage;
  if(typeof originalPage==='function'&&!originalPage.__fix536){
-  const wrapped=function(){const out=originalPage.apply(this,arguments);setTimeout(reportDefaults,0);setTimeout(reportDefaults,80);return out};
+  const wrapped=function(){const out=originalPage.apply(this,arguments);setTimeout(reportDefaults,0);setTimeout(reportDefaults,80);setTimeout(reportDefaults,220);return out};
   wrapped.__fix536=true;window.driverWorkReportsPage=wrapped;
  }
  function summaryCard(g,from,to){
@@ -63,7 +78,16 @@ PATCH=r"""
  }
  const oldBuild=window.buildDriverReport;
  if(typeof oldBuild==='function'&&!oldBuild.__fix536){
-  const wrapped=function(){const out=oldBuild.apply(this,arguments);setTimeout(decorateSummary,0);return out};
+  const wrapped=function(){
+   const a=document.getElementById('dwReportFrom'),b=document.getElementById('dwReportTo');
+   const shownA=a?.value||'',shownB=b?.value||'';
+   if(a)a.value=shownA.replace(/٫/g,'.');
+   if(b)b.value=shownB.replace(/٫/g,'.');
+   const out=oldBuild.apply(this,arguments);
+   if(a)a.value=shownA;if(b)b.value=shownB;
+   if(window._driverPeriodStatement){window._driverPeriodStatement.from=shownA;window._driverPeriodStatement.to=shownB}
+   setTimeout(decorateSummary,0);return out;
+  };
   wrapped.__fix536=true;window.buildDriverReport=wrapped;
  }
  document.addEventListener('change',e=>{
