@@ -18,6 +18,7 @@ on:
       - 'scripts/apply_employee_module_fix.py'
       - 'scripts/apply_personnel_refinements.py'
       - 'scripts/apply_attendance_report_fix534.py'
+      - 'scripts/apply_driver_reports_persian_fix536.py'
       - 'scripts/apply_personnel_refinements.patch.gz.b64'
       - 'scripts/fix_engineer_text_and_document_fields.py'
       - 'scripts/apply_fuel_module_fix.py'
@@ -377,6 +378,9 @@ jobs:
 
       - name: Apply attendance report header, table, totals, signatures and preview back routing (FIX534)
         run: python3 scripts/apply_attendance_report_fix534.py
+
+      - name: Apply FIX536 driver leave weekday, selected report summary and Persian A4/PDF formatting
+        run: python3 scripts/apply_driver_reports_persian_fix536.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
