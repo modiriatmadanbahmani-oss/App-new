@@ -70,6 +70,22 @@ PATCH=r"""
   if(e.target?.id==='dwReportDriver')setTimeout(decorateSummary,0);
  },true);
  const originalPrint=window.reportPrint;
+ function printCurrentDetail(){
+  const page=document.querySelector('#view #driverWorkDetailPage,#view .fix524DriverWorkDetail');
+  if(!page)return false;
+  const pairs=[...page.querySelectorAll('tr')].map(tr=>{
+   const cells=[...tr.querySelectorAll('th,td')];if(cells.length<2)return '';
+   const k=clean(cells[0].textContent),v=cells.slice(1).map(x=>clean(x.textContent)).join(' ');
+   const value=/مبلغ|هزینه|قیمت|جمع/.test(k)?money(v):/تاریخ/.test(k)?jalaliDate(v):fa(v);
+   return '<tr><th>'+esc(k)+'</th><td>'+esc(value)+'</td></tr>';
+  }).filter(Boolean).join('');
+  if(!pairs)return false;
+  const title=page.querySelector('h2')?.textContent||'جزئیات کارکرد راننده';
+  const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Tahoma,"Vazirmatn",Arial,sans-serif;font-size:10pt;line-height:1.6;color:#17231e}header{text-align:center;border-bottom:2px solid #263f34;padding:2mm 0 3mm;margin-bottom:4mm}header h1{font-size:16pt;margin:0}header div{font-size:10pt}h2{text-align:center;font-size:13pt;margin:3mm 0 5mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #7d8982;padding:3mm;text-align:right;overflow-wrap:anywhere}th{width:34%;background:#eef2ef;font-weight:bold}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header><h1>شرکت صنعتی و معدنی گوهر زمین ایران</h1><div>سامانه مدیریت هوشمند معادن</div></header><h2>'+esc(title)+'</h2><table>'+pairs+'</table></body></html>';
+  if(window.MinePrint?.printHtml){window.MinePrint.printHtml(html);return true;}
+  const w=window.open('','_blank');if(!w){window.appToast?.('پنجره چاپ باز نشد');return true;}
+  w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{w.focus();w.print()},400);return true;
+ }
  function printSelectedDriver(){
   const st=window._driverPeriodStatement,sel=document.getElementById('dwReportDriver')?.value||'';
   const g=(st?.reports||[]).find(x=>clean(x.name)===clean(sel));
@@ -101,7 +117,11 @@ PATCH=r"""
   const w=window.open('','_blank');if(!w){window.appToast?.('پنجره چاپ باز نشد؛ مجوز پنجره بازشو را بررسی کنید.');return true;}
   w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{w.focus();w.print()},400);return true;
  }
- window.reportPrint=function(){if(printSelectedDriver())return;return typeof originalPrint==='function'?originalPrint.apply(this,arguments):undefined};
+ window.reportPrint=function(){if(printCurrentDetail())return;if(printSelectedDriver())return;return typeof originalPrint==='function'?originalPrint.apply(this,arguments):undefined};
+ document.addEventListener('click',e=>{const b=e.target?.closest?.('button,a,[role=button]');if(!b)return;const page=b.closest('#driverWorkDetailPage,.fix524DriverWorkDetail');if(!page)return;if(/چاپ|PDF|ذخیره PDF/.test(clean(b.textContent))){e.preventDefault();e.stopImmediatePropagation();printCurrentDetail()}},true);
+ function normalizeDetailNumbers(){const page=document.querySelector('#view #driverWorkDetailPage,#view .fix524DriverWorkDetail');if(!page)return;page.querySelectorAll('tr').forEach(tr=>{const cells=[...tr.querySelectorAll('th,td')];if(cells.length<2)return;const key=clean(cells[0].textContent),value=cells.slice(1).map(x=>clean(x.textContent)).join(' ');const formatted=/مبلغ|هزینه|قیمت|جمع/.test(key)?money(value):/تاریخ/.test(key)?jalaliDate(value):fa(value);if(cells[1]&&cells[1].textContent!==formatted)cells[1].textContent=formatted})}
+ document.addEventListener('click',()=>setTimeout(normalizeDetailNumbers,0),true);
+ const detailRoot=document.getElementById('view');if(detailRoot&&!detailRoot.dataset.fix536DetailObserver){detailRoot.dataset.fix536DetailObserver='1';new MutationObserver(()=>normalizeDetailNumbers()).observe(detailRoot,{childList:true,subtree:true,characterData:true})}
  // Driver-history folder detail PDF: Persian digits, grouped prices, Persian dates and clean A4 typography.
  window.fix516PrintSelectedDriver=function(index){
   const g=(window._fix512DriverWorkFolders||[])[index];if(!g){window.appToast?.('پوشه راننده پیدا نشد');return}
