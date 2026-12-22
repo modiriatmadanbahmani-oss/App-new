@@ -11,7 +11,7 @@ source = path.read_text(encoding="utf-8")
 # Reserve a monotonic range above the installed build, using the caller run
 # number for subsequent releases while staying below Android's signed-int max.
 source, count = re.subn(
-    r"versionCode\\s+[^\\n]+",
+    r"versionCode\s+[^\n]+",
     "versionCode = 2000000000 + releaseRunNumber",
     source,
     count=1,
@@ -20,7 +20,7 @@ if count != 1:
     raise SystemExit("Could not safely set monotonic versionCode")
 
 source, count = re.subn(
-    r'versionName\\s+"[^"]+"',
+    r'versionName\s+"[^"]+"',
     'versionName "26.$' + "{2000000000 + releaseRunNumber}" + '"',
     source,
     count=1,
