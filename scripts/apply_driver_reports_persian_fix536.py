@@ -23,10 +23,10 @@ PATCH=r"""
   const m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
   if(m)return fa(m[1])+'٫'+fa(m[2].padStart(2,'0'))+'٫'+fa(m[3].padStart(2,'0'));
   const g=raw.match(/(19\d{2}|20\d{2})[.](\d{1,2})[.](\d{1,2})/);
-  if(g){const d=new Date(+g[1],+g[2]-1,+g[3],12);return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/\//g,'.').replace(/\s/g,'');}
+  if(g){const d=new Date(+g[1],+g[2]-1,+g[3],12);return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/\//g,'٫').replace(/\s/g,'');}
   return fa(raw.replace(/[\/\-\.]/g,'٫'));
  };
- const dateKey=v=>en(jalaliDate(v)).replace(/[.\/\-]/g,'');
+ const dateKey=v=>en(jalaliDate(v)).replace(/[.\/\-٫]/g,'');
  const totalMinutes=rows=>rows.reduce((s,r)=>s+Math.max(0,num(r['کارکرد خالص (دقیقه)'])||num(r['کارکرد خالص دقیقه'])),0);
  const totalMoney=rows=>rows.reduce((s,r)=>s+num(r['مبلغ کارکرد برآوردی']),0);
  const duration=m=>fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه';
@@ -163,7 +163,7 @@ PATCH=r"""
  const weekdays=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
  function addLeaveWeekday(r){
   if(!r||!String(r['مرخصی']||'').trim())return;
-  const raw=en(r['تاریخ']||'').replace(/[\/\-]/g,'.'),m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
+  const raw=en(r['تاریخ']||'').replace(/[\/\-٫]/g,'.'),m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
   if(!m)return;
   const d=jalaliToGregorian(+m[1],+m[2],+m[3]),day=weekdays[d.getDay()];
   const old=clean(r['مرخصی']);
