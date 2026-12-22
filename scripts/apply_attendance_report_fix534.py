@@ -38,3 +38,5 @@ for p in paths:p.write_text(base,encoding='utf-8')
 hashes={hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 if len(hashes)!=1:raise SystemExit('Runtime mirrors are not synchronized')
 print('Attendance report and print preview added; runtime mirrors synchronized.')
+
+# Trigger build with the workflow step enabled.
