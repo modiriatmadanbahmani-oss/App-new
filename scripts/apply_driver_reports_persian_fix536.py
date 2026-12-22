@@ -21,7 +21,7 @@ PATCH=r"""
  const jalaliDate=v=>{
   const raw=en(v).replace(/[\/\-]/g,'.').trim();
   const m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
-  if(m)return fa(m[1])+'.'+fa(m[2].padStart(2,'0'))+'.'+fa(m[3].padStart(2,'0'));
+  if(m)return fa(m[1])+'٫'+fa(m[2].padStart(2,'0'))+'٫'+fa(m[3].padStart(2,'0'));
   const g=raw.match(/(19\d{2}|20\d{2})[.](\d{1,2})[.](\d{1,2})/);
   if(g){const d=new Date(+g[1],+g[2]-1,+g[3],12);return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/\//g,'.').replace(/\s/g,'');}
   return fa(raw.replace(/[\/\-]/g,'.'));
