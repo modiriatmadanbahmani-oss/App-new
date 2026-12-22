@@ -17,6 +17,7 @@ on:
       - 'scripts/apply_fix436.py'
       - 'scripts/apply_employee_module_fix.py'
       - 'scripts/apply_personnel_refinements.py'
+      - 'scripts/apply_attendance_report_fix534.py'
       - 'scripts/apply_personnel_refinements.patch.gz.b64'
       - 'scripts/fix_engineer_text_and_document_fields.py'
       - 'scripts/apply_fuel_module_fix.py'
@@ -369,6 +370,9 @@ jobs:
       - name: Apply FIX533 Jalali report date and approved A4 print repair
         run: python3 scripts/apply_loading_report_date_print_fix533.py
 
+
+      - name: Apply attendance report header, table, totals, signatures and preview back routing (FIX534)
+        run: python3 scripts/apply_attendance_report_fix534.py
 
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
