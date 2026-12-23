@@ -382,6 +382,22 @@ jobs:
       - name: Apply FIX536 driver leave weekday, selected report summary and Persian A4/PDF formatting
         run: python3 scripts/apply_driver_reports_persian_fix536.py
 
+      - name: Verify established driver periodic report remains active after all driver patches
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          p=Path('app/src/main/assets/www/patches.js')
+          s=p.read_text(encoding='utf-8')
+          forbidden='FIX512: driver-by-driver folders with expandable full daily work details.'
+          if forbidden in s:
+              raise SystemExit('Obsolete FIX512 report override is still present')
+          for token in ('FIX508: patch the ACTUAL driver periodic report renderer','FIX536: only driver work, driver period report'):
+              if token not in s:
+                  raise SystemExit('Missing established driver report implementation: '+token)
+          print('Established driver periodic report preserved; obsolete FIX512 override removed.')
+          PYCODE
+
       - name: Persist normalized source archive with personnel, fuel and sample refinements
         run: |
           set -euo pipefail
