@@ -62,7 +62,7 @@ PATCH = r"""
  const normalizeSearchDate=el=>{
   if(!el)return;
   const raw=String(el.value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  const m=raw.match(/(1[34]\\d{2})[٫.\\/\\-](\\d{1,2})[٫.\\/\\-](\\d{1,2})/);
+  const m=raw.match(/(1[34]\d{2})[٫./-](\d{1,2})[٫./-](\d{1,2})/);
   if(m)el.value=fa(m[1]+'٫'+String(m[2]).padStart(2,'0')+'٫'+String(m[3]).padStart(2,'0'));
   el.setAttribute('dir','ltr');el.style.direction='ltr';el.style.textAlign='right';el.style.unicodeBidi='isolate';
  };
