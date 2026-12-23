@@ -19,6 +19,7 @@ on:
       - 'scripts/apply_personnel_refinements.py'
       - 'scripts/apply_attendance_report_fix534.py'
       - 'scripts/apply_driver_reports_persian_fix536.py'
+      - 'scripts/apply_driver_daily_report_fix541.py'
       - 'scripts/apply_personnel_refinements.patch.gz.b64'
       - 'scripts/fix_engineer_text_and_document_fields.py'
       - 'scripts/apply_fuel_module_fix.py'
@@ -382,6 +383,9 @@ jobs:
       - name: Apply FIX536 driver leave weekday, selected report summary and Persian A4/PDF formatting
         run: python3 scripts/apply_driver_reports_persian_fix536.py
 
+      - name: Apply FIX541 active selected-driver daily report repair
+        run: python3 scripts/apply_driver_daily_report_fix541.py
+
       - name: Verify established driver periodic report remains active after all driver patches
         run: |
           set -euo pipefail
@@ -392,7 +396,7 @@ jobs:
           forbidden='FIX512: driver-by-driver folders with expandable full daily work details.'
           if forbidden in s:
               raise SystemExit('Obsolete FIX512 report override is still present')
-          for token in ('FIX508: patch the ACTUAL driver periodic report renderer','FIX536: only driver work, driver period report'):
+          for token in ('FIX508: patch the ACTUAL driver periodic report renderer','FIX536: only driver work, driver period report','FIX541: bind the active driver report buttons'):
               if token not in s:
                   raise SystemExit('Missing established driver report implementation: '+token)
           print('Established driver periodic report preserved; obsolete FIX512 override removed.')
