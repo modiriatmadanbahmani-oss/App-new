@@ -24,6 +24,7 @@ PATCH = r"""
  const recDate=r=>r['تاریخ']||r._date||'';
  const timeMinutes=v=>{const m=en(v).match(/(\d{1,3})\s*[:٫]\s*(\d{1,2})/);return m?+m[1]*60+ +m[2]:number(v)};
  const netMinutes=r=>{
+  if(typeof window.driverWorkMinutes==='function'){const n=number(window.driverWorkMinutes(r));if(n>0)return n;}
   const stored=number(r['کارکرد خالص (دقیقه)']||r['کارکرد خالص دقیقه']||r['مدت کارکرد (دقیقه)']);
   if(stored>0)return stored;
   const start=timeMinutes(r['شروع']||r['ساعت شروع کار']||r['ساعت شروع']);
@@ -31,7 +32,7 @@ PATCH = r"""
   if(end>start)return Math.max(0,end-start-timeMinutes(r['صبحانه']||r['تایم صبحانه'])-timeMinutes(r['ناهار']||r['تایم ناهار'])-timeMinutes(r['تعمیر']||r['تعمیرات'])-timeMinutes(r['جریمه']));
   return 0;
  };
- const recordAmount=r=>number(r['مبلغ کارکرد برآوردی']||r['مبلغ کارکرد']||r['جمع مبلغ کارکرد']||r['مبلغ کل']);
+ const recordAmount=r=>typeof window.driverWorkAmount==='function'?number(window.driverWorkAmount(r)):number(r['مبلغ کارکرد برآوردی']||r['مبلغ کارکرد']||r['جمع مبلغ کارکرد']||r['مبلغ کل']);
  const duration=m=>fa(Math.floor(m/60))+' ساعت و '+fa(Math.round(m%60))+' دقیقه';
  const selectedRows=()=>{
   const fromEl=document.getElementById('dwReportFrom'),toEl=document.getElementById('dwReportTo'),driverEl=document.getElementById('dwReportDriver');
