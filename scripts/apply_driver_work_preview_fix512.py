@@ -55,7 +55,7 @@ s = s[:start] + new_save + s[end:]
 # The periodic driver report has an established implementation; FIX512 must not replace it.
 
 # Remove only the obsolete FIX512 report override if it exists in the source archive.
-marker = "/* FIX512: driver-by-driver folders/detail rendering. */"
+marker = "/* FIX512: driver-by-driver folders with expandable full daily work details. */"
 if marker in s:
     s = s[:s.index(marker)].rstrip() + "\\n"
 
@@ -68,4 +68,4 @@ for p in [ROOT/"persist.js", ROOT/"WEB_VERSION/persist.js", ROOT/"app/src/main/a
 for p in [ROOT/"patches.js",ROOT/"WEB_VERSION/patches.js",ROOT/"app/src/main/assets/www/patches.js"]:
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(s,encoding="utf-8")
-print("FIX512 applied: exact currently displayed driver preview capture + separate per-driver folders with expandable daily details.")
+print("FIX512 applied: exact preview JPG capture; established periodic driver report preserved.")
