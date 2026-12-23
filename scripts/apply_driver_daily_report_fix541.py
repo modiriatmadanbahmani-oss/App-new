@@ -111,14 +111,26 @@ PATCH = r"""
  document.addEventListener('change',e=>{
   if(e.target?.id==='dwReportDriver'){const a=document.getElementById('dwReportRows');if(a)a.innerHTML='';window._driverPeriodStatement=null;}
  },true);
+ const previousReportsPage=window.driverWorkReportsPage;
+ if(typeof previousReportsPage==='function'&&!previousReportsPage.__fix541){
+  const wrappedReportsPage=function(){const result=previousReportsPage.apply(this,arguments);try{
+   const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+   const p={};parts.forEach(x=>{if(['year','month','day'].includes(x.type))p[x.type]=x.value;});
+   const today=fa(p.year+'٫'+p.month+'٫'+p.day);
+   ['dwReportFrom','dwReportTo'].forEach(id=>{const el=document.getElementById(id);if(el){el.type='text';el.value=today;el.placeholder='تاریخ شمسی';el.setAttribute('dir','rtl');el.setAttribute('lang','fa');el.style.direction='rtl';el.style.textAlign='right';if(typeof window.fix163Calendar==='function')window.fix163Calendar(el);}});
+   window.buildDriverReport();
+  }catch(err){console.error('FIX541 Persian date defaults failed',err);}return result;};
+  wrappedReportsPage.__fix541=true;window.driverWorkReportsPage=wrappedReportsPage;
+ }
 })();
 """
 
 def patch(data):
     s=data.decode("utf-8")
-    marker="FIX541: bind the active driver report buttons"
-    if marker not in s:
-        s=s.rstrip()+"\n\n"+PATCH.strip()+"\n"
+    marker="/* FIX541: bind the active driver report buttons"
+    if marker in s:
+        s=s[:s.index(marker)].rstrip()+"\n\n"
+    s+=PATCH.strip()+"\n"
     return s.encode("utf-8")
 
 for p in TARGETS:
