@@ -58,6 +58,16 @@ PATCH = r"""
    '<div><small>بازه تاریخی</small><strong>'+dateText(from)+' تا '+dateText(to)+'</strong></div></div>';
   host.appendChild(card);
  }
+ // FIX542: keep Jalali search dates in fixed YYYY٫MM٫DD order after calendar initialization.
+ const normalizeSearchDate=el=>{
+  if(!el)return;
+  const raw=String(el.value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const m=raw.match(/(1[34]\\d{2})[٫.\\/\\-](\\d{1,2})[٫.\\/\\-](\\d{1,2})/);
+  if(m)el.value=fa(m[1]+'٫'+String(m[2]).padStart(2,'0')+'٫'+String(m[3]).padStart(2,'0'));
+  el.setAttribute('dir','ltr');el.style.direction='ltr';el.style.textAlign='right';el.style.unicodeBidi='isolate';
+ };
+ document.addEventListener('blur',e=>{if(e.target?.id==='dwReportFrom'||e.target?.id==='dwReportTo')normalizeSearchDate(e.target);},true);
+ document.addEventListener('change',e=>{if(e.target?.id==='dwReportFrom'||e.target?.id==='dwReportTo'){normalizeSearchDate(e.target);window.buildDriverReport?.();}},true);
  const style=document.createElement('style');
  style.textContent='.fix541DriverFolder{display:block;clear:both;width:100%;box-sizing:border-box;margin:18px 0 30px;padding:14px;border:1px solid #b8c8bd;border-radius:13px;background:#fff}.fix541FolderHead{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:15px}.fix541FolderHead span{font-size:23px}.fix541Grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fix541Grid>div{min-width:0;padding:10px;border:1px solid #e0e6e2;border-radius:8px}.fix541Grid small{display:block;color:#526258}.fix541Grid strong{display:block;margin-top:5px;font-size:14px;line-height:1.8;overflow-wrap:anywhere}';
  document.head.appendChild(style);
@@ -93,7 +103,7 @@ PATCH = r"""
    return '<tr><td>'+esc(date)+'</td><td>'+esc(fa(start))+'</td><td>'+esc(fa(breakfast))+'</td><td>'+esc(fa(repair))+'</td><td>'+esc(fa(fine))+'</td><td>'+esc(fa(lunch))+'</td><td>'+esc(fa(end))+'</td><td>'+esc(fa(daily))+'</td></tr>';
   }).join('');
   const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش کارکرد راننده</title><style>'+
-   '@page{size:A4 landscape;margin:5mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#17231e;font-size:9pt;line-height:1.5}header{text-align:center;border-bottom:2px solid #33483c;padding:2mm 0 3mm;margin-bottom:3mm}header h1{font-size:15pt;margin:0 0 1mm}header div{font-size:10pt}h2{text-align:center;font-size:12pt;margin:2mm 0}.period{text-align:center;font-weight:bold;margin:2mm 0 3mm}.summary{display:flex;gap:3mm;margin:2mm 0 4mm}.summary div{border:1px solid #9aa79f;border-radius:2mm;padding:2mm;flex:1;text-align:center}.summary b{display:block;margin-bottom:1mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #718078;padding:2mm 1mm;text-align:center;overflow-wrap:anywhere;font-size:8pt}thead th{background:#e8eee9;font-weight:bold}tbody tr:nth-child(even){background:#f7f9f7}.total{margin-top:3mm;font-weight:bold;text-align:left}.signs{display:flex;gap:10mm;margin-top:9mm;page-break-inside:avoid}.signs div{flex:1;text-align:center;border-top:1px solid #333;padding-top:2mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
+   '@page{size:A4 landscape;margin:5mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#17231e;font-size:9pt;line-height:1.5}header{text-align:center;background:#12372d!important;color:#fff!important;border-bottom:2px solid #0b241d;padding:3mm 0 4mm;margin-bottom:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}header h1{font-size:15pt;margin:0 0 1mm}header div{font-size:10pt}h2{text-align:center;font-size:12pt;margin:2mm 0}.period{text-align:center;font-weight:bold;margin:2mm 0 3mm}.summary{display:flex;gap:3mm;margin:2mm 0 4mm}.summary div{border:1px solid #9aa79f;border-radius:2mm;padding:2mm;flex:1;text-align:center}.summary b{display:block;margin-bottom:1mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #718078;padding:2mm 1mm;text-align:center;overflow-wrap:anywhere;font-size:8pt}thead th{background:#e8eee9;font-weight:bold}tbody tr:nth-child(even){background:#f7f9f7}.total{margin-top:3mm;font-weight:bold;text-align:left}.signs{display:flex;gap:10mm;margin-top:9mm;page-break-inside:avoid}.signs div{flex:1;text-align:center;border-top:1px solid #333;padding-top:2mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
    '</style></head><body><header><h1>شرکت صنعتی و معدنی گوهر زمین ایران</h1><div>سامانه مدیریت هوشمند معادن</div></header>'+
    '<h2>گزارش کارکرد راننده '+esc(name)+' بازه تاریخ '+esc(dateText(from))+' تا '+esc(dateText(to))+'</h2>'+
    '<div class="period">از تاریخ '+esc(dateText(from))+' تا '+esc(dateText(to))+'</div>'+
@@ -117,7 +127,7 @@ PATCH = r"""
    const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
    const p={};parts.forEach(x=>{if(['year','month','day'].includes(x.type))p[x.type]=x.value;});
    const today=fa(p.year+'٫'+p.month+'٫'+p.day);
-   ['dwReportFrom','dwReportTo'].forEach(id=>{const el=document.getElementById(id);if(el){el.type='text';el.value=today;el.placeholder='تاریخ شمسی';el.setAttribute('dir','rtl');el.setAttribute('lang','fa');el.style.direction='rtl';el.style.textAlign='right';if(typeof window.fix163Calendar==='function')window.fix163Calendar(el);}});
+   ['dwReportFrom','dwReportTo'].forEach(id=>{const el=document.getElementById(id);if(el){el.type='text';el.value=today;el.placeholder='تاریخ شمسی';el.setAttribute('lang','fa');if(typeof window.fix163Calendar==='function')window.fix163Calendar(el);normalizeSearchDate(el);setTimeout(()=>normalizeSearchDate(el),80);}});
    window.buildDriverReport();
   }catch(err){console.error('FIX541 Persian date defaults failed',err);}return result;};
   wrappedReportsPage.__fix541=true;window.driverWorkReportsPage=wrappedReportsPage;
