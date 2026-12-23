@@ -19,11 +19,13 @@ PATCH = r"""
  const money=v=>fa(Math.round(number(v)).toLocaleString('en-US'));
  const dateParts=v=>{const m=en(v).replace(/[\/\-.]/g,'٫').match(/(1[34]\d{2})٫(\d{1,2})٫(\d{1,2})/);return m?{y:+m[1],m:+m[2],d:+m[3],key:m[1]+String(m[2]).padStart(2,'0')+String(m[3]).padStart(2,'0')}:null};
  const dateText=v=>{const p=dateParts(v);return p?fa(p.y+'٫'+String(p.m).padStart(2,'0')+'٫'+String(p.d).padStart(2,'0')):fa(String(v??'').replace(/[\/\-.]/g,'٫'))};
+ const isLeave=r=>{const v=clean(r?.['مرخصی']||'');return !!v&&!/^(خیر|نه|0|false|off|ندارد)$/i.test(v)};
  const readRows=()=>{try{return typeof load==='function'?(load('records:کارکرد راننده‌ها')||[]):JSON.parse(localStorage.getItem('records:کارکرد راننده‌ها')||'[]')}catch(e){return []}};
  const driverName=r=>clean(r['نام راننده']||r['نام و نام خانوادگی راننده']||r['نام کامل راننده']||[r['نام'],r['نام خانوادگی']].filter(Boolean).join(' '));
  const recDate=r=>r['تاریخ']||r._date||'';
  const timeMinutes=v=>{const m=en(v).match(/(\d{1,3})\s*[:٫]\s*(\d{1,2})/);return m?+m[1]*60+ +m[2]:number(v)};
  const netMinutes=r=>{
+  if(isLeave(r))return 0;
   if(typeof window.driverWorkMinutes==='function'){const n=number(window.driverWorkMinutes(r));if(n>0)return n;}
   const stored=number(r['کارکرد خالص (دقیقه)']||r['کارکرد خالص دقیقه']||r['مدت کارکرد (دقیقه)']);
   if(stored>0)return stored;
@@ -32,7 +34,7 @@ PATCH = r"""
   if(end>start)return Math.max(0,end-start-timeMinutes(r['صبحانه']||r['تایم صبحانه'])-timeMinutes(r['ناهار']||r['تایم ناهار'])-timeMinutes(r['تعمیر']||r['تعمیرات'])-timeMinutes(r['جریمه']));
   return 0;
  };
- const recordAmount=r=>typeof window.driverWorkAmount==='function'?number(window.driverWorkAmount(r)):number(r['مبلغ کارکرد برآوردی']||r['مبلغ کارکرد']||r['جمع مبلغ کارکرد']||r['مبلغ کل']);
+ const recordAmount=r=>isLeave(r)?0:(typeof window.driverWorkAmount==='function'?number(window.driverWorkAmount(r)):number(r['مبلغ کارکرد برآوردی']||r['مبلغ کارکرد']||r['جمع مبلغ کارکرد']||r['مبلغ کل']));
  const duration=m=>fa(Math.floor(m/60))+' ساعت و '+fa(Math.round(m%60))+' دقیقه';
  const selectedRows=()=>{
   const fromEl=document.getElementById('dwReportFrom'),toEl=document.getElementById('dwReportTo'),driverEl=document.getElementById('dwReportDriver');
@@ -99,14 +101,14 @@ PATCH = r"""
    const fine=r['جریمه']||'—';
    const lunch=r['ناهار']||r['تایم ناهار']||'—';
    const end=r['پایان']||r['ساعت پایان کار']||r['ساعت پایان']||'—';
-   const mins=netMinutes(r),daily=r['کارکرد خالص']||duration(mins);
+   const mins=netMinutes(r),daily=isLeave(r)?'مرخصی':(r['کارکرد خالص']||duration(mins));
    return '<tr><td>'+esc(date)+'</td><td>'+esc(fa(start))+'</td><td>'+esc(fa(breakfast))+'</td><td>'+esc(fa(repair))+'</td><td>'+esc(fa(fine))+'</td><td>'+esc(fa(lunch))+'</td><td>'+esc(fa(end))+'</td><td>'+esc(fa(daily))+'</td></tr>';
   }).join('');
   const html='<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش کارکرد راننده</title><style>'+
    '@page{size:A4 landscape;margin:5mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#17231e;font-size:9pt;line-height:1.5}header{text-align:center;background:#12372d!important;color:#fff!important;border-bottom:2px solid #0b241d;padding:3mm 0 4mm;margin-bottom:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}header h1{font-size:15pt;margin:0 0 1mm}header div{font-size:10pt}h2{text-align:center;font-size:12pt;margin:2mm 0}.period{text-align:center;font-weight:bold;margin:2mm 0 3mm}.summary{display:flex;gap:3mm;margin:2mm 0 4mm}.summary div{border:1px solid #9aa79f;border-radius:2mm;padding:2mm;flex:1;text-align:center}.summary b{display:block;margin-bottom:1mm}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #718078;padding:2mm 1mm;text-align:center;overflow-wrap:anywhere;font-size:8pt}thead th{background:#e8eee9;font-weight:bold}tbody tr:nth-child(even){background:#f7f9f7}.total{margin-top:3mm;font-weight:bold;text-align:left}.signs{display:flex;gap:10mm;margin-top:9mm;page-break-inside:avoid}.signs div{flex:1;text-align:center;border-top:1px solid #333;padding-top:2mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
    '</style></head><body><header><h1>شرکت صنعتی و معدنی گوهر زمین ایران</h1><div>سامانه مدیریت هوشمند معادن</div></header>'+
    '<h2>گزارش کارکرد راننده '+esc(name)+' بازه تاریخ '+esc(dateText(from))+' تا '+esc(dateText(to))+'</h2>'+
-   '<div class="period">از تاریخ '+esc(dateText(from))+' تا '+esc(dateText(to))+'</div>'+
+   
    '<div class="summary"><div><b>تعداد ثبت‌ها</b>'+fa(rows.length)+'</div><div><b>مجموع ساعات کاری</b>'+duration(totals.minutes)+'</div><div><b>جمع مبلغ کارکرد ساعتی</b>'+money(totals.amount)+' تومان</div></div>'+
    '<table><thead><tr><th>تاریخ</th><th>ساعت شروع کار</th><th>تایم صبحانه</th><th>تعمیرات</th><th>جریمه</th><th>تایم ناهار</th><th>ساعت پایان کار</th><th>جمع آن روز</th></tr></thead><tbody>'+
    (body||'<tr><td colspan="8">در بازهٔ انتخاب‌شده سابقه‌ای ثبت نشده است.</td></tr>')+'</tbody></table>'+
