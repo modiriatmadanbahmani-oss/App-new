@@ -186,12 +186,16 @@ PATCH=r"""
  }
  const weekdays=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
  function addLeaveWeekday(r){
-  if(!r||!String(r['مرخصی']||'').trim())return;
-  const raw=en(r['تاریخ']||'').replace(/[\/\-٫]/g,'.'),m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
+  if(!r)return;
+  const old=clean(r['مرخصی']);
+  const dayNames=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+  const flagged=clean(r['وضعیت کارکرد']||r['وضعیت روز']||'')==='مرخصی'||!!clean(r['روز مرخصی']||'')||/^(مرخصی|true|on|1)$/i.test(old)||dayNames.includes(old);
+  if(!flagged)return;
+  const raw=en(r['تاریخ']||'').replace(/[\\/\\-٫]/g,'.'),m=raw.match(/(1[34]\\d{2})[.](\\d{1,2})[.](\\d{1,2})/);
   if(!m)return;
   const d=jalaliToGregorian(+m[1],+m[2],+m[3]),day=weekdays[d.getDay()];
-  const old=clean(r['مرخصی']);
-  if(!old.includes(day))r['مرخصی']=old.replace(/^(true|on|1)$/i,'مرخصی')+' - '+day;
+  r['روز مرخصی']=day;r['وضعیت کارکرد']='مرخصی';
+  if(!old.includes(day))r['مرخصی']=(/^مرخصی/i.test(old)?old:'مرخصی')+' - '+day;
  }
  const origSave=window.saveDriverWorkRecord||window.saveDriverWork||window.saveWorkRecord;
  if(typeof origSave==='function'&&!origSave.__fix536){
