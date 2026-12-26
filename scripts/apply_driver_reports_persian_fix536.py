@@ -191,7 +191,7 @@ PATCH=r"""
   const dayNames=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
   const flagged=clean(r['وضعیت کارکرد']||r['وضعیت روز']||'')==='مرخصی'||!!clean(r['روز مرخصی']||'')||/^(مرخصی|true|on|1)$/i.test(old)||dayNames.includes(old);
   if(!flagged)return;
-  const raw=en(r['تاریخ']||'').replace(/[\/\-٫]/g,'.'),m=raw.match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
+  const raw=en(r['تاریخ']||'').replace(/[\/\-٫]/g,'.').match(/(1[34]\d{2})[.](\d{1,2})[.](\d{1,2})/);
   if(!m)return;
   const d=jalaliToGregorian(+m[1],+m[2],+m[3]),day=weekdays[d.getDay()];
   r['روز مرخصی']=day;r['وضعیت کارکرد']='مرخصی';
