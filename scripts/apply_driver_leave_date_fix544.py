@@ -112,12 +112,12 @@ PATCH=r"""
 def patch(data):
     s=data.decode("utf-8")
     marker="/* FIX544: selected-date leave weekday"
-    if marker in s:s=s[:s.index(marker)].rstrip()+"\\n\\n"
-    old="if(!form||form.id!=='workForm')return;\\n  e.preventDefault();e.stopImmediatePropagation();"
-    new="if(!form||form.id!=='workForm')return;\\n  if(window.fix544SaveLeave&&document.getElementById('fix303Leave')?.checked){e.preventDefault();e.stopImmediatePropagation();window.fix544SaveLeave(form);return;}\\n  e.preventDefault();e.stopImmediatePropagation();"
+    if marker in s:s=s[:s.index(marker)].rstrip()+"\n\n"
+    old="if(!form||form.id!=='workForm')return;\n  e.preventDefault();e.stopImmediatePropagation();"
+    new="if(!form||form.id!=='workForm')return;\n  if(window.fix544SaveLeave&&document.getElementById('fix303Leave')?.checked){e.preventDefault();e.stopImmediatePropagation();window.fix544SaveLeave(form);return;}\n  e.preventDefault();e.stopImmediatePropagation();"
     if old not in s:raise SystemExit("FIX544 could not hook active FIX511 submit listener")
     s=s.replace(old,new,1)
-    return (s+PATCH.strip()+"\\n").encode("utf-8")
+    return (s+PATCH.strip()+"\n").encode("utf-8")
 
 for p in TARGETS:p.write_bytes(patch(p.read_bytes()))
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS})!=1:
