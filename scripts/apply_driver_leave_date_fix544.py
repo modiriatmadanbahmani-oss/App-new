@@ -52,16 +52,12 @@ PATCH=r"""
  document.addEventListener('input',e=>{
   if(e.target?.matches?.('#workForm [name="تاریخ"]'))setTimeout(()=>refreshLeaveWeekday(formOf(e.target)),0);
  },true);
- document.addEventListener('submit',async e=>{
-  const form=e.target;
-  if(form?.id!=='workForm'||!document.getElementById('fix303Leave')?.checked)return;
-  e.preventDefault();e.stopImmediatePropagation();
+ window.fix544SaveLeave=async function(form){
   const button=form.querySelector('button.save');
   if(button){button.disabled=true;button.dataset.fix544Text=button.textContent;button.textContent='در حال ثبت مرخصی...'}
   try{
    refreshLeaveWeekday(form);
-   const date=clean(form.querySelector('[name="تاریخ"]')?.value||'');
-   const day=weekdayFor(date);
+   const date=clean(form.querySelector('[name="تاریخ"]')?.value||''),day=weekdayFor(date);
    if(!date||!day)throw new Error('تاریخ شمسی معتبر نیست؛ ابتدا تاریخ روز مرخصی را انتخاب کنید.');
    const driver=clean(form.querySelector('[name="نام راننده"]')?.value||'');
    if(!driver)throw new Error('ابتدا راننده را انتخاب کنید.');
@@ -81,7 +77,7 @@ PATCH=r"""
    if(typeof window.driverWorkPage==='function')window.driverWorkPage();
   }catch(err){console.error('FIX544 leave save',err);window.appToast?.(err.message||'ثبت مرخصی ناموفق بود.');}
   finally{if(button&&button.isConnected){button.disabled=false;button.textContent=button.dataset.fix544Text||'ذخیره کارکرد'}}
- },true);
+ };
  function normalizeSearchDate(el){
   if(!el)return;
   let raw=en(el.value||'').trim().replace(/[\/\-]/g,'٫');
@@ -116,8 +112,12 @@ PATCH=r"""
 def patch(data):
     s=data.decode("utf-8")
     marker="/* FIX544: selected-date leave weekday"
-    if marker in s:s=s[:s.index(marker)].rstrip()+"\n\n"
-    return (s+PATCH.strip()+"\n").encode("utf-8")
+    if marker in s:s=s[:s.index(marker)].rstrip()+"\\n\\n"
+    old="if(!form||form.id!=='workForm')return;\\n  e.preventDefault();e.stopImmediatePropagation();"
+    new="if(!form||form.id!=='workForm')return;\\n  if(window.fix544SaveLeave&&document.getElementById('fix303Leave')?.checked){e.preventDefault();e.stopImmediatePropagation();window.fix544SaveLeave(form);return;}\\n  e.preventDefault();e.stopImmediatePropagation();"
+    if old not in s:raise SystemExit("FIX544 could not hook active FIX511 submit listener")
+    s=s.replace(old,new,1)
+    return (s+PATCH.strip()+"\\n").encode("utf-8")
 
 for p in TARGETS:p.write_bytes(patch(p.read_bytes()))
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS})!=1:
