@@ -19,7 +19,7 @@ PATCH = r"""
  const money=v=>fa(Math.round(number(v)).toLocaleString('en-US'));
  const dateParts=v=>{const m=en(v).replace(/[\/\-.]/g,'٫').match(/(1[34]\d{2})٫(\d{1,2})٫(\d{1,2})/);return m?{y:+m[1],m:+m[2],d:+m[3],key:m[1]+String(m[2]).padStart(2,'0')+String(m[3]).padStart(2,'0')}:null};
  const dateText=v=>{const p=dateParts(v);return p?fa(p.y+'٫'+String(p.m).padStart(2,'0')+'٫'+String(p.d).padStart(2,'0')):fa(String(v??'').replace(/[\/\-.]/g,'٫'))};
- const isLeave=r=>{const status=clean(r?.['وضعیت کارکرد']||r?.['وضعیت روز']||'');if(status==='مرخصی'||!!clean(r?.['روز مرخصی']||''))return true;const v=clean(r?.['مرخصی']||'');return /^(مرخصی|تعطیل)(?:\\s*[-–—:]\\s*.*)?$/i.test(v)||/^(شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه)$/i.test(v)};
+ const isLeave=r=>{const status=clean(r?.['وضعیت کارکرد']||r?.['وضعیت روز']||'');if(status==='مرخصی'||!!clean(r?.['روز مرخصی']||''))return true;const v=clean(r?.['مرخصی']||'');return /^(مرخصی|تعطیل)(?:\s*[-–—:]\s*.*)?$/i.test(v)||/^(شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه)$/i.test(v)};
  const readRows=()=>{try{return typeof load==='function'?(load('records:کارکرد راننده‌ها')||[]):JSON.parse(localStorage.getItem('records:کارکرد راننده‌ها')||'[]')}catch(e){return []}};
  const driverName=r=>clean(r['نام راننده']||r['نام و نام خانوادگی راننده']||r['نام کامل راننده']||[r['نام'],r['نام خانوادگی']].filter(Boolean).join(' '));
  const recDate=r=>r['تاریخ']||r._date||'';
