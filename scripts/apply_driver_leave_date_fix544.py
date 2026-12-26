@@ -131,16 +131,17 @@ PATCH=r"""
  function details(){return document.getElementById('workDetails')}
  function update(){
   const box=details(),cb=document.getElementById('fix303Leave');
-  if(!box||!cb?.checked)return;
+  if(!box)return;
   const date=box.querySelector('input[name="تاریخ"]');
-  const field=box.querySelector('textarea[name="مرخصی"]');
-  const display=document.getElementById('fix303LeaveDay');
   if(date){
    date.type='text';date.setAttribute('dir','ltr');date.setAttribute('lang','fa');
    date.style.direction='ltr';date.style.textAlign='center';date.style.unicodeBidi='isolate';
    date.style.fontVariantNumeric='tabular-nums';
    date.value=fa(date.value);
   }
+  if(!cb?.checked)return;
+  const field=box.querySelector('textarea[name="مرخصی"]');
+  const display=document.getElementById('fix303LeaveDay');
   const day=selectedWeekday(date?.value||'');
   if(!day){if(display)display.textContent='تاریخ شمسی را بررسی کنید';return}
   if(field){
