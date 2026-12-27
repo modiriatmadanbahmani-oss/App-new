@@ -393,6 +393,9 @@ jobs:
       - name: Apply FIX549 robust driver leave weekday and sample photo storage compression
         run: python3 scripts/apply_driver_leave_and_sample_storage_fix549.py
 
+      - name: Apply FIX550 remove duplicate leave observer and prevent repeated UI updates
+        run: python3 scripts/apply_fix550_remove_duplicate_leave_observer.py
+
       - name: Verify established driver periodic report remains active after all driver patches
         run: |
           set -euo pipefail
