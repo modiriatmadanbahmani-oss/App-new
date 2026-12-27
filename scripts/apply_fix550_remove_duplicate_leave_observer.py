@@ -24,7 +24,7 @@ for p in TARGETS:
  if "FIX549: robust selected Jalali leave weekday" in s:
   raise SystemExit("FIX550: duplicate FIX549 leave block still present")
  marker="/* FIX550: duplicate FIX549 leave observer removed; one stable FIX548 handler retained. */"
- if marker not in s:s=s.rstrip()+"\\n\\n"+marker+"\\n"
+ if marker not in s:s=s.rstrip()+"\n\n"+marker+"\n"
  p.write_text(s,encoding="utf-8")
 
 hashes={hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS}
