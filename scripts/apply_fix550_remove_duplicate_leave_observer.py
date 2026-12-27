@@ -17,7 +17,7 @@ for p in TARGETS:
   a=s.index(START)
   b=s.find(END,a)
   if b<0: raise SystemExit("FIX550: could not isolate FIX549 duplicate leave observer")
-  s=s[:a]+s[b:]
+  s=s[:a]+";(function fix549SampleStorageOnly(){\\n"+s[b:]
  # The remaining FIX548 implementation is the single active leave handler.
  if "FIX548: final driver leave UI correction" not in s:
   raise SystemExit("FIX550: expected stable FIX548 leave handler missing")
