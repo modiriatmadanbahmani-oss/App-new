@@ -10,26 +10,26 @@ if any(not p.is_file() for p in TARGETS):
  raise SystemExit("FIX552: runtime patches.js mirror missing")
 
 PATCH=r"""
-/* FIX552: one stable leave checkbox handler; normalize actual driver date and populate leave/description. */
-(function fix552SingleStableLeaveHandler(){
- if(window.__FIX552__)return;window.__FIX552__=true;
+/* FIX552: resolve the real driver work form, fill its leave/description field, and preserve leave rows for print. */
+(function fix552ActualLeaveField(){
+ if(window.__FIX552_ACTUAL_FIELD__)return;window.__FIX552_ACTUAL_FIELD__=true;
  const fa=s=>String(s??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
  const en=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  const names=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
- function parse(raw){
+ const roots=()=>['workDetails','workForm'].map(id=>document.getElementById(id)).filter(Boolean);
+ function parseDate(raw){
   let s=en(raw).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u00a0\u200c]/g,'').trim();
-  let m=s.match(/(1[34]\d{2})\D{0,8}(\d{1,2})\D{0,8}(\d{1,2})/);
+  let m=s.match(/(1[34]\d{2})[^\d]{0,12}(\d{1,2})[^\d]{0,12}(\d{1,2})/);
   if(!m){
-   const digits=s.replace(/\D/g,'');
-   if(/^(1[34]\d{6})$/.test(digits))m=[digits,digits.slice(0,4),String(+digits.slice(4,6)),String(+digits.slice(6,8))];
+   const compact=s.replace(/\D/g,'');
+   if(/^1[34]\d{6}$/.test(compact))m=[compact,compact.slice(0,4),compact.slice(4,6),compact.slice(6,8)];
   }
-  if(!m&&/^\d{4}-\d{2}-\d{2}$/.test(s)){
-   const a=s.split('-').map(Number),dt=new Date(a[0],a[1]-1,a[2],12);
-   if(Number.isFinite(dt.getTime())){
-    const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(dt);
-    const get=t=>p.find(x=>x.type===t)?.value;
-    m=[s,get('year'),get('month'),get('day')];
-   }
+  if(!m&&/^20\d{2}-\d{2}-\d{2}$/.test(s)){
+   const [gy,gm,gd]=s.split('-').map(Number);
+   const dt=new Date(Date.UTC(gy,gm-1,gd,12));
+   const parts=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(dt);
+   const get=k=>parts.find(x=>x.type===k)?.value;
+   m=[s,get('year'),get('month'),get('day')];
   }
   if(!m)return null;
   const y=+m[1],mo=+m[2],d=+m[3];
@@ -47,61 +47,93 @@ PATCH=r"""
   while(gm<=12&&gd>md[gm]){gd-=md[gm];gm++}
   return gm<=12?names[new Date(gy,gm-1,gd,12).getDay()]:'';
  }
- const box=()=>document.getElementById('workDetails');
- function dateField(root){
-  return root?.querySelector('input[name="تاریخ"],input[name*="تاریخ"]')||
-   [...(root?.querySelectorAll('input')||[])].find(x=>parse(x.value||x.getAttribute('value')||''));
+ function findDate(){
+  for(const root of roots()){
+   const found=root.querySelector('input[name="تاریخ"],input[name*="تاریخ"]');
+   if(found)return found;
+  }
+  return null;
+ }
+ function findLeaveFields(){
+  const found=[];
+  for(const root of roots()){
+   root.querySelectorAll('textarea,input:not([type="checkbox"]):not([type="file"])').forEach(el=>{
+    const key=[el.name,el.id,el.getAttribute('aria-label'),el.placeholder,el.parentElement?.innerText,el.previousElementSibling?.innerText].join(' ');
+    if(/مرخصی|توضیحات/.test(key)&&!found.includes(el))found.push(el);
+   });
+  }
+  return found;
  }
  function apply(){
-  const root=box(),cb=document.getElementById('fix303Leave');
-  if(!root||!cb?.checked)return '';
-  const date=dateField(root),display=document.getElementById('fix303LeaveDay');
-  if(!date){if(display)display.textContent='فیلد تاریخ پیدا نشد؛ تاریخ را دوباره انتخاب کنید.';return ''}
-  const parsed=parse(date.value||date.getAttribute('value')||'');
-  date.type='text';date.setAttribute('dir','ltr');date.setAttribute('lang','fa');
+  const cb=document.getElementById('fix303Leave');
+  if(!cb?.checked)return '';
+  const date=findDate(),fields=findLeaveFields();
+  if(!date)return '';
+  const parsed=parseDate(date.value||date.getAttribute('value')||'');
+  date.setAttribute('dir','ltr');date.setAttribute('lang','fa');
   date.style.direction='ltr';date.style.textAlign='center';date.style.unicodeBidi='isolate';
   date.style.fontVariantNumeric='tabular-nums';date.style.letterSpacing='normal';
-  if(!parsed){if(display)display.textContent='تاریخ شمسی معتبر نیست؛ تاریخ را دوباره انتخاب کنید.';return ''}
+  if(!parsed)return '';
   date.value=parsed.text;
   const day=weekday(parsed.y,parsed.mo,parsed.d);
-  if(!day){if(display)display.textContent='روز هفته از تاریخ انتخاب‌شده محاسبه نشد.';return ''}
-  for(const field of root.querySelectorAll('[name="مرخصی"],[name="توضیحات"]')){
-   if(field.matches('input,textarea')){field.disabled=false;field.value=day;field.dispatchEvent(new Event('input',{bubbles:true}));}
-  }
+  if(!day)return '';
+  fields.forEach(field=>{
+   field.disabled=false;
+   if(field.value!==day){
+    field.value=day;
+    field.dataset.fix552AutoWeekday=day;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+  });
+  const display=document.getElementById('fix303LeaveDay');
   if(display)display.textContent='روز هفته: '+day;
   return day;
  }
- function clean(){
-  const cb=document.getElementById('fix303Leave');
-  if(cb&&!cb.dataset.fix552Cleaned){
-   const clone=cb.cloneNode(true);clone.checked=cb.checked;clone.dataset.fix552Cleaned='1';
-   clone.dataset.fix305='1';clone.dataset.fix548='1';clone.__fix306=true;cb.replaceWith(clone);
-  }
+ function install(){
   if(document.getElementById('fix303Leave')?.checked)apply();
  }
- const view=document.getElementById('view');
- if(view&&!view.dataset.fix552Observer){view.dataset.fix552Observer='1';new MutationObserver(clean).observe(view,{childList:true,subtree:true});}
+ // Capture the checkbox before any legacy handlers can toggle the date/description repeatedly.
  window.addEventListener('change',e=>{
-  if(e.target?.id==='fix303Leave'){e.stopImmediatePropagation();setTimeout(apply,0);}
-  else if(e.target?.closest?.('#workDetails')&&e.target?.matches?.('input[name="تاریخ"],input[name*="تاریخ"]'))setTimeout(apply,0);
+  if(e.target?.id==='fix303Leave'){
+   e.stopImmediatePropagation();
+   setTimeout(apply,0);
+  }else if(e.target?.matches?.('#workDetails input[name*="تاریخ"],#workForm input[name*="تاریخ"]')){
+   setTimeout(apply,0);
+  }
  },true);
  window.addEventListener('input',e=>{
-  if(e.target?.closest?.('#workDetails')&&e.target?.matches?.('input[name="تاریخ"],input[name*="تاریخ"]'))setTimeout(apply,0);
+  if(e.target?.matches?.('#workDetails input[name*="تاریخ"],#workForm input[name*="تاریخ"]'))setTimeout(apply,0);
  },true);
- clean();
+ const view=document.getElementById('view');
+ if(view&&!view.dataset.fix552ActualObserver){
+  view.dataset.fix552ActualObserver='1';
+  new MutationObserver(install).observe(view,{childList:true,subtree:true});
+ }
+ install();
+ // FIX548's established save routine writes a leave record with status, date and weekday.
+ // Normalize the actual form date and fill the real textarea before delegating to that routine.
  const priorSave=window.fix544SaveLeave;
- if(typeof priorSave==='function'&&!priorSave.__fix552){
-  const wrapped=async function(form){apply();return priorSave.apply(this,arguments);};
-  wrapped.__fix552=true;window.fix544SaveLeave=wrapped;
+ if(typeof priorSave==='function'&&!priorSave.__fix552Actual){
+  const wrapped=async function(form){
+   const day=apply();
+   if(!day)throw new Error('تاریخ شمسی را انتخاب کنید تا روز هفته در توضیحات درج شود.');
+   return priorSave.apply(this,arguments);
+  };
+  wrapped.__fix552Actual=true;
+  window.fix544SaveLeave=wrapped;
  }
  window.fix552ApplyDriverLeave=apply;
 })();
 """
-MARK="/* FIX552: one stable leave checkbox handler"
+MARK="/* FIX552: resolve the real driver work form"
 for p in TARGETS:
  s=p.read_text(encoding="utf-8")
- if MARK not in s:s=s.rstrip()+"\n\n"+PATCH.strip()+"\n"
+ if MARK in s:s=s[:s.index(MARK)].rstrip()+"\n"
+ else:
+  old="/* FIX552: one stable leave checkbox handler"
+  if old in s:s=s[:s.index(old)].rstrip()+"\n"
+ s=s.rstrip()+"\n\n"+PATCH.strip()+"\n"
  p.write_text(s,encoding="utf-8")
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS})!=1:
  raise SystemExit("FIX552: runtime patches.js mirrors differ")
-print("FIX552 applied: one leave checkbox handler; selected Jalali date normalized and weekday derived from that date.")
+print("FIX552 applied: actual workDetails/workForm field resolution, selected Jalali weekday in leave/description, and leave-record save delegation.")
