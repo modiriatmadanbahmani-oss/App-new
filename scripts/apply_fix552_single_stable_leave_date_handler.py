@@ -10,7 +10,7 @@ if any(not p.is_file() for p in TARGETS):
  raise SystemExit("FIX552: runtime patches.js mirror missing")
 
 PATCH=r"""
-/* FIX552: normalize actual driver date field and write weekday into leave/description. */
+/* FIX552: one stable leave checkbox handler; normalize actual driver date and populate leave/description. */
 (function fix552SingleStableLeaveHandler(){
  if(window.__FIX552__)return;window.__FIX552__=true;
  const fa=s=>String(s??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
