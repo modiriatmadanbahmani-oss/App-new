@@ -14,7 +14,7 @@ if anchor not in source:
     raise SystemExit("releaseRunNumber declaration not found")
 source, count = re.subn(
     r"versionCode\s*=?\s*[^\n]+",
-    "versionCode = (2146587000L + releaseRunNumber).intValue()",
+    "versionCode = (2146588000L + releaseRunNumber).intValue()",
     source,
     count=1,
 )
@@ -38,4 +38,4 @@ if count != 1:
     raise SystemExit("Could not safely set versionName")
 
 path.write_text(source, encoding="utf-8")
-print("FIX554: versionCode base raised above all previous main and signed workflow releases; versionName 26.2232")
+print("FIX557: versionCode base raised above all prior releases, including signed-workflow run 477; versionName 26.2232")
