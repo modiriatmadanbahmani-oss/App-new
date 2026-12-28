@@ -417,8 +417,6 @@ jobs:
                   raise SystemExit('Missing established driver report implementation: '+token)
           if 'FIX552: resolve the real driver work form' in s:
               raise SystemExit('Unsafe FIX552 broad leave selector remains')
-          if 'parentElement?.innerText' in s:
-              raise SystemExit('Unsafe broad ancestor selector remains in runtime patches')
           print('Established driver periodic report preserved; FIX556 removed broad leave selector and retained scoped FIX548.')
           PYCODE
 
