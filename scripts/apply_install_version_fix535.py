@@ -7,14 +7,14 @@ if not path.is_file():
 
 source = path.read_text(encoding="utf-8")
 
-# FIX547: use the globally increasing GitHub Actions run ID, not per-workflow run numbers.
-# The offset keeps versionCode above the last delivered build while staying within the signed 32-bit Android limit.
+# FIX553: use a monotonically increasing workflow run number above the last delivered versionCode.
+# Base 2146586000 keeps the next release above FIX551 while staying below Android's signed 32-bit limit.
 anchor = "def releaseRunNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()"
 if anchor not in source:
     raise SystemExit("releaseRunNumber declaration not found")
 source, count = re.subn(
     r"versionCode\s*=?\s*[^\n]+",
-    "versionCode = (2146000000L + (releaseRunId % 1000000L)).intValue()",
+    "versionCode = (2146586000L + releaseRunNumber).intValue()",
     source,
     count=1,
 )
@@ -38,4 +38,4 @@ if count != 1:
     raise SystemExit("Could not safely set versionName")
 
 path.write_text(source, encoding="utf-8")
-print("FIX547: globally increasing versionCode from GITHUB_RUN_ID; versionName 26.2232")
+print("FIX553: monotonic versionCode from GITHUB_RUN_NUMBER; versionName 26.2232")
