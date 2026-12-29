@@ -62,8 +62,12 @@ PATCH = r"""
  document.addEventListener('change',e=>{
   if(e.target?.id==='fix303Leave'){
    e.preventDefault();e.stopImmediatePropagation();
-   if(e.target.checked)setTimeout(update,0);
-   else {const x=current();if(x.field)x.field.value='';if(x.display)x.display.textContent='';}
+   const x=current(),leave=!!e.target.checked;
+   ['شروع','پایان','تعمیر','جریمه','صبحانه','ناهار'].forEach(name=>{const el=x.box?.querySelector('[name="'+name+'"]');if(el){el.disabled=leave;if(leave)el.value='';}});
+   ['applyBreakfastDeduction','applyLunchDeduction'].forEach(id=>{const el=document.getElementById(id);if(el){if(leave)el.checked=false;el.disabled=leave;}});
+   const calc=document.querySelector('#workForm button[onclick="calcWorkTime()"]');if(calc)calc.disabled=leave;
+   if(leave)setTimeout(update,0);
+   else {if(x.field)x.field.value='';if(x.display)x.display.textContent='';}
    return;
   }
   if(e.target?.matches?.('#workDetails [name="تاریخ"]'))setTimeout(update,0);
