@@ -108,8 +108,8 @@ for p in TARGETS:
     source=p.read_text(encoding="utf-8")
     marker="/* FIX558: active FIX432 sample preview save;"
     if marker in source:
-        source=source[:source.index(marker)].rstrip()+"\\n"
-    source=source.rstrip()+"\\n\\n"+SAMPLE_PATCH.strip()+"\\n"
+        source=source[:source.index(marker)].rstrip()+"\n"
+    source=source.rstrip()+"\n\n"+SAMPLE_PATCH.strip()+"\n"
     p.write_text(source,encoding="utf-8")
 if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS})!=1:
     raise SystemExit("FIX558 patches.js mirrors differ")
