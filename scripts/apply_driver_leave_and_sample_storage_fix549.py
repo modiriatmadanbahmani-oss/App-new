@@ -187,3 +187,93 @@ hashes = [hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS]
 if len(set(hashes)) != 1:
     raise SystemExit("FIX549: patches.js runtime mirrors differ")
 print("FIX549 applied: selected-date weekday field + compact all saved sample images before localStorage save")
+
+# FIX558: repair the actual sampleForm submit path (the earlier preview helper is not used here).
+import re
+APP_TARGETS = [Path("app.js"), Path("WEB_VERSION/app.js"), Path("app/src/main/assets/www/app.js")]
+for p in APP_TARGETS:
+    if not p.is_file():
+        raise SystemExit(f"FIX558 missing runtime app.js mirror: {p}")
+    source = p.read_text(encoding="utf-8")
+    marker = "/* FIX558: actual sampleForm submit path with correct image field names and safe compact storage. */"
+    if marker in source:
+        source = source[:source.index(marker)].rstrip() + "\n"
+    pattern = r"sampleForm\\.onsubmit=async e=>\\{.*?\\}\\}function editSample\\(i\\)\\{"
+    match = re.search(pattern, source, re.S)
+    if not match:
+        raise SystemExit(f"FIX558 cannot locate actual sample submit handler in {p}")
+    replacement = r"""sampleForm.onsubmit=async e=>{
+ e.preventDefault();
+ const submit=sampleForm.querySelector('button.save');
+ if(submit){submit.disabled=true;submit.textContent='در حال فشرده‌سازی و ذخیره...'}
+ try{
+  let r=await fileInputsToData(e.target);
+  const code=String(r['کد نمونه']||'').trim();
+  const normalizedCode='MB/'+code.replace(/^MB\\//i,'');
+  if(!code)throw new Error('کد نمونه را وارد کنید.');
+  if(records.some((x,i)=>i!==editIndex&&String(x['کد نمونه (پیشوند MB/)']||'').trim()===normalizedCode))
+   throw new Error('این کد نمونه قبلاً ثبت شده است.');
+  r['مختصات GPS']=(r['عرض جغرافیایی']||'')+', '+(r['طول جغرافیایی']||'');
+  delete r['کد نمونه'];
+  r['کد نمونه (پیشوند MB/)']=normalizedCode;
+  r['تاریخ ثبت خودکار']=new Date().toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'});
+  r['ساعت ثبت خودکار']=new Date().toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran'});
+  if(editing){
+   for(const [key,val] of Object.entries(editing)){
+    if(val&&typeof val==='object'&&val.data&&!r[key])r[key]=val;
+    if(name==='کارمندان'&&!Object.prototype.hasOwnProperty.call(r,key))r[key]=val;
+   }
+   r._date=editing._date||new Date().toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});
+  }else r._date=new Date().toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});
+  const photoKeys=['عکس رگه','عکس برچسب','فایل جواب'];
+  async function compact(value,maxSide,quality){
+   if(!value||typeof value!=='object'||typeof value.data!=='string'||!value.data.startsWith('data:image/'))return value;
+   return await new Promise(resolve=>{
+    const im=new Image();
+    im.onload=()=>{
+     try{
+      const scale=Math.min(1,maxSide/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));
+      const w=Math.max(1,Math.round((im.naturalWidth||im.width)*scale));
+      const h=Math.max(1,Math.round((im.naturalHeight||im.height)*scale));
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ctx=c.getContext('2d');if(!ctx){resolve(value);return}
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
+      const data=c.toDataURL('image/jpeg',quality);
+      resolve(data&&data.length<value.data.length?{...value,data,type:'image/jpeg',size:Math.round(data.length*.75)}:value);
+     }catch(err){console.warn('FIX558 photo compact',err);resolve(value)}
+    };
+    im.onerror=()=>resolve(value);im.src=value.data;
+   });
+  }
+  async function compactRows(rows,side,quality){
+   const out=[];
+   for(const old of rows){
+    const row={...old};
+    for(const key of photoKeys)if(row[key])row[key]=await compact(row[key],side,quality);
+    out.push(row);
+   }
+   return out;
+  }
+  let candidate=records.map(x=>({...x}));
+  if(editing)candidate[editIndex]=r;else candidate.unshift(r);
+  candidate=await compactRows(candidate,1100,.66);
+  let serialized=JSON.stringify(candidate);
+  if(serialized.length>1900000){candidate=await compactRows(candidate,760,.48);serialized=JSON.stringify(candidate)}
+  if(serialized.length>2600000){candidate=await compactRows(candidate,520,.36);serialized=JSON.stringify(candidate)}
+  if(serialized.length>4500000)throw new Error('حجم فایل‌های نمونه‌ها بیش از ظرفیت ذخیره‌سازی برنامه است؛ فایل‌های غیرضروری را حذف یا کوچک کنید.');
+  localStorage.setItem(k,serialized);
+  appToast('نمونه با موفقیت ذخیره شد.');
+  samplePage();
+ }catch(err){
+  console.error('FIX558 sample save',err);
+  appToast(err?.message||'ذخیره نمونه ناموفق بود؛ فضای ذخیره‌سازی را بررسی کنید.');
+ }finally{
+  if(submit&&submit.isConnected){submit.disabled=false;submit.textContent=editing?'ذخیره ویرایش':'ثبت نمونه'}
+ }
+}function editSample(i){"""
+    source = source[:match.start()] + replacement + source[match.end():]
+    source = source.rstrip() + "\n\n" + marker + "\n"
+    p.write_text(source, encoding="utf-8")
+if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in APP_TARGETS}) != 1:
+    raise SystemExit("FIX558 app.js runtime mirrors differ")
+print("FIX558: actual sample form fields compressed and saved; old attachments preserved on edit.")
