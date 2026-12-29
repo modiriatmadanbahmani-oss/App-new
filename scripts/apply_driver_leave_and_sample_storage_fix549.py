@@ -198,7 +198,7 @@ for p in APP_TARGETS:
     marker = "/* FIX558: actual sampleForm submit path with correct image field names and safe compact storage. */"
     if marker in source:
         source = source[:source.index(marker)].rstrip() + "\n"
-    pattern = r"sampleForm\\.onsubmit=async e=>\\{.*?\\}\\}function editSample\\(i\\)\\{"
+    pattern = r"sampleForm\.onsubmit=async e=>\{.*?\}\}function editSample\(i\)\{"
     match = re.search(pattern, source, re.S)
     if not match:
         raise SystemExit(f"FIX558 cannot locate actual sample submit handler in {p}")
@@ -209,7 +209,7 @@ for p in APP_TARGETS:
  try{
   let r=await fileInputsToData(e.target);
   const code=String(r['کد نمونه']||'').trim();
-  const normalizedCode='MB/'+code.replace(/^MB\\//i,'');
+  const normalizedCode='MB/'+code.replace(/^MB\//i,'');
   if(!code)throw new Error('کد نمونه را وارد کنید.');
   if(records.some((x,i)=>i!==editIndex&&String(x['کد نمونه (پیشوند MB/)']||'').trim()===normalizedCode))
    throw new Error('این کد نمونه قبلاً ثبت شده است.');
