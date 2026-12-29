@@ -402,8 +402,6 @@ jobs:
       - name: Apply FIX556 remove recursive broad leave selector and preserve the scoped FIX548 handler
         run: python3 scripts/apply_fix552_single_stable_leave_date_handler.py
 
-      - name: Apply FIX558 actual sample form storage and image compression repair
-        run: python3 scripts/apply_driver_leave_and_sample_storage_fix549.py
 
       - name: Verify established driver periodic report remains active after all driver patches
         run: |
