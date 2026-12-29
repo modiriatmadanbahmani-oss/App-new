@@ -318,6 +318,9 @@ jobs:
       - name: Apply FIX559 single authoritative selected-date leave weekday and save flow
         run: python3 scripts/apply_driver_leave_authoritative_fix559.py
 
+      - name: Apply FIX561 stable selected-date weekday and non-blocking leave save
+        run: python3 scripts/apply_driver_leave_stable_fix561.py
+
 
       - name: Verify established driver periodic report remains active after all driver patches
         run: |
