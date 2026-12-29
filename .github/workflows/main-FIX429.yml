@@ -21,6 +21,7 @@ on:
       - 'scripts/apply_driver_reports_persian_fix536.py'
       - 'scripts/apply_driver_daily_report_fix541.py'
       - 'scripts/apply_driver_leave_date_fix544.py'
+      - 'scripts/apply_driver_leave_authoritative_fix559.py'
       - 'scripts/apply_personnel_refinements.patch.gz.b64'
       - 'scripts/fix_engineer_text_and_document_fields.py'
       - 'scripts/apply_fuel_module_fix.py'
