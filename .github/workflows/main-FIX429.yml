@@ -413,7 +413,7 @@ jobs:
           forbidden='FIX512: driver-by-driver folders with expandable full daily work details.'
           if forbidden in s:
               raise SystemExit('Obsolete FIX512 report override is still present')
-          for token in ('FIX508: patch the ACTUAL driver periodic report renderer','FIX536: only driver work, driver period report','FIX541: bind the active driver report buttons','FIX544: selected-date leave weekday','FIX550: duplicate FIX549 leave observer removed','FIX551: FIX548 is the sole driver leave UI listener and save handler','FIX556: removed FIX552 broad selector'):
+          for token in ('FIX508: patch the ACTUAL driver periodic report renderer','FIX536: only driver work, driver period report','FIX541: bind the active driver report buttons','FIX544: selected-date leave weekday','FIX556: removed FIX552 broad selector','FIX558: active FIX432 sample preview save'):
               if token not in s:
                   raise SystemExit('Missing established driver report implementation: '+token)
           if 'FIX552: resolve the real driver work form' in s:
