@@ -329,6 +329,7 @@ jobs:
 
       - name: Apply FIX563 actual driver leave checkbox and weekday control
         run: python3 scripts/apply_driver_leave_control_fix563.py
+        # Keep the weekday in the requested field without creating a legacy observer target.
         # Attach text guard after the hint node is created.
         # Guard unchanged hint text to break the legacy observer feedback loop.
         # Finalize checkbox event ownership ahead of legacy capture listeners.
