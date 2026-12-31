@@ -78,10 +78,11 @@ PATCH=r'''
   const wrapped=function(){const result=originalRegistration.apply(this,arguments);install();return result;};
   wrapped.__fix563=true;window.driverWorkRegistrationPage=wrapped;
  }
- document.addEventListener('change',e=>{
-  if(e.target?.id==='workDriver')install();
-  if(e.target?.id==='fix303Leave'||e.target?.matches?.('#workDetails [name="تاریخ"]'))update();
+ window.addEventListener('change',e=>{
+  if(e.target?.id==='fix303Leave'){e.stopImmediatePropagation();update();return;}
+  if(e.target?.matches?.('#workDetails [name="تاریخ"]'))update();
  },true);
+ document.addEventListener('change',e=>{if(e.target?.id==='workDriver')install();},true);
  document.addEventListener('input',e=>{if(e.target?.matches?.('#workDetails [name="تاریخ"]'))update()},true);
  install();
 })();
