@@ -324,6 +324,9 @@ jobs:
       - name: Apply FIX562 real leave submit handler and printed weekday
         run: python3 scripts/apply_driver_leave_submit_print_fix562.py
 
+      - name: Apply FIX563 active driver leave checkbox, weekday and date controls
+        run: python3 scripts/apply_driver_leave_control_fix563.py
+
       - name: Apply FIX563 actual driver leave checkbox and weekday control
         run: python3 scripts/apply_driver_leave_control_fix563.py
         # Rebuild after the active form binding correction.
