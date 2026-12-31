@@ -59,6 +59,14 @@ PATCH=r'''
    x.box.insertBefore(hint,x.box.firstChild);x.box.insertBefore(label,hint);cb=label.querySelector('#fix303Leave');
   }
   if(cb&&!cb.dataset.fix563){cb.dataset.fix563='1';cb.addEventListener('change',update);}
+  const hint=x.hint;
+  if(hint&&!hint.dataset.fix563TextGuard){
+   const descriptor=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+   if(descriptor?.get&&descriptor?.set){
+    Object.defineProperty(hint,'textContent',{configurable:true,get(){return descriptor.get.call(this)},set(value){const next=String(value??'');if(descriptor.get.call(this)!==next)descriptor.set.call(this,next)}});
+    hint.dataset.fix563TextGuard='1';
+   }
+  }
   const date=x.box.querySelector('[name="تاریخ"]');
   if(date&&!date.dataset.fix563){date.dataset.fix563='1';['input','change','blur'].forEach(ev=>date.addEventListener(ev,update));}
   update();
