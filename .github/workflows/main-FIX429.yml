@@ -329,6 +329,7 @@ jobs:
 
       - name: Apply FIX563 actual driver leave checkbox and weekday control
         run: python3 scripts/apply_driver_leave_control_fix563.py
+        # Finalize checkbox event ownership ahead of legacy capture listeners.
         # Rebuild after the active form binding correction.
 
 
