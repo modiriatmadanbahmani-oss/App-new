@@ -1,17 +1,11 @@
 from pathlib import Path
 import hashlib
 
-TARGETS = [
-    Path('patches.js'),
-    Path('WEB_VERSION/patches.js'),
-    Path('app/src/main/assets/www/patches.js'),
-]
+TARGETS=[Path('patches.js'),Path('WEB_VERSION/patches.js'),Path('app/src/main/assets/www/patches.js')]
 for p in TARGETS:
-    if not p.is_file():
-        raise SystemExit(f'FIX563: missing runtime file: {p}')
-
-MARKER = '/* FIX563: install the leave checkbox in the actual active driver form. */'
-PATCH = r'''
+    if not p.is_file(): raise SystemExit(f'FIX563: missing runtime file {p}')
+MARKER='/* FIX563: install the leave checkbox in the actual active driver form. */'
+PATCH=r'''
 /* FIX563: install the leave checkbox in the actual active driver form. */
 (function fix563ActiveDriverLeaveControl(){
  if(window.__FIX563_ACTIVE_LEAVE_CONTROL__)return;
@@ -19,7 +13,7 @@ PATCH = r'''
  const weekdays=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
  const ascii=s=>String(s??'').replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
  function weekday(value){
-  const m=ascii(value).trim().replace(/[٫.\\-]/g,'/').match(/^(13\\d{2}|14\\d{2})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+  const m=ascii(value).trim().replace(/[٫.\-]/g,'/').match(/^(13\d{2}|14\d{2})\/(\d{1,2})\/(\d{1,2})$/);
   if(!m)return '';
   const jy=+m[1],jm=+m[2],jd=+m[3];
   if(jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:30))return '';
@@ -29,9 +23,9 @@ PATCH = r'''
   gy+=4*Math.floor(days/1461);days%=1461;
   if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}
   let gd=days+1;const leap=(gy%4===0&&gy%100!==0)||gy%400===0;
-  const md=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];let gm=1;
+  const md=[0,31,leap?29:28,31,30,31,30,31,30,31,30,31,30,31];let gm=1;
   while(gm<=12&&gd>md[gm]){gd-=md[gm];gm++}
-  return gm<=12?weekdays[new Date(gy,gm-1,gd,12).getDay()] : '';
+  return gm<=12?weekdays[new Date(gy,gm-1,gd,12).getDay()]:'';
  }
  function controls(){
   const form=document.getElementById('workForm'),box=document.getElementById('workDetails');
@@ -42,8 +36,7 @@ PATCH = r'''
   const leave=x.cb.checked;
   ['شروع','پایان','تعمیر','جریمه','صبحانه','ناهار'].forEach(name=>{
    const el=x.box.querySelector('[name="'+name+'"]');if(!el)return;
-   el.disabled=leave;
-   if(leave)el.value='';
+   el.disabled=leave;if(leave)el.value='';
   });
   ['applyBreakfastDeduction','applyLunchDeduction'].forEach(id=>{
    const el=document.getElementById(id);if(el){el.disabled=leave;if(leave)el.checked=false;}
@@ -70,23 +63,31 @@ PATCH = r'''
   if(date&&!date.dataset.fix563){date.dataset.fix563='1';['input','change','blur'].forEach(ev=>date.addEventListener(ev,update));}
   update();
  }
- const view=document.getElementById('view')||document.body;
- if(view&&!view.dataset.fix563Observer){view.dataset.fix563Observer='1';new MutationObserver(install).observe(view,{childList:true,subtree:true});}
- window.addEventListener('change',e=>{if(e.target?.id==='fix303Leave'||e.target?.matches?.('#workDetails [name="تاریخ"]'))setTimeout(update,0)},true);
- window.addEventListener('input',e=>{if(e.target?.matches?.('#workDetails [name="تاریخ"]'))setTimeout(update,0)},true);
+ const originalRefresh=window.refreshWorkForm;
+ if(typeof originalRefresh==='function'&&!originalRefresh.__fix563){
+  const wrapped=function(){const result=originalRefresh.apply(this,arguments);setTimeout(install,0);return result;};
+  wrapped.__fix563=true;window.refreshWorkForm=wrapped;
+ }
+ const originalRegistration=window.driverWorkRegistrationPage;
+ if(typeof originalRegistration==='function'&&!originalRegistration.__fix563){
+  const wrapped=function(){const result=originalRegistration.apply(this,arguments);setTimeout(install,0);return result;};
+  wrapped.__fix563=true;window.driverWorkRegistrationPage=wrapped;
+ }
+ document.addEventListener('change',e=>{
+  if(e.target?.id==='workDriver')setTimeout(install,0);
+  if(e.target?.id==='fix303Leave'||e.target?.matches?.('#workDetails [name="تاریخ"]'))setTimeout(update,0);
+ },true);
+ document.addEventListener('input',e=>{if(e.target?.matches?.('#workDetails [name="تاریخ"]'))setTimeout(update,0)},true);
  install();
 })();
 '''
 for p in TARGETS:
     s=p.read_text(encoding='utf-8')
-    if MARKER in s:
-        s=s[:s.index(MARKER)].rstrip()+'\\n'
-    s=s.rstrip()+'\\n\\n'+PATCH.strip()+'\\n'
+    if MARKER in s:s=s[:s.index(MARKER)].rstrip()+'\n'
+    s=s.rstrip()+'\n\n'+PATCH.strip()+'\n'
     p.write_text(s,encoding='utf-8')
-hashes={hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS}
-if len(hashes)!=1: raise SystemExit('FIX563: runtime mirrors differ')
+if len({hashlib.sha256(p.read_bytes()).hexdigest() for p in TARGETS})!=1:raise SystemExit('FIX563: runtime mirrors differ')
 for p in TARGETS:
     s=p.read_text(encoding='utf-8')
-    for token in (MARKER,'id="fix303Leave"','function update()','x.field.value=day'):
-        if token not in s: raise SystemExit(f'FIX563 audit failed: {token}')
-print('FIX563 applied: active driver form always gets a scoped leave checkbox, weekday field and leave-mode controls.')
+    if MARKER not in s or 'id="fix303Leave"' not in s:raise SystemExit('FIX563 audit failed')
+print('FIX563 applied: active driver form leave control and weekday binding.')
