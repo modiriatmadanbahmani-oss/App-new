@@ -59,7 +59,7 @@ PATCH=r'''
    x.box.insertBefore(hint,x.box.firstChild);x.box.insertBefore(label,hint);cb=label.querySelector('#fix303Leave');
   }
   if(cb&&!cb.dataset.fix563){cb.dataset.fix563='1';cb.addEventListener('change',update);}
-  const hint=x.hint;
+  const hint=document.getElementById('fix303LeaveDay');
   if(hint&&!hint.dataset.fix563TextGuard){
    const descriptor=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
    if(descriptor?.get&&descriptor?.set){
