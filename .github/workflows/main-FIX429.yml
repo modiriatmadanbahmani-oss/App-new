@@ -321,6 +321,9 @@ jobs:
       - name: Apply FIX561 stable selected-date weekday and non-blocking leave save
         run: python3 scripts/apply_driver_leave_stable_fix561.py
 
+      - name: Apply FIX562 real leave submit handler and printed weekday
+        run: python3 scripts/apply_driver_leave_submit_print_fix562.py
+
 
       - name: Verify established driver periodic report remains active after all driver patches
         run: |
