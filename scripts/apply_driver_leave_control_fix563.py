@@ -55,18 +55,9 @@ PATCH=r'''
   if(!cb){
    const label=document.createElement('label');label.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:600';
    label.innerHTML='<input id="fix303Leave" type="checkbox"> مرخصی (روز هفته نمایش داده شود)';
-   const hint=document.createElement('div');hint.id='fix303LeaveDay';hint.style.cssText='font-weight:bold;margin:6px 0';
-   x.box.insertBefore(hint,x.box.firstChild);x.box.insertBefore(label,hint);cb=label.querySelector('#fix303Leave');
+   x.box.insertBefore(label,x.box.firstChild);cb=label.querySelector('#fix303Leave');
   }
   if(cb&&!cb.dataset.fix563){cb.dataset.fix563='1';cb.addEventListener('change',update);}
-  const hint=document.getElementById('fix303LeaveDay');
-  if(hint&&!hint.dataset.fix563TextGuard){
-   const descriptor=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
-   if(descriptor?.get&&descriptor?.set){
-    Object.defineProperty(hint,'textContent',{configurable:true,get(){return descriptor.get.call(this)},set(value){const next=String(value??'');if(descriptor.get.call(this)!==next)descriptor.set.call(this,next)}});
-    hint.dataset.fix563TextGuard='1';
-   }
-  }
   const date=x.box.querySelector('[name="تاریخ"]');
   if(date&&!date.dataset.fix563){date.dataset.fix563='1';['input','change','blur'].forEach(ev=>date.addEventListener(ev,update));}
   update();
